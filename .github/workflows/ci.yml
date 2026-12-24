@@ -80,14 +80,19 @@ jobs:
           if-no-files-found: error
 
   device:
-    name: Android ${{ matrix.api }}
+    name: Android ${{ matrix.api }} ${{ matrix.tests }}
     needs: parts
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        api: [29, 36]
+        # The newest Android runs more tests, and more slowly, so three emulators share them.
+        include:
+          - { api: 29, tests: all, name: all, build: ":app:assemblePlayDebug :app:assemblePlayDebugAndroidTest :core:security:assembleDebugAndroidTest :app:assembleFreeRelease" }
+          - { api: 36, tests: app 1/2, name: app-1, build: ":app:assemblePlayDebug :app:assemblePlayDebugAndroidTest" }
+          - { api: 36, tests: app 2/2, name: app-2, build: ":app:assemblePlayDebug :app:assemblePlayDebugAndroidTest" }
+          - { api: 36, tests: rest, name: rest, build: ":core:security:assembleDebugAndroidTest :app:assembleFreeRelease" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -108,7 +113,7 @@ jobs:
       - name: Get the build tools
         run: ./gradlew -q help || { sleep 30; ./gradlew -q help --refresh-dependencies; }
       # Before the emulator starts, so that both do not compete.
-      - run: ./gradlew :core:security:assembleDebugAndroidTest :app:assemblePlayDebug :app:assemblePlayDebugAndroidTest :app:assembleFreeRelease
+      - run: ./gradlew ${{ matrix.build }}
       - name: Let the emulator use the processor
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
@@ -121,11 +126,11 @@ jobs:
           target: ${{ matrix.api == 29 && 'default' || 'google_apis' }}
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: scripts/test-device.sh
+          script: scripts/test-device.sh ${{ matrix.tests }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: device-${{ matrix.api }}
+          name: device-${{ matrix.api }}-${{ matrix.name }}
           path: |
             app/build/outputs/connected_android_test_additional_output
             app/build/reports/androidTests
