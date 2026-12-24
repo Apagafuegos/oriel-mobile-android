@@ -3,16 +3,18 @@ package com.oriel.app.ui
 import android.content.Context
 import android.content.res.Resources
 import androidx.activity.compose.LocalActivity
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.input.TextFieldState
@@ -20,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -187,7 +191,6 @@ class SettingsViewModel @Inject constructor(
 @Composable
 fun SettingsScreen(
     vault: VaultState.Unlocked,
-    insets: PaddingValues,
     onBack: () -> Unit,
     model: SettingsViewModel = hiltViewModel()
 ) {
@@ -200,59 +203,92 @@ fun SettingsScreen(
         if (!state.isBusy && !state.isSettingPin) model.refresh()
         onPauseOrDispose {}
     }
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(insets)
-    ) {
+    Sheet(top = {
         BackBar(onBack)
+        Text(
+            text = stringResource(R.string.settings),
+            style = OrielTokens.Typography.display.toTextStyle(),
+            modifier = Modifier
+                .padding(start = Space.x5, end = Space.x5, top = Space.x1, bottom = Space.x5)
+                .semantics { heading() }
+        )
+    }) {
         Column(
-            Modifier
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = Space.x6)
         ) {
-            Text(
-                text = stringResource(R.string.settings),
-                style = OrielTokens.Typography.heading.toTextStyle(),
-                modifier = Modifier
-                    .padding(horizontal = Space.x4, vertical = Space.x2)
-                    .semantics { heading() }
-            )
-            ListTitle(stringResource(R.string.unlocking))
-            SwitchRow(
-                label = stringResource(R.string.biometrics),
-                note = state.biometricsNote?.let { stringResource(it) },
-                isOn = state.hasBiometrics,
-                enabled = state.hasBiometrics || state.biometricsNote == null,
-                onChange = { model.toggleBiometrics(activity) }
-            )
-            SwitchRow(stringResource(R.string.pin), state.hasPin, onChange = model::togglePin)
-            ChoiceRow(
-                label = stringResource(R.string.lock_after),
-                choices = Preferences.LOCK_CHOICES,
-                current = preferences.lockAfterMinutes,
-                name = resources::lockChoice,
-                onChoose = { model.change(preferences.copy(lockAfterMinutes = it)) }
-            )
-            SwitchRow(stringResource(R.string.lock_with_screen), preferences.lockWithScreen) {
-                model.change(preferences.copy(lockWithScreen = !preferences.lockWithScreen))
+            Column(
+                Modifier
+                    .widthIn(max = 640.dp)
+                    .padding(horizontal = Space.x4)
+                    .padding(bottom = bottomSpace())
+            ) {
+                ListTitle(stringResource(R.string.unlocking))
+                Group {
+                    SwitchRow(
+                        icon = D.drawable.oriel_ic_action_biometric_fingerprint,
+                        label = stringResource(R.string.biometrics),
+                        note = state.biometricsNote?.let { stringResource(it) },
+                        isOn = state.hasBiometrics,
+                        enabled = state.hasBiometrics || state.biometricsNote == null,
+                        onChange = { model.toggleBiometrics(activity) }
+                    )
+                    SwitchRow(
+                        icon = D.drawable.oriel_ic_state_locked,
+                        label = stringResource(R.string.pin),
+                        isOn = state.hasPin,
+                        onChange = model::togglePin
+                    )
+                    ChoiceRow(
+                        icon = D.drawable.oriel_ic_action_one_time_code,
+                        label = stringResource(R.string.lock_after),
+                        choices = Preferences.LOCK_CHOICES,
+                        current = preferences.lockAfterMinutes,
+                        name = resources::lockChoice,
+                        onChoose = { model.change(preferences.copy(lockAfterMinutes = it)) }
+                    )
+                    SwitchRow(
+                        icon = D.drawable.oriel_ic_action_conceal,
+                        label = stringResource(R.string.lock_with_screen),
+                        isOn = preferences.lockWithScreen,
+                        onChange = {
+                            model.change(preferences.copy(lockWithScreen = !preferences.lockWithScreen))
+                        }
+                    )
+                }
+                ListTitle(stringResource(R.string.clipboard))
+                Group {
+                    ChoiceRow(
+                        icon = D.drawable.oriel_ic_action_copied,
+                        label = stringResource(R.string.clear_after),
+                        choices = Preferences.CLIPBOARD_CHOICES,
+                        current = preferences.clearClipboardSeconds,
+                        name = resources::clipboardChoice,
+                        onChoose = { model.change(preferences.copy(clearClipboardSeconds = it)) }
+                    )
+                }
+                ListTitle(stringResource(R.string.account))
+                Group {
+                    LabelledRow(stringResource(R.string.email)) { Text(vault.email) }
+                    LabelledRow(stringResource(R.string.server_address)) {
+                        Text(vault.server.removePrefix("https://"))
+                    }
+                }
+                Group(Modifier.padding(top = Space.x3)) {
+                    ActionRow(
+                        D.drawable.oriel_ic_action_lock,
+                        stringResource(D.string.oriel_action_lock),
+                        model::lock
+                    )
+                    ActionRow(
+                        D.drawable.oriel_ic_action_sign_out,
+                        stringResource(R.string.sign_out),
+                        model::askToLeave
+                    )
+                }
             }
-            ListTitle(stringResource(R.string.clipboard))
-            ChoiceRow(
-                label = stringResource(R.string.clear_after),
-                choices = Preferences.CLIPBOARD_CHOICES,
-                current = preferences.clearClipboardSeconds,
-                name = resources::clipboardChoice,
-                onChoose = { model.change(preferences.copy(clearClipboardSeconds = it)) }
-            )
-            ListTitle(stringResource(R.string.account))
-            SettingRow(stringResource(R.string.email)) { Text(vault.email, color = Oriel.colors.textMuted) }
-            SettingRow(stringResource(R.string.server_address)) {
-                Text(vault.server.removePrefix("https://"), color = Oriel.colors.textMuted)
-            }
-            ActionRow(stringResource(D.string.oriel_action_lock), model::lock)
-            ActionRow(stringResource(R.string.sign_out), model::askToLeave)
         }
     }
     if (state.isSettingPin) PinDialog(state, model)
@@ -266,34 +302,42 @@ private fun Resources.clipboardChoice(seconds: Int) =
     if (seconds == 0) getString(R.string.never) else getQuantityString(R.plurals.seconds, seconds, seconds)
 
 @Composable
-private fun SettingRow(label: String, modifier: Modifier = Modifier, value: @Composable () -> Unit) {
-    val place = modifier
+private fun SettingRow(
+    @DrawableRes icon: Int,
+    label: String,
+    modifier: Modifier = Modifier,
+    value: @Composable () -> Unit
+) = Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(Space.x4),
+    modifier = modifier
         .fillMaxWidth()
-        .heightIn(min = 56.dp)
+        .heightIn(min = 60.dp)
         .padding(horizontal = Space.x4, vertical = Space.x2)
+) {
+    SettingIcon(icon)
     if (LocalDensity.current.fontScale > LARGE_TEXT) {
-        Column(place, verticalArrangement = Arrangement.Center) {
+        Column {
             Text(label)
             value()
         }
-        return
-    }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Space.x4),
-        modifier = place
-    ) {
+    } else {
         Text(label, Modifier.weight(1f))
         value()
     }
 }
 
 @Composable
-private fun ActionRow(label: String, onClick: () -> Unit) =
-    SettingRow(label, Modifier.clickable(onClick = onClick)) {}
+private fun SettingIcon(@DrawableRes icon: Int) =
+    Icon(painterResource(icon), null, Modifier.size(22.dp), tint = Oriel.colors.textBrand)
+
+@Composable
+private fun ActionRow(@DrawableRes icon: Int, label: String, onClick: () -> Unit) =
+    SettingRow(icon, label, Modifier.clickable(onClick = onClick)) {}
 
 @Composable
 private fun SwitchRow(
+    @DrawableRes icon: Int,
     label: String,
     isOn: Boolean,
     note: String? = null,
@@ -305,9 +349,10 @@ private fun SwitchRow(
     modifier = Modifier
         .fillMaxWidth()
         .toggleable(isOn, enabled, Role.Switch) { onChange() }
-        .heightIn(min = 56.dp)
+        .heightIn(min = 60.dp)
         .padding(horizontal = Space.x4, vertical = Space.x2)
 ) {
+    SettingIcon(icon)
     Column(Modifier.weight(1f)) {
         Text(label)
         if (note != null) {
@@ -319,6 +364,7 @@ private fun SwitchRow(
 
 @Composable
 private fun ChoiceRow(
+    @DrawableRes icon: Int,
     label: String,
     choices: List<Int>,
     current: Int,
@@ -326,7 +372,7 @@ private fun ChoiceRow(
     onChoose: (Int) -> Unit
 ) {
     var isOpen by remember { mutableStateOf(false) }
-    SettingRow(label, Modifier.clickable { isOpen = true }) {
+    SettingRow(icon, label, Modifier.clickable { isOpen = true }) {
         Box {
             Text(name(current), color = Oriel.colors.textMuted)
             DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {

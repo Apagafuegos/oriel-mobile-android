@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Surface
@@ -13,6 +14,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.InterceptPlatformTextInput
@@ -58,6 +60,28 @@ fun OrielTheme(content: @Composable () -> Unit) {
             Surface(color = colors.surfaceBase, contentColor = colors.textDefault) {
                 WithoutLearning(content)
             }
+        }
+    }
+}
+
+/** For what stands on the slate of the rail, which is dark in every appearance. */
+@Composable
+fun OnRail(content: @Composable () -> Unit) {
+    val around = Oriel.colors
+    val colors = remember(around) {
+        OrielTokens.dark.copy(
+            surfaceBase = around.railBase,
+            railActive = around.railActive,
+            surfaceSubtle = around.railActive,
+            surfaceSelected = around.railActive,
+            textDefault = around.railFg,
+            textMuted = around.railMuted,
+            borderControl = OrielTokens.dark.brandPane
+        )
+    }
+    CompositionLocalProvider(LocalColors provides colors) {
+        MaterialTheme(colors.toScheme(), shapes = shapes, typography = typography) {
+            CompositionLocalProvider(LocalContentColor provides colors.textDefault, content = content)
         }
     }
 }

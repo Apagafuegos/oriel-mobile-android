@@ -111,4 +111,17 @@
     <string name="field_fingerprint">Huella digital</string>
     <string name="field_private_key">Clave privada</string>
     <string name="field_passphrase">Frase de contraseña</string>
+    <string name="copy_password">Copiar contraseña</string>
+    <string name="copy_card_number">Copiar número de tarjeta</string>
+    <string name="copy_key">Copiar clave</string>
+    <string name="copy_public_key">Copiar clave pública</string>
+    <string name="kind_logins">Inicios de sesión</string>
+    <string name="kind_cards">Tarjetas</string>
+    <string name="kind_identities">Identidades</string>
+    <string name="kind_notes">Notas</string>
+    <string name="kind_ssh_keys">Claves SSH</string>
+    <string name="kind_api_keys">Claves de API</string>
+    <string name="copied">Copiado</string>
+    <string name="changed_on">Modificado el %1$s</string>
+    <string name="protected_item">Pide la contraseña maestra</string>
 </resources>

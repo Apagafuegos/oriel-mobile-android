@@ -10,6 +10,7 @@ typealias ItemDetail = com.oriel.core.ItemDetail
 typealias DetailField = com.oriel.core.DetailField
 typealias FieldKind = com.oriel.core.FieldKind
 typealias TotpCode = com.oriel.core.TotpCode
+typealias Folder = com.oriel.core.Folder
 
 sealed interface VaultState {
     /** With the last account, if there was one. */
@@ -46,6 +47,9 @@ interface VaultGateway : KeyVault {
 
     /** Without those in the trash. Empty while the vault is locked. */
     val items: StateFlow<List<ListedItem>>
+
+    /** Empty while the vault is locked. */
+    val folders: StateFlow<List<Folder>>
 
     /** Creates an account and signs in. */
     suspend fun register(server: String, email: String, password: ByteArray)

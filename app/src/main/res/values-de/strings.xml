@@ -107,4 +107,17 @@
     <string name="field_fingerprint">Fingerabdruck</string>
     <string name="field_private_key">Privater Schlüssel</string>
     <string name="field_passphrase">Passphrase</string>
+    <string name="copy_password">Passwort kopieren</string>
+    <string name="copy_card_number">Kartennummer kopieren</string>
+    <string name="copy_key">Schlüssel kopieren</string>
+    <string name="copy_public_key">Öffentlichen Schlüssel kopieren</string>
+    <string name="kind_logins">Logins</string>
+    <string name="kind_cards">Karten</string>
+    <string name="kind_identities">Identitäten</string>
+    <string name="kind_notes">Notizen</string>
+    <string name="kind_ssh_keys">SSH-Schlüssel</string>
+    <string name="kind_api_keys">API-Schlüssel</string>
+    <string name="copied">Kopiert</string>
+    <string name="changed_on">Geändert am %1$s</string>
+    <string name="protected_item">Fragt nach dem Master-Passwort</string>
 </resources>

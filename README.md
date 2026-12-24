@@ -43,6 +43,9 @@ ORIEL_SERVER=http://localhost:8080 ./gradlew testDebugUnitTest            # on t
 | `core/security` | Keys in the hardware, biometrics, the PIN and the clipboard |
 | `app` | The screens |
 
+The logos of websites come with the app, so that no server learns which sites are in a vault.
+`scripts/logos.py` makes the file from [Simple Icons](https://simpleicons.org) (CC0).
+
 After adding or updating a dependency, run
 `./gradlew --write-verification-metadata sha256 ktlint detekt lint assemble assembleAndroidTest testDebugUnitTest`
 with an empty `GRADLE_USER_HOME`, because Gradle leaves out some of what it has already.

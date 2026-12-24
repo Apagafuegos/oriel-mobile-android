@@ -107,4 +107,17 @@
     <string name="field_fingerprint">Vingerafdruk</string>
     <string name="field_private_key">Privésleutel</string>
     <string name="field_passphrase">Wachtwoordzin</string>
+    <string name="copy_password">Wachtwoord kopiëren</string>
+    <string name="copy_card_number">Kaartnummer kopiëren</string>
+    <string name="copy_key">Sleutel kopiëren</string>
+    <string name="copy_public_key">Openbare sleutel kopiëren</string>
+    <string name="kind_logins">Logins</string>
+    <string name="kind_cards">Kaarten</string>
+    <string name="kind_identities">Identiteiten</string>
+    <string name="kind_notes">Notities</string>
+    <string name="kind_ssh_keys">SSH-sleutels</string>
+    <string name="kind_api_keys">API-sleutels</string>
+    <string name="copied">Gekopieerd</string>
+    <string name="changed_on">Gewijzigd op %1$s</string>
+    <string name="protected_item">Vraagt om je hoofdwachtwoord</string>
 </resources>

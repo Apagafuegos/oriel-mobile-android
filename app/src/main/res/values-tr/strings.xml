@@ -107,4 +107,17 @@
     <string name="field_fingerprint">Parmak izi</string>
     <string name="field_private_key">Özel anahtar</string>
     <string name="field_passphrase">Parola tümcesi</string>
+    <string name="copy_password">Parolayı kopyala</string>
+    <string name="copy_card_number">Kart numarasını kopyala</string>
+    <string name="copy_key">Anahtarı kopyala</string>
+    <string name="copy_public_key">Açık anahtarı kopyala</string>
+    <string name="kind_logins">Girişler</string>
+    <string name="kind_cards">Kartlar</string>
+    <string name="kind_identities">Kimlikler</string>
+    <string name="kind_notes">Notlar</string>
+    <string name="kind_ssh_keys">SSH anahtarları</string>
+    <string name="kind_api_keys">API anahtarları</string>
+    <string name="copied">Kopyalandı</string>
+    <string name="changed_on">%1$s tarihinde değiştirildi</string>
+    <string name="protected_item">Ana parolanızı ister</string>
 </resources>

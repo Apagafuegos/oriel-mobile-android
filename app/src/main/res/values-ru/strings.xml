@@ -115,4 +115,17 @@
     <string name="field_fingerprint">Отпечаток ключа</string>
     <string name="field_private_key">Закрытый ключ</string>
     <string name="field_passphrase">Парольная фраза</string>
+    <string name="copy_password">Копировать пароль</string>
+    <string name="copy_card_number">Копировать номер карты</string>
+    <string name="copy_key">Копировать ключ</string>
+    <string name="copy_public_key">Копировать открытый ключ</string>
+    <string name="kind_logins">Логины</string>
+    <string name="kind_cards">Карты</string>
+    <string name="kind_identities">Личные данные</string>
+    <string name="kind_notes">Заметки</string>
+    <string name="kind_ssh_keys">Ключи SSH</string>
+    <string name="kind_api_keys">Ключи API</string>
+    <string name="copied">Скопировано</string>
+    <string name="changed_on">Изменено %1$s</string>
+    <string name="protected_item">Требует мастер-пароль</string>
 </resources>

@@ -9,6 +9,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -167,7 +169,10 @@ fun SignInScreen(
             enabled = isComplete,
             onClick = ::submit
         )
-        LinkButton(stringResource(if (isNew) R.string.sign_in else R.string.create_account)) {
+        LinkButton(
+            text = stringResource(if (isNew) R.string.sign_in else R.string.create_account),
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        ) {
             isNew = !isNew
             model.startOver()
         }
@@ -189,13 +194,15 @@ private fun SecondFactor(state: SignInViewModel.State, model: SignInViewModel) {
             state = code,
             label = stringResource(if (isRecovery) R.string.recovery_code else R.string.code_from_app),
             keyboard = if (isRecovery) KeyboardType.Password else KeyboardType.Number,
+            modifier = Modifier.shakeOn(state.error),
             imeAction = ImeAction.Go,
             onDone = { submit() }
         )
         ErrorText(state.error)
         MainButton(stringResource(R.string.sign_in), state.isBusy, code.text.isNotBlank(), ::submit)
         LinkButton(
-            stringResource(if (isRecovery) R.string.use_code_from_app else R.string.use_recovery_code)
+            text = stringResource(if (isRecovery) R.string.use_code_from_app else R.string.use_recovery_code),
+            modifier = Modifier.align(Alignment.CenterHorizontally)
         ) {
             isRecovery = !isRecovery
             model.clearError()

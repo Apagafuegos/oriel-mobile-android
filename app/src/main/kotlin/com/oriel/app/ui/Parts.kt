@@ -1,21 +1,35 @@
 package com.oriel.app.ui
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
@@ -32,6 +46,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,8 +58,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -55,6 +74,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.oriel.app.R
 import com.oriel.design.OrielTokens
@@ -68,33 +89,146 @@ const val LARGE_TEXT = 1.3f
 /** What was typed, for something that wipes it. */
 fun TextFieldState.toBytes(): ByteArray = text.toString().toByteArray()
 
-/** A page in front of the vault: the logo, a title and a form. */
+/** A page in front of the vault: the logo, a title and a form, on the slate of the wall around them. */
 @Composable
-fun FrontPage(title: String, content: @Composable ColumnScope.() -> Unit) = Box(
-    modifier = Modifier
-        .fillMaxSize()
-        .safeDrawingPadding()
-        .imePadding()
-        .verticalScroll(rememberScrollState()),
-    contentAlignment = Alignment.TopCenter
-) {
-    Column(
+fun FrontPage(title: String, note: String? = null, content: @Composable ColumnScope.() -> Unit) = OnRail {
+    Box(
         modifier = Modifier
-            .widthIn(max = 420.dp)
-            .fillMaxWidth()
-            .padding(horizontal = Space.x6)
-            .padding(top = 72.dp, bottom = Space.x6),
-        verticalArrangement = Arrangement.spacedBy(Space.x4)
+            .fillMaxSize()
+            .safeDrawingPadding()
+            .imePadding()
+            .verticalScroll(rememberScrollState()),
+        contentAlignment = Alignment.TopCenter
     ) {
-        Image(painterResource(R.drawable.logo), contentDescription = null, Modifier.size(56.dp))
-        Text(
-            text = title,
-            style = OrielTokens.Typography.heading.toTextStyle(),
+        Column(
             modifier = Modifier
-                .padding(bottom = Space.x2)
-                .semantics { heading() }
+                .widthIn(max = 420.dp)
+                .fillMaxWidth()
+                .padding(horizontal = Space.x6)
+                .padding(top = 72.dp, bottom = Space.x6)
+                .animateContentSize(Motion.small()),
+            verticalArrangement = Arrangement.spacedBy(Space.x4)
+        ) {
+            WindowMark(88.dp, Modifier.align(Alignment.CenterHorizontally), isDoor = true)
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Space.x3, bottom = Space.x4)
+            ) {
+                Text(
+                    text = title,
+                    style = OrielTokens.Typography.display.toTextStyle(),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics { heading() }
+                )
+                if (note != null) Text(note, color = Oriel.colors.textMuted, textAlign = TextAlign.Center)
+            }
+            content()
+        }
+    }
+}
+
+/** A screen of the open vault: a slate top, and a sheet with everything else. */
+@Composable
+fun Sheet(
+    top: @Composable ColumnScope.() -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) = Column(
+    modifier
+        .fillMaxSize()
+        .background(Oriel.colors.railBase)
+) {
+    OnRail {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(TOP_AND_SIDES)),
+            content = top
         )
-        content()
+    }
+    Column(
+        Modifier
+            .fillMaxSize()
+            .clip(SHEET)
+            .background(Oriel.colors.surfaceBase)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+        content = content
+    )
+}
+
+private val TOP_AND_SIDES = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+private val SHEET = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+
+/** Room at the end of a list for the bar of the system. */
+@Composable
+fun bottomSpace() = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding() + Space.x6
+
+/** What belongs together, on a card. */
+@Composable
+fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Surface(
+    shape = RoundedCornerShape(OrielTokens.Radius.xl),
+    color = Oriel.colors.surfaceRaised,
+    contentColor = Oriel.colors.textDefault,
+    modifier = modifier.fillMaxWidth()
+) {
+    Column(Modifier.padding(vertical = Space.x1), content = content)
+}
+
+/** A folder or a tag. */
+@Composable
+fun Pill(text: String, @DrawableRes icon: Int, modifier: Modifier = Modifier) = Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(Space.x1),
+    modifier = modifier
+        .clip(RoundedCornerShape(OrielTokens.Radius.sm))
+        .background(Oriel.colors.surfaceSubtle)
+        .padding(horizontal = 6.dp, vertical = 2.dp)
+) {
+    Icon(painterResource(icon), null, Modifier.size(12.dp), tint = Oriel.colors.textMuted)
+    Text(
+        text = text,
+        color = Oriel.colors.textMuted,
+        style = OrielTokens.Typography.caption.toTextStyle(),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
+}
+
+/** Copies, and then shows for a moment that it did. */
+@Composable
+fun CopyAction(isCopied: Boolean, label: String, onClick: () -> Unit) {
+    val done = stringResource(R.string.copied)
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.semantics {
+            contentDescription = if (isCopied) done else label
+            if (isCopied) liveRegion = LiveRegionMode.Polite
+        }
+    ) { CopyIcon(isCopied) }
+}
+
+@Composable
+fun CopyIcon(isCopied: Boolean, tint: Color = Oriel.colors.textMuted) {
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(isCopied) {
+        if (isCopied) haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+    }
+    AnimatedContent(
+        targetState = isCopied,
+        transitionSpec = {
+            (scaleIn(Motion.small(), 0.4f) + fadeIn(Motion.small())) togetherWith
+                (scaleOut(Motion.leave(), 0.4f) + fadeOut(Motion.leave())) using null
+        },
+        label = "copy"
+    ) {
+        Icon(
+            painterResource(if (it) D.drawable.oriel_ic_action_confirm else D.drawable.oriel_ic_action_copy),
+            contentDescription = null,
+            tint = if (it && tint == Oriel.colors.textMuted) Oriel.colors.textBrand else tint,
+            modifier = Modifier.size(if (it) 24.dp else 20.dp)
+        )
     }
 }
 
@@ -107,16 +241,18 @@ fun MainButton(text: String, isBusy: Boolean, enabled: Boolean = true, onClick: 
         .fillMaxWidth()
         .heightIn(min = 52.dp)
 ) {
-    if (isBusy) {
-        CircularProgressIndicator(
-            color = Oriel.colors.actionPrimaryFg,
-            strokeWidth = 2.dp,
-            modifier = Modifier
-                .size(20.dp)
-                .semantics { contentDescription = text }
-        )
-    } else {
-        Text(text)
+    Crossfade(isBusy, animationSpec = Motion.small(), label = "busy") {
+        if (it) {
+            CircularProgressIndicator(
+                color = Oriel.colors.actionPrimaryFg,
+                strokeWidth = 2.dp,
+                modifier = Modifier
+                    .size(20.dp)
+                    .semantics { contentDescription = text }
+            )
+        } else {
+            Text(text)
+        }
     }
 }
 
@@ -216,12 +352,11 @@ fun OnTyping(vararg fields: TextFieldState, action: () -> Unit) {
     }
 }
 
-/** Its text starts where the fields above it do. */
 @Composable
-fun LinkButton(text: String, onClick: () -> Unit) = TextButton(
+fun LinkButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) = TextButton(
     onClick = onClick,
     contentPadding = PaddingValues(horizontal = Space.x3),
-    modifier = Modifier.offset(x = -Space.x3)
+    modifier = modifier
 ) {
     Text(text)
 }

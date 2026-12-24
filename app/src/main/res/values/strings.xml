@@ -115,4 +115,18 @@
     <string name="field_fingerprint">Fingerprint</string>
     <string name="field_private_key">Private key</string>
     <string name="field_passphrase">Passphrase</string>
+
+    <string name="copy_password">Copy password</string>
+    <string name="copy_card_number">Copy card number</string>
+    <string name="copy_key">Copy key</string>
+    <string name="copy_public_key">Copy public key</string>
+    <string name="kind_logins">Logins</string>
+    <string name="kind_cards">Cards</string>
+    <string name="kind_identities">Identities</string>
+    <string name="kind_notes">Notes</string>
+    <string name="kind_ssh_keys">SSH keys</string>
+    <string name="kind_api_keys">API keys</string>
+    <string name="copied">Copied</string>
+    <string name="changed_on">Changed on %1$s</string>
+    <string name="protected_item">Asks for your master password</string>
 </resources>

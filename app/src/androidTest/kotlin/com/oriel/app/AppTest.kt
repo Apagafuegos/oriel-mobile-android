@@ -8,17 +8,21 @@ import android.view.View
 import android.view.WindowManager
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -170,6 +174,22 @@ class AppTest {
         openVault()
         waitFor("Northwind Bank")
         picture("vault")
+        // The filter, not the row with this tag.
+        val filters = screen.onAllNodes(
+            hasScrollToNodeAction() and
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)
+        ).onFirst()
+        filters.performScrollToNode(isButton("dev"))
+        filters.onChildren().filterToOne(isButton("dev")).performClick()
+        screen.waitUntil(TIMEOUT_MS) {
+            screen.onAllNodes(hasText("Northwind Bank")).fetchSemanticsNodes().isEmpty()
+        }
+        pressIcon("Copy password")
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) waitFor("Password copied")
+        picture("filtered")
+        filters.performScrollToNode(isButton("All items"))
+        filters.onChildren().filterToOne(isButton("All items")).performClick()
+        waitFor("Northwind Bank")
         type("Search", "jane mail")
         waitFor("Example Mail")
         assertGone("Northwind Bank")
@@ -208,6 +228,10 @@ class AppTest {
         waitFor("04/2030")
         picture("card")
         pressIcon("Back")
+        val list = hasScrollToNodeAction() and
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+        waitFor(list)
+        screen.onNode(list).performScrollToNode(isButton("Router at home"))
         press("Router at home")
         waitFor("The label is on the back.")
         picture("note")
@@ -303,7 +327,7 @@ class AppTest {
             waitFor("Username")
             picture("login-large")
             pressIcon("Back")
-            waitFor("Northwind Bank")
+            waitFor("Cloud Storage")
             picture("vault-large")
             pressIcon("Settings")
             waitFor("Unlocking")
@@ -327,7 +351,7 @@ class AppTest {
         const val MARKER = "zqxmarker"
         const val TIMEOUT_MS = 30_000L
         const val AWAY_MS = 2_000L
-        const val PICTURE_DELAY_MS = 600L
+        const val PICTURE_DELAY_MS = 1_500L
         val CODE = Regex("\\d{3} \\d{3}")
 
         fun item(name: String, data: String, more: String = "") = """
@@ -335,10 +359,15 @@ class AppTest {
              "name": "$name", $more "data": {$data}}
         """
 
-        fun login(name: String, user: String, more: String = "") = item(
+        fun login(
+            name: String,
+            user: String,
+            more: String = "",
+            site: String = "${name.lowercase().replace(" ", ".")}.example"
+        ) = item(
             name,
             """"login": {"username": "$user", "password": "tidal-$MARKER-42",
-                "uris": [{"uri": "https://${name.lowercase().replace(" ", ".")}.example"}],
+                "uris": [{"uri": "https://$site"}],
                 "totp": "JBSWY3DPEHPK3PXP"}""",
             more
         )
@@ -350,6 +379,7 @@ class AppTest {
                 """"favorite": true, "notes": "Backup codes are at home.","""
             ),
             login("Cloud Storage", "jane"),
+            login("GitHub", "jane84", """"tags": ["dev", "work"],""", "github.com"),
             login("Garden Forum", "jane.doe"),
             login("Photo Prints", "jane@example.com"),
             item(

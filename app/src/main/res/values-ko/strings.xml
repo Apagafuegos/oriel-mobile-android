@@ -103,4 +103,17 @@
     <string name="field_fingerprint">핑거프린트</string>
     <string name="field_private_key">개인 키</string>
     <string name="field_passphrase">암호 문구</string>
+    <string name="copy_password">비밀번호 복사</string>
+    <string name="copy_card_number">카드 번호 복사</string>
+    <string name="copy_key">키 복사</string>
+    <string name="copy_public_key">공개 키 복사</string>
+    <string name="kind_logins">로그인</string>
+    <string name="kind_cards">카드</string>
+    <string name="kind_identities">신원 정보</string>
+    <string name="kind_notes">메모</string>
+    <string name="kind_ssh_keys">SSH 키</string>
+    <string name="kind_api_keys">API 키</string>
+    <string name="copied">복사됨</string>
+    <string name="changed_on">%1$s에 변경됨</string>
+    <string name="protected_item">마스터 비밀번호 필요</string>
 </resources>

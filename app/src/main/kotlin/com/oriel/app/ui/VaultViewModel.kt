@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.oriel.app.Settings
 import com.oriel.security.SecretClipboard
 import com.oriel.vault.DetailField
+import com.oriel.vault.Folder
 import com.oriel.vault.ItemDetail
 import com.oriel.vault.ItemKind
 import com.oriel.vault.ListedItem
@@ -18,6 +19,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.text.Collator
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,7 +50,36 @@ class VaultViewModel @Inject constructor(
         val isConfirmed: Boolean = false
     )
 
-    data class Confirmation(val itemName: String, val isBusy: Boolean = false, val error: String? = null)
+    data class Confirmation(val item: ListedItem, val isBusy: Boolean = false, val error: String? = null)
+
+    /** What the list is narrowed down to. */
+    sealed interface Filter {
+        data object All : Filter
+
+        data object Favorites : Filter
+
+        data class Kind(val kind: ItemKind) : Filter
+
+        data class InFolder(val id: String, val name: String) : Filter
+
+        data class Tagged(val tag: String) : Filter
+
+        fun has(item: ListedItem) = when (this) {
+            All -> true
+            Favorites -> item.isFavorite
+            is Kind -> item.kind == kind
+            is InFolder -> item.folderId == id
+            is Tagged -> tag in item.tags
+        }
+    }
+
+    data class Listing(
+        val items: List<ListedItem>,
+        /** Every filter that finds something, with how much. */
+        val filters: List<Pair<Filter, Int>>,
+        /** Their names by ID. */
+        val folders: Map<String, String>
+    )
 
     val sync = vault.sync
     private val mutablePlace = MutableStateFlow(Place.List)
@@ -60,6 +91,14 @@ class VaultViewModel @Inject constructor(
     private val mutableConfirmation = MutableStateFlow<Confirmation?>(null)
     val confirmation = mutableConfirmation.asStateFlow()
 
+    private val mutableFilter = MutableStateFlow<Filter>(Filter.All)
+    val filter = mutableFilter.asStateFlow()
+
+    /** What was copied a moment ago: the ID of an item in the list, or the path of a field. */
+    private val mutableCopied = MutableStateFlow<String?>(null)
+    val copied = mutableCopied.asStateFlow()
+    private var forgetting: Job? = null
+
     /** Short texts for the bottom of the screen. */
     private val mutableNotes = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val notes = mutableNotes.asSharedFlow()
@@ -67,8 +106,12 @@ class VaultViewModel @Inject constructor(
     /** What to do after the confirmation. */
     private var next: (() -> Unit)? = null
 
-    val items = combine(vault.items, query) { items, query -> found(items, query) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+    val listing = combine(vault.items, vault.folders, query, filter) { items, folders, query, filter ->
+        val filters = filtersOf(items, folders)
+        // The last item of a filter may have gone.
+        val current = if (filters.any { it.first == filter }) filter else Filter.All
+        Listing(found(items.filter(current::has), query), filters, folders.associate { it.id to it.name })
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
     init {
         viewModelScope.launch {
@@ -79,6 +122,8 @@ class VaultViewModel @Inject constructor(
     private fun clear() {
         mutablePlace.value = Place.List
         mutableQuery.value = ""
+        mutableFilter.value = Filter.All
+        mutableCopied.value = null
         closeItem()
     }
 
@@ -88,8 +133,14 @@ class VaultViewModel @Inject constructor(
         next = null
     }
 
+    /** Starts in the whole vault. Filters can narrow it down afterwards. */
     fun search(text: String) {
+        if (mutableQuery.value.isEmpty() && text.isNotEmpty()) mutableFilter.value = Filter.All
         mutableQuery.value = text
+    }
+
+    fun narrow(filter: Filter) {
+        mutableFilter.value = filter
     }
 
     fun refresh() = run { vault.sync() }
@@ -119,36 +170,60 @@ class VaultViewModel @Inject constructor(
             mutableShown.value = shown.copy(revealed = shown.revealed - field.path)
             return
         }
-        confirmed { id, isConfirmed ->
-            val secret = vault.withSecret(id, field.path, isConfirmed) { it.decodeToString() }
-            change(id) { it.copy(revealed = it.revealed + (field.path to secret)) }
+        val item = shown.detail.item
+        confirmed(item) { isConfirmed ->
+            val secret = vault.withSecret(item.id, field.path, isConfirmed) { it.decodeToString() }
+            change(item.id) { it.copy(revealed = it.revealed + (field.path to secret)) }
         }
     }
 
     fun copy(field: DetailField, label: String) {
-        if (field.path == TOTP) {
-            confirmed { id, isConfirmed -> copy(label, vault.totp(id, isConfirmed).code) }
-            return
-        }
+        val item = mutableShown.value?.detail?.item ?: return
+        copy(item, field, label, copiedAs = field.path)
+    }
+
+    /** Copies what an item is mostly for, without opening it. `labelOf` names the field. */
+    fun copyMain(item: ListedItem, labelOf: (DetailField) -> String) = run {
+        val path = item.kind.mainPath
+        val field = vault.detail(item.id).fields.find { it.path == path }
+        // Such as a login that has only a passkey.
+        if (field == null) open(item.id) else copy(item, field, labelOf(field), copiedAs = item.id)
+    }
+
+    private fun copy(item: ListedItem, field: DetailField, label: String, copiedAs: String) {
         val value = field.value
         if (value != null) {
-            copy(label, value)
+            copy(label, value, copiedAs)
             return
         }
-        confirmed { id, isConfirmed ->
-            copy(label, vault.withSecret(id, field.path, isConfirmed) { it.decodeToString() })
+        confirmed(item) { isConfirmed ->
+            val text = if (field.path == TOTP) {
+                vault.totp(item.id, isConfirmed).code
+            } else {
+                vault.withSecret(item.id, field.path, isConfirmed) { it.decodeToString() }
+            }
+            copy(label, text, copiedAs)
         }
     }
 
-    private fun copy(label: String, text: String) {
+    private fun copy(label: String, text: String, copiedAs: String) {
         clipboard.copy(label, text, settings.current.value.clearClipboard)
         // Later versions of Android show this themselves.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             mutableNotes.tryEmit(context.getString(com.oriel.design.R.string.oriel_clipboard_copied, label))
         }
+        mutableCopied.value = copiedAs
+        forgetting?.cancel()
+        forgetting = viewModelScope.launch {
+            delay(COPIED_MS)
+            mutableCopied.value = null
+        }
     }
 
-    fun showCode() = confirmed { id, _ -> countDown(id) }
+    fun showCode() {
+        val item = mutableShown.value?.detail?.item ?: return
+        confirmed(item) { countDown(item.id) }
+    }
 
     /** Until the item is closed. */
     private fun countDown(id: String) = run {
@@ -163,26 +238,24 @@ class VaultViewModel @Inject constructor(
     private fun change(id: String, change: (Shown) -> Shown) =
         mutableShown.update { it?.takeIf { shown -> shown.detail.item.id == id }?.let(change) }
 
-    /** Runs `block` with the ID of the open item, after the user has proven who they are if needed. */
-    private fun confirmed(block: suspend (id: String, isConfirmed: Boolean) -> Unit) {
-        val shown = mutableShown.value ?: return
-        val item = shown.detail.item
-        if (!item.needsConfirmation || shown.isConfirmed) {
-            run { block(item.id, shown.isConfirmed) }
+    /** Runs `block` after the user has proven who they are, if the item needs it. */
+    private fun confirmed(item: ListedItem, block: suspend (isConfirmed: Boolean) -> Unit) {
+        val isConfirmed = mutableShown.value?.takeIf { it.detail.item.id == item.id }?.isConfirmed == true
+        if (!item.needsConfirmation || isConfirmed) {
+            run { block(isConfirmed) }
             return
         }
-        next = { run { block(item.id, true) } }
-        mutableConfirmation.value = Confirmation(item.name)
+        next = { run { block(true) } }
+        mutableConfirmation.value = Confirmation(item)
     }
 
     fun confirm(password: ByteArray) {
         val asked = mutableConfirmation.value?.takeIf { !it.isBusy } ?: return
-        val id = mutableShown.value?.detail?.item?.id ?: return
         mutableConfirmation.value = asked.copy(isBusy = true, error = null)
         viewModelScope.launch {
             try {
                 vault.confirm(password)
-                change(id) { it.copy(isConfirmed = true) }
+                change(asked.item.id) { it.copy(isConfirmed = true) }
                 mutableConfirmation.value = null
                 next?.invoke()
                 next = null
@@ -211,9 +284,35 @@ class VaultViewModel @Inject constructor(
     }
 
     companion object {
+        const val PASSWORD = "/data/login/password"
         const val TOTP = "/data/login/totp"
         const val NOTES = "notes"
         private const val MILLIS = 1000L
+        private const val COPIED_MS = 1600L
+
+        /** The field that people open an item for. */
+        val ItemKind.mainPath
+            get() = when (this) {
+                ItemKind.LOGIN -> PASSWORD
+                ItemKind.PAYMENT_CARD -> "/data/payment_card/number"
+                ItemKind.API_KEY -> "/data/api_key/key"
+                ItemKind.SSH_KEY -> "/data/ssh_key/public_key"
+                ItemKind.IDENTITY, ItemKind.SECURE_NOTE, ItemKind.OTHER -> null
+            }
+
+        internal fun filtersOf(items: List<ListedItem>, folders: List<Folder>): List<Pair<Filter, Int>> {
+            val collator = Collator.getInstance()
+            val kinds = ItemKind.entries.filter { it != ItemKind.OTHER }.map(Filter::Kind)
+            val named = folders.sortedWith(
+                compareBy(collator) {
+                    it.name
+                }
+            ).map { Filter.InFolder(it.id, it.name) }
+            val tags = items.flatMap { it.tags }.distinct().sortedWith(collator).map(Filter::Tagged)
+            return (listOf(Filter.All, Filter.Favorites) + kinds + named + tags)
+                .map { it to items.count(it::has) }
+                .filter { (filter, count) -> filter == Filter.All || count > 0 }
+        }
 
         /** Every word has to be somewhere in the item. */
         internal fun found(items: List<ListedItem>, query: String): List<ListedItem> {

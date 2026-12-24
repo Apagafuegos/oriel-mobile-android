@@ -31,6 +31,8 @@ class OrielVault(
 
     private class Opened(val account: Account, val vault: Vault)
 
+    private class Contents(val items: List<ListedItem>, val folders: List<Folder>)
+
     private val connection = Connection()
     private val accounts = AccountFile(File(directory, "account"))
     private val attempts = Attempts(File(directory, "attempts"), now)
@@ -42,7 +44,7 @@ class OrielVault(
     private val syncing = Mutex()
     private var pending: Pending? = null
 
-    /** Protects the two below, and the order of [state] and [items]. */
+    /** Protects the two below, and the order of [state], [items] and [folders]. */
     private val guard = Any()
     private var opened: Opened? = null
 
@@ -55,6 +57,8 @@ class OrielVault(
     override val sync = mutableSync.asStateFlow()
     private val mutableItems = MutableStateFlow(emptyList<ListedItem>())
     override val items = mutableItems.asStateFlow()
+    private val mutableFolders = MutableStateFlow(emptyList<Folder>())
+    override val folders = mutableFolders.asStateFlow()
     override val retryAt get() = attempts.retryAt
 
     private fun stateOf(account: Account?) = if (account?.unlockRecord == null) {
@@ -186,7 +190,7 @@ class OrielVault(
         val file = vaultFile(account)
         file.parentFile?.mkdirs()
         val vault = Vault.open(key, account.userId, file.path)
-        val list = try {
+        val contents = try {
             read(vault)
         } catch (error: VaultException) {
             vault.close()
@@ -200,7 +204,7 @@ class OrielVault(
                 return
             }
             opened = Opened(account, vault)
-            mutableItems.value = list
+            show(contents)
             mutableState.value = VaultState.Unlocked(account.server, account.email)
         }
     }
@@ -216,7 +220,7 @@ class OrielVault(
             locks += 1
             val it = opened ?: return
             opened = null
-            mutableItems.value = emptyList()
+            show(Contents(emptyList(), emptyList()))
             mutableState.value = VaultState.Locked(it.account.server, it.account.email)
             // Not closed as well, because another thread may still ask it something.
             it.vault.lock()
@@ -304,11 +308,19 @@ class OrielVault(
 
     private fun reload(it: Opened) {
         synchronized(guard) {
-            if (opened === it) mutableItems.value = read(it.vault)
+            if (opened === it) show(read(it.vault))
         }
     }
 
-    private fun read(vault: Vault) = explained { vault.list(now()).items.filter { it.deletedAt == null } }
+    private fun read(vault: Vault) = explained {
+        Contents(vault.list(now()).items.filter { it.deletedAt == null }, vault.folders())
+    }
+
+    private fun show(contents: Contents) {
+        // First, so that no item is ever in a folder without a name.
+        mutableFolders.value = contents.folders
+        mutableItems.value = contents.items
+    }
 
     override suspend fun create(json: ByteArray) = wiping(json) {
         val it = synchronized(guard) { opened } ?: throw VaultException(Problem.Locked)

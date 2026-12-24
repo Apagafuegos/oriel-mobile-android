@@ -2,10 +2,17 @@ package com.oriel.app.ui
 
 import android.content.Context
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -14,10 +21,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -27,6 +38,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.withResumed
 import com.oriel.app.R
+import com.oriel.design.OrielTokens.Space
 import com.oriel.design.R as D
 import com.oriel.security.BiometricUnlock
 import com.oriel.security.PinUnlock
@@ -142,12 +154,13 @@ fun UnlockScreen(vault: VaultState.Locked, model: UnlockViewModel = hiltViewMode
         digits.clearText()
     }
 
-    FrontPage(stringResource(D.string.oriel_unlock_title)) {
-        Text(vault.email, color = Oriel.colors.textMuted)
+    FrontPage(stringResource(D.string.oriel_unlock_title), vault.email) {
+        val shaking = Modifier.shakeOn(state.error)
         if (usesPin) {
             SecretField(
                 state = digits,
                 label = stringResource(R.string.pin),
+                modifier = shaking,
                 keyboard = KeyboardType.NumberPassword,
                 imeAction = ImeAction.Go,
                 isError = state.error != null,
@@ -158,6 +171,7 @@ fun UnlockScreen(vault: VaultState.Locked, model: UnlockViewModel = hiltViewMode
             SecretField(
                 state = password,
                 label = stringResource(D.string.oriel_unlock_master_password),
+                modifier = shaking,
                 imeAction = ImeAction.Go,
                 isError = state.error != null,
                 takesFocus = state.takesTyping,
@@ -171,12 +185,11 @@ fun UnlockScreen(vault: VaultState.Locked, model: UnlockViewModel = hiltViewMode
             enabled = isComplete || state.isBusy,
             onClick = ::submit
         )
-        Column {
-            if (state.hasBiometrics) {
-                LinkButton(stringResource(D.string.oriel_unlock_with_biometrics)) {
-                    model.withBiometrics(activity)
-                }
-            }
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            if (state.hasBiometrics) BiometricButton { model.withBiometrics(activity) }
             if (state.hasPin) {
                 LinkButton(stringResource(if (usesPin) R.string.use_master_password else R.string.use_pin)) {
                     prefersPassword = !prefersPassword
@@ -187,6 +200,25 @@ fun UnlockScreen(vault: VaultState.Locked, model: UnlockViewModel = hiltViewMode
         }
     }
     if (isLeaving) SignOutDialog(0, onCancel = { isLeaving = false }, onSignOut = model::signOut)
+}
+
+@Composable
+private fun BiometricButton(onClick: () -> Unit) = Surface(
+    onClick = onClick,
+    shape = CircleShape,
+    color = Oriel.colors.surfaceSubtle,
+    contentColor = Oriel.colors.textDefault,
+    modifier = Modifier
+        .padding(vertical = Space.x3)
+        .size(80.dp)
+) {
+    Box(contentAlignment = Alignment.Center) {
+        Icon(
+            painterResource(D.drawable.oriel_ic_action_biometric_fingerprint),
+            contentDescription = stringResource(D.string.oriel_unlock_with_biometrics),
+            modifier = Modifier.size(40.dp)
+        )
+    }
 }
 
 /** `unsent` is how many changes the server does not have. */
