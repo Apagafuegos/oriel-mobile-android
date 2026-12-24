@@ -111,4 +111,15 @@
     <string name="field_fingerprint">Empreinte</string>
     <string name="field_private_key">Clé privée</string>
     <string name="field_passphrase">Phrase secrète</string>
+    <string name="copy_password">Copier le mot de passe</string>
+    <string name="kind_logins">Identifiants</string>
+    <string name="kind_cards">Cartes</string>
+    <string name="kind_identities">Identités</string>
+    <string name="kind_notes">Notes</string>
+    <string name="kind_ssh_keys">Clés SSH</string>
+    <string name="kind_api_keys">Clés d’API</string>
+    <string name="copied">Copié</string>
+    <string name="copy_what">Copier : %1$s</string>
+    <string name="changed_on">Modifié le %1$s</string>
+    <string name="protected_item">Demande le mot de passe principal</string>
 </resources>

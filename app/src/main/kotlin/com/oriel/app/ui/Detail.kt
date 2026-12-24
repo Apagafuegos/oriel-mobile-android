@@ -1,22 +1,40 @@
 package com.oriel.app.ui
 
 import android.content.ActivityNotFoundException
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,14 +42,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.oriel.app.R
@@ -40,98 +61,224 @@ import com.oriel.design.OrielTokens.Space
 import com.oriel.design.R as D
 import com.oriel.vault.DetailField
 import com.oriel.vault.FieldKind
+import com.oriel.vault.ItemDetail
+import com.oriel.vault.ItemKind
+import com.oriel.vault.ListedItem
+import com.oriel.vault.TotpCode
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 @Composable
-fun BackBar(onBack: () -> Unit) = Row(Modifier.padding(start = Space.x1, top = Space.x1)) {
+fun BackBar(onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) = Row(
+    verticalAlignment = Alignment.CenterVertically,
+    modifier = Modifier
+        .fillMaxWidth()
+        .padding(start = Space.x1, end = Space.x4, top = Space.x1)
+) {
     IconAction(D.drawable.oriel_ic_action_back, stringResource(R.string.back), onBack)
+    Spacer(Modifier.weight(1f))
+    actions()
 }
 
+/** `origin` is the place in the list that the item grows out of. */
 @Composable
-fun DetailScreen(shown: VaultViewModel.Shown, insets: PaddingValues, model: VaultViewModel) {
-    val confirmation by model.confirmation.collectAsStateWithLifecycle()
+fun DetailScreen(shown: VaultViewModel.Shown, model: VaultViewModel, sharing: Sharing, origin: String) {
+    val copied by model.copied.collectAsStateWithLifecycle()
+    val listing by model.listing.collectAsStateWithLifecycle()
     val item = shown.detail.item
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(insets)
+    Sheet(
+        modifier = with(sharing) { Modifier.whole(origin, corner = ROW_CORNER) },
+        top = {
+            BackBar(model::back) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.x2)) { Signs(item) }
+            }
+            Title(item, listing?.folders?.get(item.folderId)) {
+                ItemMark(item, 64.dp, with(sharing) { Modifier.same("mark $origin") })
+            }
+        }
     ) {
-        BackBar(model::back)
         Column(
-            Modifier
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Space.x4),
-                modifier = Modifier.padding(
-                    start = Space.x4,
-                    end = Space.x4,
-                    top = Space.x2,
-                    bottom = Space.x4
-                )
+            Column(
+                verticalArrangement = Arrangement.spacedBy(Space.x3),
+                modifier = Modifier
+                    .widthIn(max = 640.dp)
+                    .padding(horizontal = Space.x4)
+                    .padding(top = Space.x4, bottom = bottomSpace())
             ) {
-                KindIcon(item.kind)
+                if (item.kind == ItemKind.PAYMENT_CARD) BankCard(shown)
+                if (item.kind == ItemKind.LOGIN) LoginActions(shown.detail, copied, model)
+                Fields(shown, copied, model)
                 Text(
-                    text = item.name,
-                    style = OrielTokens.Typography.heading.toTextStyle(),
-                    modifier = Modifier.semantics { heading() }
+                    text = stringResource(R.string.changed_on, date(item.updatedAt)),
+                    color = Oriel.colors.textMuted,
+                    style = OrielTokens.Typography.caption.toTextStyle(),
+                    modifier = Modifier.padding(horizontal = Space.x4, vertical = Space.x2)
                 )
             }
-            for (field in shown.detail.fields.withOneExpiry()) FieldRow(field, shown, model)
-            for (site in shown.detail.passkeySites) {
-                LabelledRow(stringResource(D.string.oriel_item_type_passkey)) { Text(site) }
+        }
+    }
+}
+
+@Composable
+private fun Title(item: ListedItem, folder: String?, mark: @Composable () -> Unit) = Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(Space.x4),
+    modifier = Modifier.padding(start = Space.x5, end = Space.x5, top = Space.x1, bottom = Space.x5)
+) {
+    mark()
+    Column {
+        Text(
+            text = item.name,
+            style = OrielTokens.Typography.heading.toTextStyle(),
+            modifier = Modifier.semantics { heading() }
+        )
+        item.addresses.firstNotNullOfOrNull(Logos::hostOf)?.let {
+            Text(it.removePrefix("www."), color = Oriel.colors.textMuted, maxLines = 1)
+        }
+        Labels(item, folder, Modifier.padding(top = Space.x2), most = Int.MAX_VALUE)
+    }
+}
+
+/** What nearly everybody opens a login for. */
+@Composable
+private fun LoginActions(detail: ItemDetail, copied: String?, model: VaultViewModel) {
+    val password = detail.fields.find { it.path == VaultViewModel.PASSWORD }
+    val address = detail.fields.find { it.kind == FieldKind.ADDRESS && it.isWeb }?.value
+    if (password == null && address == null) return
+    val label = stringResource(R.string.field_password)
+    val open = rememberOpener()
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.x2)) {
+        if (password != null) {
+            Button(
+                onClick = { model.copy(password, label) },
+                shape = RoundedCornerShape(OrielTokens.Radius.xl),
+                contentPadding = PaddingValues(horizontal = Space.x4),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 52.dp)
+            ) {
+                CopyIcon(copied == password.path, tint = Oriel.colors.actionPrimaryFg)
+                Spacer(Modifier.width(Space.x2))
+                Text(stringResource(R.string.copy_password))
             }
-            for (file in shown.detail.attachments) {
+        }
+        if (address != null) {
+            OutlinedButton(
+                onClick = { open(address) },
+                shape = RoundedCornerShape(OrielTokens.Radius.xl),
+                contentPadding = PaddingValues(horizontal = Space.x4),
+                modifier = Modifier.heightIn(min = 52.dp)
+            ) {
+                Icon(painterResource(D.drawable.oriel_ic_action_open_external), null, Modifier.size(20.dp))
+                Spacer(Modifier.width(Space.x2))
+                Text(stringResource(R.string.open))
+            }
+        }
+    }
+}
+
+@Composable
+private fun rememberOpener(): (String) -> Unit {
+    val links = LocalUriHandler.current
+    return { address ->
+        try {
+            links.openUri(address)
+        } catch (_: ActivityNotFoundException) {
+            // A phone without a browser.
+        } catch (_: IllegalArgumentException) {
+            // The same, as this function reports it.
+        }
+    }
+}
+
+@Composable
+private fun Fields(shown: VaultViewModel.Shown, copied: String?, model: VaultViewModel) {
+    val detail = shown.detail
+    val groups = detail.fields.withOneExpiry().groupBy { it.group }
+    for ((group, fields) in groups) {
+        Group {
+            for (field in fields) FieldRow(field, shown, copied, model)
+            if (group == MAIN) Passkeys(detail)
+        }
+    }
+    if (MAIN !in groups && detail.passkeySites.isNotEmpty()) Group { Passkeys(detail) }
+    if (detail.attachments.isNotEmpty()) {
+        Group {
+            for (file in detail.attachments) {
                 LabelledRow(stringResource(D.string.oriel_item_type_attachment)) { Text(file) }
             }
         }
     }
-    confirmation?.let { ConfirmDialog(it, model) }
 }
 
-/** The name on the left, the value on the right. Touching it copies. */
 @Composable
-private fun FieldRow(field: DetailField, shown: VaultViewModel.Shown, model: VaultViewModel) {
+private fun Passkeys(detail: ItemDetail) {
+    for (site in detail.passkeySites) {
+        LabelledRow(stringResource(D.string.oriel_item_type_passkey)) { Text(site) }
+    }
+}
+
+/** What belongs together, by the names in the core. */
+private val DetailField.group: String
+    get() {
+        val name = path.substringAfterLast('/')
+        return when {
+            path == VaultViewModel.NOTES -> VaultViewModel.NOTES
+            path.startsWith("/fields") -> "fields"
+            kind == FieldKind.ADDRESS -> "sites"
+            name in setOf("email", "phone", "company") -> "contact"
+            name.startsWith("address") || name in setOf("city", "state", "postal_code", "country") -> "home"
+            name in setOf("ssn", "passport_number", "license_number") -> "papers"
+            else -> MAIN
+        }
+    }
+
+private const val MAIN = "main"
+
+private val DetailField.isWeb
+    get() = value.orEmpty().let { it.startsWith("https://") || it.startsWith("http://") }
+
+/** Touching it copies. */
+@Composable
+private fun FieldRow(
+    field: DetailField,
+    shown: VaultViewModel.Shown,
+    copied: String?,
+    model: VaultViewModel
+) {
     val label = field.label?.takeIf(String::isNotEmpty) ?: stringResource(field.name)
-    val links = LocalUriHandler.current
+    val isCopied = copied == field.path
     val copy = { model.copy(field, label) }
     when (field.kind) {
-        FieldKind.TEXT -> LabelledRow(label, copy) { Text(field.value.orEmpty()) }
+        FieldKind.TEXT -> LabelledRow(label, copy, isCopied) { Text(field.value.orEmpty()) }
 
-        FieldKind.TIME -> LabelledRow(label) { Text(date(field.value)) }
+        FieldKind.TIME -> LabelledRow(label) { Text(field.value?.toLongOrNull()?.let(::date).orEmpty()) }
 
         FieldKind.ADDRESS -> {
             val address = field.value.orEmpty()
-            val isWeb = address.startsWith("https://") || address.startsWith("http://")
-            LabelledRow(
-                label = label,
-                onCopy = copy,
-                action = if (!isWeb) {
-                    null
-                } else {
-                    {
-                        IconAction(D.drawable.oriel_ic_action_open_external, stringResource(R.string.open)) {
-                            try {
-                                links.openUri(address)
-                            } catch (_: ActivityNotFoundException) {
-                                // A phone without a browser.
-                            } catch (_: IllegalArgumentException) {
-                                // The same, as this function reports it.
-                            }
-                        }
-                    }
+            val open = rememberOpener()
+            val action: @Composable () -> Unit = {
+                IconAction(D.drawable.oriel_ic_action_open_external, stringResource(R.string.open)) {
+                    open(address)
                 }
-            ) { Text(address.removePrefix("https://").removeSuffix("/")) }
+            }
+            LabelledRow(label, copy, isCopied, action.takeIf { field.isWeb }) {
+                Text(address.removePrefix("https://").removeSuffix("/"))
+            }
         }
 
-        FieldKind.SECRET -> SecretRow(label, field, shown.revealed[field.path], copy) { model.toggle(field) }
+        FieldKind.SECRET -> SecretRow(label, field, shown.revealed[field.path], isCopied, copy) {
+            model.toggle(field)
+        }
 
-        FieldKind.TOTP -> CodeRow(label, shown, copy, model)
+        FieldKind.TOTP -> CodeRow(label, shown, isCopied, copy, model)
     }
 }
 
@@ -140,48 +287,79 @@ private fun SecretRow(
     label: String,
     field: DetailField,
     value: String?,
+    isCopied: Boolean,
     onCopy: () -> Unit,
     onToggle: () -> Unit
+) = LabelledRow(
+    label = label,
+    onCopy = onCopy,
+    isCopied = isCopied,
+    action = {
+        IconAction(
+            if (value == null) D.drawable.oriel_ic_action_reveal else D.drawable.oriel_ic_action_conceal,
+            stringResource(
+                if (value ==
+                    null
+                ) {
+                    D.string.oriel_action_reveal
+                } else {
+                    D.string.oriel_action_conceal
+                }
+            ),
+            onToggle
+        )
+    }
 ) {
-    val hidden = stringResource(R.string.hidden)
-    LabelledRow(
-        label = label,
-        onCopy = onCopy,
-        isWide = field.path == VaultViewModel.NOTES && value != null,
-        action = {
-            if (value == null) {
-                IconAction(
-                    D.drawable.oriel_ic_action_reveal,
-                    stringResource(D.string.oriel_action_reveal),
-                    onToggle
-                )
+    AnimatedContent(
+        targetState = value,
+        transitionSpec = {
+            // It appears from below, and is covered at once.
+            if (targetState == null) {
+                fadeIn(Motion.small()) togetherWith ExitTransition.None
             } else {
-                IconAction(
-                    D.drawable.oriel_ic_action_conceal,
-                    stringResource(D.string.oriel_action_conceal),
-                    onToggle
-                )
+                (fadeIn(Motion.small()) + slideInVertically(Motion.small()) { it / 2 }) togetherWith
+                    fadeOut(Motion.leave())
             }
-        }
+        },
+        label = "secret"
     ) {
-        if (value == null) {
+        when {
             // Always as long, because the length tells something too.
-            Text("••••••••", Modifier.semantics { contentDescription = hidden }, fontFamily = Oriel.mono)
-        } else {
+            it == null -> Hidden("••••••••••")
+
             // Notes are meant to be read.
-            Text(value, fontFamily = if (field.path == VaultViewModel.NOTES) null else Oriel.mono)
+            field.path == VaultViewModel.NOTES -> Text(it)
+
+            else -> Text(it, style = OrielTokens.Typography.secret.toTextStyle(), fontFamily = Oriel.mono)
         }
     }
 }
 
 @Composable
-private fun CodeRow(label: String, shown: VaultViewModel.Shown, onCopy: () -> Unit, model: VaultViewModel) {
+private fun Hidden(dots: String) {
+    val hidden = stringResource(R.string.hidden)
+    Text(
+        text = dots,
+        color = Oriel.colors.textMuted,
+        fontFamily = Oriel.mono,
+        modifier = Modifier.semantics { contentDescription = hidden }
+    )
+}
+
+@Composable
+private fun CodeRow(
+    label: String,
+    shown: VaultViewModel.Shown,
+    isCopied: Boolean,
+    onCopy: () -> Unit,
+    model: VaultViewModel
+) {
     val code = shown.code
     if (code == null) {
-        val hidden = stringResource(R.string.hidden)
         LabelledRow(
             label = label,
             onCopy = onCopy,
+            isCopied = isCopied,
             action = {
                 IconAction(
                     D.drawable.oriel_ic_action_reveal,
@@ -189,33 +367,62 @@ private fun CodeRow(label: String, shown: VaultViewModel.Shown, onCopy: () -> Un
                     model::showCode
                 )
             }
-        ) { Text("••••••", Modifier.semantics { contentDescription = hidden }, fontFamily = Oriel.mono) }
+        ) { Hidden("••••••") }
         return
     }
-    val left = code.remainingSecs.toInt()
-    val isEnding = left <= 5
-    val expires = pluralStringResource(D.plurals.oriel_totp_expires_in, left, left)
-    LabelledRow(label, onCopy) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Space.x3)
-        ) {
-            val half = (code.code.length + 1) / 2
-            Text(
-                text = code.code.chunked(half).joinToString(" "),
-                style = OrielTokens.Typography.secretLarge.toTextStyle().copy(fontFamily = Oriel.mono)
-            )
-            CircularProgressIndicator(
-                progress = { left / code.periodSecs.toFloat() },
-                color = if (isEnding) Oriel.colors.statusWarningFg else Oriel.colors.textBrand,
-                trackColor = Oriel.colors.surfaceSubtle,
-                strokeWidth = 3.dp,
-                gapSize = 0.dp,
-                modifier = Modifier
-                    .size(24.dp)
-                    .semantics { contentDescription = expires }
-            )
+    LabelledRow(label, onCopy, isCopied, { TimeLeft(code) }) { RollingCode(code.code) }
+}
+
+/** Every digit that changes rolls over to the next one. */
+@Composable
+private fun RollingCode(code: String) {
+    val spaced = code.chunked((code.length + 1) / 2).joinToString(" ")
+    val style = OrielTokens.Typography.secretLarge.toTextStyle().copy(
+        fontFamily = Oriel.mono,
+        color = Oriel.colors.textDefault
+    )
+    Row(Modifier.clearAndSetSemantics { text = AnnotatedString(spaced) }) {
+        for ((at, digit) in spaced.withIndex()) {
+            AnimatedContent(
+                targetState = digit,
+                transitionSpec = {
+                    val time =
+                        tween<IntOffset>(Motion.SMALL, delayMillis = at * STAGGER, easing = Motion.standard)
+                    val fade = tween<Float>(Motion.SMALL, delayMillis = at * STAGGER)
+                    (slideInVertically(time) { it } + fadeIn(fade)) togetherWith
+                        (slideOutVertically(time) { -it } + fadeOut(fade)) using null
+                },
+                label = "digit"
+            ) { Text(it.toString(), style = style) }
         }
+    }
+}
+
+private const val STAGGER = 24
+
+@Composable
+private fun TimeLeft(code: TotpCode) {
+    val left = code.remainingSecs.toInt()
+    val period = code.periodSecs.toFloat()
+    val color = if (left <= 5) Oriel.colors.statusWarningFg else Oriel.colors.textBrand
+    // Every second is on its way to the next one, so the ring never jumps.
+    val part by animateFloatAsState((left - 1) / period, tween(1000, easing = LinearEasing), label = "time")
+    val expires = pluralStringResource(D.plurals.oriel_totp_expires_in, left, left)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(48.dp)
+            .clearAndSetSemantics { contentDescription = expires }
+    ) {
+        CircularProgressIndicator(
+            progress = { part },
+            color = color,
+            trackColor = Oriel.colors.surfaceSubtle,
+            strokeWidth = 3.dp,
+            gapSize = 0.dp,
+            modifier = Modifier.size(34.dp)
+        )
+        Text(left.toString(), color = color, style = OrielTokens.Typography.caption.toTextStyle())
     }
 }
 
@@ -223,8 +430,7 @@ private fun CodeRow(label: String, shown: VaultViewModel.Shown, onCopy: () -> Un
 fun LabelledRow(
     label: String,
     onCopy: (() -> Unit)? = null,
-    /** Puts the value under the label, where it has more room. */
-    isWide: Boolean = false,
+    isCopied: Boolean = false,
     action: (@Composable () -> Unit)? = null,
     value: @Composable () -> Unit
 ) = Row(
@@ -241,47 +447,23 @@ fun LabelledRow(
                 )
             }
         )
-        .heightIn(min = 56.dp)
+        .heightIn(min = 64.dp)
         .padding(start = Space.x4, end = Space.x1)
 ) {
-    if (isWide || LocalDensity.current.fontScale > LARGE_TEXT) {
-        Column(
-            Modifier
-                .weight(1f)
-                .padding(vertical = Space.x2)
-        ) {
-            Text(label, color = Oriel.colors.textMuted)
-            value()
-        }
-    } else {
-        Text(
-            text = label,
-            color = Oriel.colors.textMuted,
-            modifier = Modifier
-                .fillMaxWidth(LABEL_WIDTH)
-                .padding(end = Space.x3, top = Space.x2, bottom = Space.x2)
-        )
-        Column(
-            Modifier
-                .weight(1f)
-                .padding(vertical = Space.x2)
-        ) { value() }
+    Column(
+        Modifier
+            .weight(1f)
+            .padding(vertical = Space.x2)
+    ) {
+        Text(label, color = Oriel.colors.textMuted, style = OrielTokens.Typography.caption.toTextStyle())
+        value()
     }
     action?.invoke()
     if (onCopy != null) {
         // The whole row copies, this only shows it.
-        Icon(
-            painterResource(D.drawable.oriel_ic_action_copy),
-            contentDescription = null,
-            tint = Oriel.colors.textMuted,
-            modifier = Modifier
-                .padding(13.dp)
-                .size(22.dp)
-        )
+        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { CopyIcon(isCopied) }
     }
 }
-
-private const val LABEL_WIDTH = 0.32f
 
 /** The month and the year of a card as one field, like on the card. */
 private fun List<DetailField>.withOneExpiry(): List<DetailField> {
@@ -299,7 +481,7 @@ private const val EXPIRY_MONTH = "exp_month"
 private const val EXPIRY = "expiry"
 
 @Composable
-private fun ConfirmDialog(asked: VaultViewModel.Confirmation, model: VaultViewModel) {
+fun ConfirmDialog(asked: VaultViewModel.Confirmation, model: VaultViewModel) {
     val password = remember { TextFieldState() }
     OnTyping(password, action = model::clearError)
 
@@ -314,7 +496,7 @@ private fun ConfirmDialog(asked: VaultViewModel.Confirmation, model: VaultViewMo
                 verticalArrangement = Arrangement.spacedBy(Space.x3),
                 modifier = Modifier.verticalScroll(rememberScrollState())
             ) {
-                Text(stringResource(R.string.item_is_protected, asked.itemName))
+                Text(stringResource(R.string.item_is_protected, asked.item.name))
                 SecretField(
                     state = password,
                     label = stringResource(D.string.oriel_unlock_master_password),
@@ -338,11 +520,9 @@ private fun ConfirmDialog(asked: VaultViewModel.Confirmation, model: VaultViewMo
     )
 }
 
-private fun date(millis: String?): String {
-    val time = millis?.toLongOrNull() ?: return ""
-    val format = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withZone(ZoneId.systemDefault())
-    return format.format(Instant.ofEpochMilli(time))
-}
+private fun date(millis: Long): String =
+    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withZone(ZoneId.systemDefault())
+        .format(Instant.ofEpochMilli(millis))
 
 /** The name of a field that the core knows, see `detail.rs` there. */
 private val DetailField.name: Int

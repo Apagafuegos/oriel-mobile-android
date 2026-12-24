@@ -115,4 +115,15 @@
     <string name="field_fingerprint">Odcisk klucza</string>
     <string name="field_private_key">Klucz prywatny</string>
     <string name="field_passphrase">Hasło klucza</string>
+    <string name="copy_password">Kopiuj hasło</string>
+    <string name="kind_logins">Loginy</string>
+    <string name="kind_cards">Karty</string>
+    <string name="kind_identities">Tożsamości</string>
+    <string name="kind_notes">Notatki</string>
+    <string name="kind_ssh_keys">Klucze SSH</string>
+    <string name="kind_api_keys">Klucze API</string>
+    <string name="copied">Skopiowano</string>
+    <string name="copy_what">Kopiuj: %1$s</string>
+    <string name="changed_on">Zmieniono %1$s</string>
+    <string name="protected_item">Wymaga hasła głównego</string>
 </resources>

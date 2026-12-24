@@ -170,6 +170,15 @@ class AppTest {
         openVault()
         waitFor("Northwind Bank")
         picture("vault")
+        press("dev")
+        screen.waitUntil(TIMEOUT_MS) {
+            screen.onAllNodes(hasText("Northwind Bank")).fetchSemanticsNodes().isEmpty()
+        }
+        pressIcon("Copy password")
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) waitFor("Password copied")
+        picture("filtered")
+        press("All items")
+        waitFor("Northwind Bank")
         type("Search", "jane mail")
         waitFor("Example Mail")
         assertGone("Northwind Bank")
@@ -335,10 +344,15 @@ class AppTest {
              "name": "$name", $more "data": {$data}}
         """
 
-        fun login(name: String, user: String, more: String = "") = item(
+        fun login(
+            name: String,
+            user: String,
+            more: String = "",
+            site: String = "${name.lowercase().replace(" ", ".")}.example"
+        ) = item(
             name,
             """"login": {"username": "$user", "password": "tidal-$MARKER-42",
-                "uris": [{"uri": "https://${name.lowercase().replace(" ", ".")}.example"}],
+                "uris": [{"uri": "https://$site"}],
                 "totp": "JBSWY3DPEHPK3PXP"}""",
             more
         )
@@ -350,6 +364,7 @@ class AppTest {
                 """"favorite": true, "notes": "Backup codes are at home.","""
             ),
             login("Cloud Storage", "jane"),
+            login("GitHub", "jane84", """"tags": ["dev", "work"],""", "github.com"),
             login("Garden Forum", "jane.doe"),
             login("Photo Prints", "jane@example.com"),
             item(

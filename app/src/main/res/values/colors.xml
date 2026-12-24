@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Only for what the system draws before the app does. The rest comes from oriel-design. -->
-    <color name="surface">#F4F7F9</color>
+    <color name="surface">#1E4258</color>
     <color name="logo_ground">#1E4258</color>
 </resources>
