@@ -2,6 +2,7 @@ package com.oriel.app
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.view.View
 import android.view.WindowManager
@@ -189,7 +190,7 @@ class AppTest {
         waitFor(MARKER)
         picture("login-shown")
         press("Password")
-        waitFor("Password copied")
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) waitFor("Password copied")
         pressIcon("Back")
         pressIcon("Clear")
 

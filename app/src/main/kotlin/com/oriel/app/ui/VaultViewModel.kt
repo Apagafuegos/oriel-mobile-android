@@ -1,6 +1,7 @@
 package com.oriel.app.ui
 
 import android.content.Context
+import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.oriel.app.Settings
@@ -137,7 +138,10 @@ class VaultViewModel @Inject constructor(
 
     private fun copy(label: String, text: String) {
         clipboard.copy(label, text, settings.current.value.clearClipboard)
-        mutableNotes.tryEmit(context.getString(com.oriel.design.R.string.oriel_clipboard_copied, label))
+        // Later versions of Android show this themselves.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            mutableNotes.tryEmit(context.getString(com.oriel.design.R.string.oriel_clipboard_copied, label))
+        }
     }
 
     fun showCode() = confirmed { id, _ -> countDown(id) }
