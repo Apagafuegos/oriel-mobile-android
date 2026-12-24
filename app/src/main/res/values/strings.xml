@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the apps share is in oriel-design, as `oriel_*`. -->
+<resources>
+    <string name="app_name" translatable="false">Oriel</string>
+
+    <string name="sign_in">Sign in</string>
+    <string name="create_account">Create account</string>
+    <string name="server_address">Server address</string>
+    <string name="email">Email</string>
+    <string name="repeat_master_password">Repeat master password</string>
+    <string name="code_from_app">Code from your authenticator app</string>
+    <string name="use_code_from_app">Use a code from your app</string>
+    <string name="recovery_code">Recovery code</string>
+    <string name="use_recovery_code">Use a recovery code</string>
+
+    <string name="pin">PIN</string>
+    <string name="use_pin">Use PIN</string>
+    <string name="use_master_password">Use master password</string>
+    <plurals name="wrong_pin">
+        <item quantity="one">Wrong PIN. %1$d attempt left.</item>
+        <item quantity="other">Wrong PIN. %1$d attempts left.</item>
+    </plurals>
+    <string name="pin_turned_off">PIN turned off after too many wrong attempts. Enter your master password.</string>
+    <string name="biometrics_turned_off">Biometrics on this phone have changed. Enter your master password, then turn them on again in Settings.</string>
+
+    <string name="search">Search</string>
+    <string name="clear">Clear</string>
+    <string name="favorites">Favorites</string>
+    <string name="all_items">All items</string>
+    <string name="empty_vault">What you save in Oriel appears here.</string>
+    <string name="nothing_found">Nothing matches “%1$s”.</string>
+    <string name="item">Item</string>
+    <string name="back">Back</string>
+    <string name="open">Open</string>
+    <string name="hidden">Hidden</string>
+    <string name="item_is_protected">Enter your master password to use %1$s.</string>
+
+    <string name="settings">Settings</string>
+    <string name="unlocking">Unlocking</string>
+    <string name="biometrics">Fingerprint or face</string>
+    <string name="biometrics_not_set_up">Set up a fingerprint or face in the settings of your phone first.</string>
+    <string name="biometrics_weak">Face recognition on this phone is not secure enough.</string>
+    <string name="biometrics_unavailable">This phone has no fingerprint reader or secure face recognition.</string>
+    <string name="lock_after">Lock when away for</string>
+    <string name="at_once">Immediately</string>
+    <plurals name="minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <string name="lock_with_screen">Lock when the screen turns off</string>
+    <string name="clipboard">Clipboard</string>
+    <string name="clear_after">Clear copied secrets after</string>
+    <plurals name="seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+    <string name="never">Never</string>
+    <string name="account">Account</string>
+    <string name="set_pin">Set a PIN</string>
+    <string name="new_pin">PIN, at least 6 digits</string>
+    <string name="repeat_pin">Repeat PIN</string>
+    <string name="pin_explained">A PIN is easier to guess than your master password. It works only on this phone and turns off after 5 wrong attempts.</string>
+    <string name="pin_unavailable">This phone cannot protect a PIN well enough.</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_title">Sign out?</string>
+    <string name="sign_out_text">You need your master password and the server to sign in again.</string>
+    <plurals name="sign_out_unsent">
+        <item quantity="one">%1$d change is only on this phone. You get it back when you sign in here again.</item>
+        <item quantity="other">%1$d changes are only on this phone. You get them back when you sign in here again.</item>
+    </plurals>
+
+    <string name="error_server">Something went wrong. Try again.</string>
+    <string name="error_invalid_server">This is not a server address. It looks like https://vault.example.com.</string>
+    <string name="error_insecure_server">The server address has to start with https://.</string>
+    <string name="error_wrong_password">Wrong email or master password.</string>
+    <string name="error_wrong_code">Wrong code. Try again.</string>
+    <string name="error_weak_password">This password is easy to guess. Use four or more random words.</string>
+    <string name="error_account_exists">There is already an account with this email.</string>
+    <string name="error_registration_closed">This server does not accept new accounts.</string>
+    <string name="error_too_many">Too many attempts. Try again later.</string>
+    <string name="error_not_the_same">The two passwords are different.</string>
+    <string name="error_pin_too_short">The PIN needs at least 6 digits.</string>
+    <string name="error_pin_not_the_same">The two PINs are different.</string>
+
+    <string name="field_username">Username</string>
+    <string name="field_password">Password</string>
+    <string name="field_website">Website</string>
+    <string name="field_notes">Notes</string>
+    <string name="field_service">Service</string>
+    <string name="field_key">Key</string>
+    <string name="field_secret">Secret</string>
+    <string name="field_address">Address</string>
+    <string name="field_allowed_site">Allowed site</string>
+    <string name="field_expires">Expires</string>
+    <string name="field_name_on_card">Name on card</string>
+    <string name="field_brand">Brand</string>
+    <string name="field_card_number">Card number</string>
+    <string name="field_expiry_month">Expiry month</string>
+    <string name="field_expiry_year">Expiry year</string>
+    <string name="field_security_code">Security code</string>
+    <string name="field_title">Title</string>
+    <string name="field_first_name">First name</string>
+    <string name="field_middle_name">Middle name</string>
+    <string name="field_last_name">Last name</string>
+    <string name="field_company">Company</string>
+    <string name="field_phone">Phone</string>
+    <string name="field_city">City</string>
+    <string name="field_state">State or region</string>
+    <string name="field_postal_code">Postal code</string>
+    <string name="field_country">Country</string>
+    <string name="field_ssn">Social security number</string>
+    <string name="field_passport">Passport number</string>
+    <string name="field_license">License number</string>
+    <string name="field_public_key">Public key</string>
+    <string name="field_fingerprint">Fingerprint</string>
+    <string name="field_private_key">Private key</string>
+    <string name="field_passphrase">Passphrase</string>
+</resources>

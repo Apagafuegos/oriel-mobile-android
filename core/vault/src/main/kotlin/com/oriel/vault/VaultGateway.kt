@@ -1,0 +1,88 @@
+package com.oriel.vault
+
+import java.io.File
+import kotlinx.coroutines.flow.StateFlow
+
+// Data from the core. Only this module uses its objects.
+typealias ListedItem = com.oriel.core.ListedItem
+typealias ItemKind = com.oriel.core.ItemKind
+typealias ItemDetail = com.oriel.core.ItemDetail
+typealias DetailField = com.oriel.core.DetailField
+typealias FieldKind = com.oriel.core.FieldKind
+typealias TotpCode = com.oriel.core.TotpCode
+
+sealed interface VaultState {
+    /** With the last account, if there was one. */
+    data class SignedOut(val server: String?, val email: String?) : VaultState
+
+    data class Locked(val server: String, val email: String) : VaultState
+
+    data class Unlocked(val server: String, val email: String) : VaultState
+}
+
+enum class SyncState { Idle, Syncing, Offline, Failed, SignInNeeded }
+
+enum class SignInResult { Done, SecondFactor }
+
+/** What the ways to open the vault without the password need. */
+interface KeyVault {
+    /** Everything in here is deleted when the account leaves this device. */
+    val unlockDirectory: File
+
+    /** The key of the open vault. Encrypt it with a key of the hardware at once, and wipe it. */
+    suspend fun exportKey(): ByteArray
+
+    /** With a key from [exportKey]. */
+    suspend fun unlockWithKey(key: ByteArray)
+}
+
+/**
+ * The account and its vault on this device. Everything that fails throws a [VaultException].
+ * Passwords and keys that are given to it are wiped.
+ */
+interface VaultGateway : KeyVault {
+    val state: StateFlow<VaultState>
+    val sync: StateFlow<SyncState>
+
+    /** Without those in the trash. Empty while the vault is locked. */
+    val items: StateFlow<List<ListedItem>>
+
+    /** Creates an account and signs in. */
+    suspend fun register(server: String, email: String, password: ByteArray)
+
+    suspend fun signIn(server: String, email: String, password: ByteArray): SignInResult
+
+    /** After [SignInResult.SecondFactor]. Can be tried again after a wrong code. */
+    suspend fun secondFactor(code: String, isRecoveryCode: Boolean)
+
+    /** Works without the server. */
+    suspend fun unlock(password: ByteArray)
+
+    /** Milliseconds since 1970. The password is refused until then. */
+    val retryAt: Long
+
+    /** Checks the password again while the vault is open. */
+    suspend fun confirm(password: ByteArray)
+
+    /** Closes the vault and wipes its keys. */
+    fun lock()
+
+    /** How many changes the server does not have yet. */
+    suspend fun pendingCount(): Int
+
+    /** Also works without the server. */
+    suspend fun signOut()
+
+    /** Sends and fetches changes. How it went is in [sync]. */
+    suspend fun sync()
+
+    suspend fun detail(id: String): ItemDetail
+
+    /** Gives one field to `block` and wipes it afterwards. */
+    suspend fun <R> withSecret(id: String, path: String, isConfirmed: Boolean, block: (ByteArray) -> R): R
+
+    suspend fun totp(id: String, isConfirmed: Boolean): TotpCode
+
+    /** Stores a new item and returns its ID. */
+    suspend fun create(json: ByteArray): String
+}

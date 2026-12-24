@@ -1,0 +1,41 @@
+# Oriel for Android
+
+The Oriel password manager for phones and tablets with Android 10 and later. It opens the same
+vault as the browser extension, works offline, and syncs with your own
+[Oriel server](https://github.com/Apagafuegos/oriel-server).
+
+- The vault is encrypted on the phone. The server never gets the password or anything readable.
+- Unlock with the master password, a PIN, or a fingerprint or face. The PIN and biometrics use a key
+  in the secure hardware of the phone.
+- Locks by itself, keeps out of screenshots and backups, and clears copied secrets.
+
+## Build
+
+Needs Java 21, the Android SDK with an NDK, and Rust.
+
+```bash
+ANDROID_NDK_ROOT=… scripts/fetch.sh     # the core and the design, see core.lock
+./gradlew assemblePlayDebug             # or assembleFreeDebug
+```
+
+`play` is for Google Play. `free` has only free software.
+
+## Test
+
+```bash
+./gradlew ktlint detekt lint
+scripts/test-server.sh                                                    # in another terminal
+ORIEL_SERVER=http://localhost:8080 ./gradlew testDebugUnitTest            # on this computer
+scripts/test-device.sh                                                    # on a phone or emulator
+```
+
+## Structure
+
+| Module | |
+|---|---|
+| `core/vault` | The account, the vault and sync. The only code that uses [oriel-core](https://github.com/Apagafuegos/oriel-core) objects and the network |
+| `core/security` | Keys in the hardware, biometrics, the PIN and the clipboard |
+| `app` | The screens |
+
+After adding or updating a dependency, run
+`./gradlew --write-verification-metadata sha256 ktlint detekt lint assemble assembleAndroidTest testDebugUnitTest`.

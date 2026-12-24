@@ -1,0 +1,207 @@
+package com.oriel.vault
+
+import java.io.File
+import java.util.UUID
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+/** With the real core and a server, whose address is in `ORIEL_SERVER`. */
+class OrielVaultTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val server = System.getenv("ORIEL_SERVER").orEmpty()
+    private val email = "test-${UUID.randomUUID()}@example.com"
+    private var now = System.currentTimeMillis()
+
+    /** Not encryption, but enough to see that the store uses it. */
+    private val sealer = object : Sealer {
+        override fun seal(bytes: ByteArray) = ByteArray(bytes.size) { (bytes[it].toInt() xor 0x5a).toByte() }
+
+        override fun open(sealed: ByteArray) = seal(sealed)
+    }
+
+    @Before
+    fun needsServer() = assumeTrue("ORIEL_SERVER is not set", server.isNotEmpty())
+
+    private fun phone(name: String = "phone") =
+        OrielVault(File(folder.root, name), sealer, "Test phone") { now }
+
+    private fun password() = PASSWORD.toByteArray()
+
+    private fun login(name: String) = """
+        {"schema_version": 1, "item_version": 1, "created_at": 1, "updated_at": 1, "name": "$name",
+         "data": {"login": {"username": "$MARKER-user", "password": "$MARKER-secret"}}}
+    """.toByteArray()
+
+    private suspend fun assertProblem(problem: Problem, run: suspend () -> Unit) {
+        try {
+            run()
+        } catch (error: VaultException) {
+            assertEquals(problem, error.problem)
+            return
+        }
+        fail("Expected $problem")
+    }
+
+    @Test
+    fun registersLocksAndUnlocksWithoutTheServer() = runBlocking {
+        val vault = phone()
+        assertEquals(VaultState.SignedOut(null, null), vault.state.value)
+        val typed = password()
+        vault.register(server, " $email ", typed)
+        assertArrayEquals(ByteArray(typed.size), typed)
+        assertEquals(VaultState.Unlocked(server, email), vault.state.value)
+
+        val id = vault.create(login("$MARKER-name"))
+        assertEquals("$MARKER-name", vault.items.value.single().name)
+        assertEquals("$MARKER-secret", vault.withSecret(id, "password", false) { it.decodeToString() })
+
+        vault.lock()
+        assertEquals(VaultState.Locked(server, email), vault.state.value)
+        assertTrue(vault.items.value.isEmpty())
+        assertProblem(Problem.Locked) { vault.detail(id) }
+
+        // The process starts again.
+        val again = phone()
+        assertEquals(VaultState.Locked(server, email), again.state.value)
+        assertProblem(Problem.WrongPassword) { again.unlock("wrong".toByteArray()) }
+        again.unlock(password())
+        assertEquals(1, again.items.value.size)
+
+        val stored = folder.root.walk().filter(File::isFile).toList()
+        assertTrue(stored.any { it.name.endsWith(".db") })
+        for (file in stored) {
+            val text = file.readBytes().toString(Charsets.ISO_8859_1)
+            assertFalse(file.name, MARKER in text || PASSWORD in text)
+        }
+    }
+
+    @Test
+    fun syncsWithAnotherPhone() = runBlocking {
+        val first = phone("first")
+        first.register(server, email, password())
+        first.create(login("Shared"))
+        assertEquals(1, first.pendingCount())
+        first.sync()
+        assertEquals(SyncState.Idle, first.sync.value)
+        assertEquals(0, first.pendingCount())
+
+        val second = phone("second")
+        assertEquals(SignInResult.Done, second.signIn(server, email, password()))
+        second.sync()
+        assertEquals("Shared", second.items.value.single().name)
+
+        // The access token has expired by then, so it needs a new one.
+        now += 3_600_000
+        second.create(login("Later"))
+        second.sync()
+        assertEquals(SyncState.Idle, second.sync.value)
+        assertEquals(0, second.pendingCount())
+        first.sync()
+        assertEquals(2, first.items.value.size)
+    }
+
+    @Test
+    fun unlocksWithItsKey() = runBlocking {
+        val vault = phone()
+        vault.register(server, email, password())
+        val key = vault.exportKey()
+        vault.lock()
+        val used = key.copyOf()
+        vault.unlockWithKey(used)
+        assertArrayEquals(ByteArray(used.size), used)
+        assertTrue(vault.state.value is VaultState.Unlocked)
+        vault.confirm(password())
+        assertProblem(Problem.WrongPassword) { vault.confirm("wrong".toByteArray()) }
+        assertTrue(vault.state.value is VaultState.Unlocked)
+    }
+
+    @Test
+    fun staysLockedIfLockedWhileOpening() = runBlocking {
+        val vault = phone()
+        vault.register(server, email, password())
+        vault.lock()
+        val unlocking = async(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { vault.unlock(password()) }
+        }
+        delay(50)
+        vault.lock()
+        assertEquals(Problem.Locked, (unlocking.await().exceptionOrNull() as VaultException).problem)
+        assertTrue(vault.state.value is VaultState.Locked)
+    }
+
+    @Test
+    fun slowsDownGuessing() = runBlocking {
+        val vault = phone()
+        vault.register(server, email, password())
+        vault.lock()
+        repeat(3) { assertProblem(Problem.WrongPassword) { vault.unlock("wrong".toByteArray()) } }
+        assertEquals(now + 1000, vault.retryAt)
+        // Also after a new start, and for the right password.
+        assertProblem(Problem.TooManyAttempts) { phone().unlock(password()) }
+        now += 1000
+        vault.unlock(password())
+        assertEquals(0, vault.retryAt)
+    }
+
+    @Test
+    fun signingOutRemovesWhatOpensTheVault() = runBlocking {
+        val vault = phone()
+        vault.register(server, email, password())
+        val key = File(vault.unlockDirectory, "pin").also { it.replaceBytes(byteArrayOf(1)) }
+        vault.create(login("Shared"))
+        vault.sync()
+        vault.signOut()
+        assertEquals(VaultState.SignedOut(server, email), vault.state.value)
+        assertFalse(key.exists())
+        assertProblem(Problem.SignInNeeded) { vault.unlock(password()) }
+        assertFalse(folder.root.walk().any { it.name.endsWith(".db") })
+
+        vault.signIn(server, email, password())
+        vault.sync()
+        assertEquals(1, vault.items.value.size)
+    }
+
+    @Test
+    fun keepsUnsentChangesWhenSignedOut() = runBlocking {
+        val vault = phone()
+        vault.register(server, email, password())
+        vault.create(login("Unsent"))
+        vault.signOut()
+        vault.signIn(server, email, password())
+        assertEquals("Unsent", vault.items.value.single().name)
+        vault.sync()
+        assertEquals(0, vault.pendingCount())
+    }
+
+    @Test
+    fun saysWhatWentWrong() = runBlocking {
+        val vault = phone()
+        assertProblem(Problem.InvalidServer) { vault.signIn("not a server", email, password()) }
+        assertProblem(Problem.InsecureServer) { vault.signIn("http://example.com", email, password()) }
+        assertProblem(Problem.Offline) { vault.signIn("http://localhost:1", email, password()) }
+        assertProblem(Problem.WeakPassword) { vault.register(server, email, "12345678".toByteArray()) }
+        vault.register(server, email, password())
+        assertProblem(Problem.AccountExists) { phone("other").register(server, email, password()) }
+        assertProblem(Problem.WrongPassword) {
+            phone("third").signIn(server, email, "wrong password".toByteArray())
+        }
+    }
+
+    private companion object {
+        const val PASSWORD = "crumpled-otter-violin-77"
+        const val MARKER = "zqxmarker"
+    }
+}

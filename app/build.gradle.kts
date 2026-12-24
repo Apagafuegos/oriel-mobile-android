@@ -1,0 +1,80 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
+}
+
+android {
+    namespace = "com.oriel.app"
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
+
+    defaultConfig {
+        applicationId = "com.oriel.app"
+        minSdk = 29
+        targetSdk = 36
+        versionCode = 1
+        versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+    }
+    flavorDimensions += "store"
+    productFlavors {
+        create("play") { dimension = "store" }
+        // Without anything that is not free software.
+        create("free") {
+            dimension = "store"
+            applicationIdSuffix = ".free"
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+    }
+    buildFeatures {
+        buildConfig = true
+        compose = true
+    }
+    androidResources { generateLocaleConfig = true }
+    // Google cannot read what it would put in here, and neither can anybody else.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+    lint {
+        warningsAsErrors = true
+        // New versions come in reviewed updates.
+        disable += listOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+        // `targetSdk` goes up after testing what changes with it.
+        disable += "OldTargetApi"
+    }
+}
+
+// Hilt comes with one that cannot read this version of Kotlin yet.
+configurations.configureEach { resolutionStrategy.force(libs.kotlin.metadata) }
+
+dependencies {
+    implementation(project(":core:security"))
+    implementation(project(":core:vault"))
+    implementation(libs.oriel.design)
+    implementation(libs.hilt)
+    implementation(libs.hilt.viewmodel)
+    ksp(libs.hilt.compiler)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.material3)
+    implementation(libs.activity.compose)
+    implementation(libs.lifecycle.compose)
+    implementation(libs.lifecycle.process)
+    implementation(libs.core.ktx)
+
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.test)
+    androidTestImplementation(libs.test.junit)
+    androidTestImplementation(libs.test.runner)
+    debugImplementation(libs.compose.test.manifest)
+}
