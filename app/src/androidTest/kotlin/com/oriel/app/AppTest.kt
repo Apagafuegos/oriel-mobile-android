@@ -18,12 +18,8 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.oriel.vault.VaultGateway
 import com.oriel.vault.VaultState
-import dagger.hilt.EntryPoint
-import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.components.SingletonComponent
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
@@ -39,20 +35,12 @@ import org.junit.runner.RunWith
 /** The whole app with a server at `http://localhost:8080`, see `scripts/test-server.sh`. */
 @RunWith(AndroidJUnit4::class)
 class AppTest {
-    @EntryPoint
-    @InstallIn(SingletonComponent::class)
-    interface Parts {
-        fun vault(): VaultGateway
-
-        fun settings(): Settings
-    }
-
     @get:Rule
     val screen = createAndroidComposeRule<MainActivity>()
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context: Context = instrumentation.targetContext
-    private val parts = EntryPointAccessors.fromApplication(context, Parts::class.java)
+    private val parts = EntryPointAccessors.fromApplication(context, TestParts::class.java)
     private val vault = parts.vault()
     private val email = "jane-${UUID.randomUUID().toString().take(6)}@example.com"
 

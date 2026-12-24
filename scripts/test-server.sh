@@ -21,5 +21,10 @@ fi
 data=$(mktemp -d)
 ORIEL_LISTEN_ADDR=127.0.0.1:18081 ORIEL_TRUSTED_PROXIES=127.0.0.1/32 ORIEL_ALLOW_INSECURE_HTTP=true \
   ORIEL_DATA_DIR=$data ORIEL_DATABASE_URL="sqlite://$data/oriel.db?mode=rwc" "$server" > "$data/log" &
-trap 'kill $!; rm -rf "$data"' EXIT
-python3 scripts/test-proxy.py
+server_pid=$!
+python3 scripts/test-proxy.py &
+proxy_pid=$!
+trap 'kill $server_pid $proxy_pid; rm -rf "$data"' EXIT
+trap exit INT TERM
+# Bash only reacts to being stopped while it waits, not while a command runs.
+wait $proxy_pid
