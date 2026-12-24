@@ -9,13 +9,18 @@ vault as the browser extension, works offline, and syncs with your own
   in the secure hardware of the phone.
 - Locks by itself, keeps out of screenshots and backups, and clears copied secrets.
 
+## Install
+
+Open the [latest release](https://github.com/Apagafuegos/oriel-mobile-android/releases/latest) on the
+phone, download the `.apk` file and open it. Android asks once whether your browser may install apps.
+
 ## Build
 
-Needs Java 21, the Android SDK with an NDK, and Rust.
+Needs Java 21 and the Android SDK.
 
 ```bash
-ANDROID_NDK_ROOT=… scripts/fetch.sh     # the core and the design, see core.lock
-./gradlew assemblePlayDebug             # or assembleFreeDebug
+scripts/fetch.sh                # the core and the design, from their releases
+./gradlew assemblePlayDebug     # or assembleFreeDebug
 ```
 
 `play` is for Google Play. `free` has only free software.
@@ -24,9 +29,10 @@ ANDROID_NDK_ROOT=… scripts/fetch.sh     # the core and the design, see core.lo
 
 ```bash
 ./gradlew ktlint detekt lint
+scripts/fetch.sh --tests                                                  # needs Rust
 scripts/test-server.sh                                                    # in another terminal
 ORIEL_SERVER=http://localhost:8080 ./gradlew testDebugUnitTest            # on this computer
-scripts/test-device.sh                                                    # on a phone or emulator
+./gradlew assembleFreeRelease && scripts/test-device.sh                    # on a phone or emulator
 ```
 
 ## Structure

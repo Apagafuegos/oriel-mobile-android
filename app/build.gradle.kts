@@ -20,6 +20,17 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
+    // Without the key of the releases, builds have the one of this computer.
+    val releaseKey = providers.environmentVariable("ORIEL_KEYSTORE").orNull
+    if (releaseKey != null) {
+        signingConfigs.create("release") {
+            storeFile = file(releaseKey)
+            storeType = "pkcs12"
+            storePassword = providers.environmentVariable("ORIEL_KEYSTORE_PASSWORD").get()
+            keyAlias = "oriel"
+            keyPassword = storePassword
+        }
+    }
     flavorDimensions += "store"
     productFlavors {
         create("play") { dimension = "store" }
@@ -31,6 +42,7 @@ android {
     }
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName(if (releaseKey == null) "debug" else "release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

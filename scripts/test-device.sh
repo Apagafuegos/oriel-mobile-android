@@ -9,3 +9,4 @@ trap 'mkdir -p build; adb logcat -d > build/logcat.txt; kill %1' EXIT
 adb reverse tcp:8080 tcp:8080
 adb logcat -c
 ./gradlew --continue :core:security:connectedDebugAndroidTest :app:connectedPlayDebugAndroidTest
+python3 scripts/smoke.py app/build/outputs/apk/free/release/app-free-release.apk
