@@ -2,14 +2,18 @@ package com.oriel.app
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.os.ParcelFileDescriptor
 import android.view.View
 import android.view.WindowManager
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -30,13 +34,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
 import org.junit.runner.RunWith
 
 /** The whole app with a server at `http://localhost:8080`, see `scripts/test-server.sh`. */
 @RunWith(AndroidJUnit4::class)
 class AppTest {
-    @get:Rule
+    @get:Rule(order = 0)
     val screen = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val pictureOfFailure = object : TestWatcher() {
+        override fun failed(error: Throwable, test: Description) = picture("failed-${test.methodName}")
+    }
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context: Context = instrumentation.targetContext
@@ -54,7 +65,12 @@ class AppTest {
 
     private fun press(text: String) {
         waitFor(isButton(text))
-        screen.onNode(isButton(text)).performClick()
+        // A favorite is in the list twice.
+        val button = screen.onAllNodes(isButton(text)).onFirst()
+        // The keyboard may be over it.
+        val inPage = isButton(text) and hasAnyAncestor(hasScrollAction())
+        if (screen.onAllNodes(inPage).fetchSemanticsNodes().isNotEmpty()) button.performScrollTo()
+        button.performClick()
     }
 
     private fun pressIcon(label: String) = screen.onNodeWithContentDescription(label).performClick()
@@ -85,24 +101,31 @@ class AppTest {
         waitFor("Search")
     }
 
-    /** Android refuses pictures of this window, so it has to become an ordinary one for them. */
+    /** Android refuses pictures of the app. Dialogs take this over from the window when they open. */
+    private fun allowPictures() = screen.activityRule.scenario.onActivity {
+        it.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
     private fun picture(name: String) {
         val directory = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir") ?: return
-        val secure = WindowManager.LayoutParams.FLAG_SECURE
-        screen.activityRule.scenario.onActivity { it.window.clearFlags(secure) }
+        allowPictures()
         screen.waitForIdle()
         Thread.sleep(PICTURE_DELAY_MS)
-        val picture = instrumentation.uiAutomation.takeScreenshot()
+        val picture = checkNotNull(instrumentation.uiAutomation.takeScreenshot()) { "no picture of $name" }
         File(directory, "$name.png").outputStream().use {
             picture.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
-        screen.activityRule.scenario.onActivity { it.window.addFlags(secure) }
     }
 
-    private fun shell(command: String) = instrumentation.uiAutomation.executeShellCommand(command).close()
+    /** Returns when the command has ended. */
+    private fun shell(command: String) {
+        val output = instrumentation.uiAutomation.executeShellCommand(command)
+        ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() }
+    }
 
     @Test
     fun createsAnAccountAndSignsInAgain() {
+        allowPictures()
         waitFor("Server address")
         picture("sign-in")
         press("Create account")
@@ -142,6 +165,7 @@ class AppTest {
 
     @Test
     fun findsShowsAndCopies() {
+        allowPictures()
         openVault()
         waitFor("Northwind Bank")
         picture("vault")
@@ -185,6 +209,7 @@ class AppTest {
 
     @Test
     fun locksAndOpensWithPasswordAndPin() {
+        allowPictures()
         openVault()
         pressIcon("Settings")
         waitFor("Unlocking")

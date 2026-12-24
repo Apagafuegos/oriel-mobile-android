@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -30,6 +32,7 @@ import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -110,10 +113,15 @@ fun MainButton(text: String, isBusy: Boolean, enabled: Boolean = true, onClick: 
 @Composable
 fun ErrorText(text: String?) {
     if (text == null) return
+    // The keyboard may be over it.
+    val place = remember { BringIntoViewRequester() }
+    LaunchedEffect(text) { place.bringIntoView() }
     Text(
         text = text,
         color = Oriel.colors.statusDangerFg,
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+        modifier = Modifier
+            .bringIntoViewRequester(place)
+            .semantics { liveRegion = LiveRegionMode.Polite }
     )
 }
 
