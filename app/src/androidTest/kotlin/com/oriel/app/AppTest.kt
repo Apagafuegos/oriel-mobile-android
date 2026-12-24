@@ -228,6 +228,10 @@ class AppTest {
         waitFor("04/2030")
         picture("card")
         pressIcon("Back")
+        val list = hasScrollToNodeAction() and
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+        waitFor(list)
+        screen.onNode(list).performScrollToNode(isButton("Router at home"))
         press("Router at home")
         waitFor("The label is on the back.")
         picture("note")

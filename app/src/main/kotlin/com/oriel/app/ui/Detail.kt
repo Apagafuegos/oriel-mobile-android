@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -404,6 +405,7 @@ private fun RollingCode(code: String) {
 }
 
 private const val STAGGER = 24
+private const val LARGEST_RING = 1.35f
 
 @Composable
 private fun TimeLeft(code: TotpCode) {
@@ -425,7 +427,8 @@ private fun TimeLeft(code: TotpCode) {
             trackColor = Oriel.colors.surfaceSubtle,
             strokeWidth = 3.dp,
             gapSize = 0.dp,
-            modifier = Modifier.size(34.dp)
+            // Room for the number inside it.
+            modifier = Modifier.size(34.dp * LocalDensity.current.fontScale.coerceIn(1f, LARGEST_RING))
         )
         Text(left.toString(), color = color, style = OrielTokens.Typography.caption.toTextStyle())
     }
