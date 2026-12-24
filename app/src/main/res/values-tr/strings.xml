@@ -57,7 +57,7 @@
     <string name="pin_unavailable">Bu telefon bir PIN’i yeterince koruyamıyor.</string>
     <string name="sign_out">Oturumu kapat</string>
     <string name="sign_out_title">Oturum kapatılsın mı?</string>
-    <string name="sign_out_text">Yeniden oturum açmak için ana parolanız ve sunucu gerekir.</string>
+    <string name="sign_out_text">Yeniden oturum açmak için ana parolanız gerekir.</string>
     <plurals name="sign_out_unsent">
         <item quantity="one">%1$d değişiklik yalnızca bu telefonda. Burada yeniden oturum açtığınızda geri gelir.</item>
         <item quantity="other">%1$d değişiklik yalnızca bu telefonda. Burada yeniden oturum açtığınızda geri gelir.</item>

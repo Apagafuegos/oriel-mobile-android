@@ -16,6 +16,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,7 +24,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -79,7 +82,7 @@ fun DetailScreen(shown: VaultViewModel.Shown, insets: PaddingValues, model: Vaul
                     modifier = Modifier.semantics { heading() }
                 )
             }
-            for (field in shown.detail.fields) FieldRow(field, shown, model)
+            for (field in shown.detail.fields.withOneExpiry()) FieldRow(field, shown, model)
             for (site in shown.detail.passkeySites) {
                 LabelledRow(stringResource(D.string.oriel_item_type_passkey)) { Text(site) }
             }
@@ -144,6 +147,7 @@ private fun SecretRow(
     LabelledRow(
         label = label,
         onCopy = onCopy,
+        isWide = field.path == VaultViewModel.NOTES && value != null,
         action = {
             if (value == null) {
                 IconAction(
@@ -165,7 +169,7 @@ private fun SecretRow(
             Text("••••••••", Modifier.semantics { contentDescription = hidden }, fontFamily = Oriel.mono)
         } else {
             // Notes are meant to be read.
-            Text(value, fontFamily = if (field.path == "notes") null else Oriel.mono)
+            Text(value, fontFamily = if (field.path == VaultViewModel.NOTES) null else Oriel.mono)
         }
     }
 }
@@ -191,10 +195,16 @@ private fun CodeRow(label: String, shown: VaultViewModel.Shown, onCopy: () -> Un
     val left = code.remainingSecs.toInt()
     val isEnding = left <= 5
     val expires = pluralStringResource(D.plurals.oriel_totp_expires_in, left, left)
-    LabelledRow(
-        label = label,
-        onCopy = onCopy,
-        action = {
+    LabelledRow(label, onCopy) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Space.x3)
+        ) {
+            val half = (code.code.length + 1) / 2
+            Text(
+                text = code.code.chunked(half).joinToString(" "),
+                style = OrielTokens.Typography.secretLarge.toTextStyle().copy(fontFamily = Oriel.mono)
+            )
             CircularProgressIndicator(
                 progress = { left / code.periodSecs.toFloat() },
                 color = if (isEnding) Oriel.colors.statusWarningFg else Oriel.colors.textBrand,
@@ -202,17 +212,10 @@ private fun CodeRow(label: String, shown: VaultViewModel.Shown, onCopy: () -> Un
                 strokeWidth = 3.dp,
                 gapSize = 0.dp,
                 modifier = Modifier
-                    .padding(12.dp)
                     .size(24.dp)
                     .semantics { contentDescription = expires }
             )
         }
-    ) {
-        val half = (code.code.length + 1) / 2
-        Text(
-            text = code.code.chunked(half).joinToString(" "),
-            style = OrielTokens.Typography.secretLarge.toTextStyle().copy(fontFamily = Oriel.mono)
-        )
     }
 }
 
@@ -220,6 +223,8 @@ private fun CodeRow(label: String, shown: VaultViewModel.Shown, onCopy: () -> Un
 fun LabelledRow(
     label: String,
     onCopy: (() -> Unit)? = null,
+    /** Puts the value under the label, where it has more room. */
+    isWide: Boolean = false,
     action: (@Composable () -> Unit)? = null,
     value: @Composable () -> Unit
 ) = Row(
@@ -239,42 +244,90 @@ fun LabelledRow(
         .heightIn(min = 56.dp)
         .padding(start = Space.x4, end = Space.x1)
 ) {
-    Text(
-        text = label,
-        color = Oriel.colors.textMuted,
-        modifier = Modifier
-            .weight(2f)
-            .padding(end = Space.x3, top = Space.x2, bottom = Space.x2)
-    )
-    Column(
-        Modifier
-            .weight(3f)
-            .padding(vertical = Space.x2)
-    ) { value() }
-    Row(Modifier.size(48.dp)) { action?.invoke() }
+    if (isWide || LocalDensity.current.fontScale > LARGE_TEXT) {
+        Column(
+            Modifier
+                .weight(1f)
+                .padding(vertical = Space.x2)
+        ) {
+            Text(label, color = Oriel.colors.textMuted)
+            value()
+        }
+    } else {
+        Text(
+            text = label,
+            color = Oriel.colors.textMuted,
+            modifier = Modifier
+                .fillMaxWidth(LABEL_WIDTH)
+                .padding(end = Space.x3, top = Space.x2, bottom = Space.x2)
+        )
+        Column(
+            Modifier
+                .weight(1f)
+                .padding(vertical = Space.x2)
+        ) { value() }
+    }
+    action?.invoke()
+    if (onCopy != null) {
+        // The whole row copies, this only shows it.
+        Icon(
+            painterResource(D.drawable.oriel_ic_action_copy),
+            contentDescription = null,
+            tint = Oriel.colors.textMuted,
+            modifier = Modifier
+                .padding(13.dp)
+                .size(22.dp)
+        )
+    }
 }
+
+private const val LARGE_TEXT = 1.3f
+private const val LABEL_WIDTH = 0.32f
+
+/** The month and the year of a card as one field, like on the card. */
+private fun List<DetailField>.withOneExpiry(): List<DetailField> {
+    val month = find { it.path.endsWith("/$EXPIRY_MONTH") }
+    val year = find { it.path.endsWith("/exp_year") }
+    if (month?.value == null || year?.value == null) return this
+    val both = month.copy(
+        path = month.path.replace(EXPIRY_MONTH, EXPIRY),
+        value = "${month.value}/${year.value}"
+    )
+    return (this - year).map { if (it == month) both else it }
+}
+
+private const val EXPIRY_MONTH = "exp_month"
+private const val EXPIRY = "expiry"
 
 @Composable
 private fun ConfirmDialog(asked: VaultViewModel.Confirmation, model: VaultViewModel) {
     val password = remember { TextFieldState() }
-    fun submit() = model.confirm(password.toBytes())
+    OnTyping(password, action = model::clearError)
+
+    fun submit() {
+        if (password.text.isNotEmpty()) model.confirm(password.toBytes())
+    }
     AlertDialog(
         onDismissRequest = model::cancelConfirmation,
         title = { Text(stringResource(D.string.oriel_reprompt_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Space.x3)) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(Space.x3),
+                modifier = Modifier.verticalScroll(rememberScrollState())
+            ) {
                 Text(stringResource(R.string.item_is_protected, asked.itemName))
                 SecretField(
                     state = password,
                     label = stringResource(D.string.oriel_unlock_master_password),
                     isError = asked.error != null,
+                    takesFocus = true,
                     onDone = { submit() }
                 )
                 ErrorText(asked.error)
             }
         },
         confirmButton = {
-            TextButton(onClick = ::submit, enabled = !asked.isBusy) {
+            TextButton(onClick = ::submit, enabled = !asked.isBusy && password.text.isNotEmpty()) {
                 Text(stringResource(D.string.oriel_action_continue))
             }
         },
@@ -315,7 +368,8 @@ private val NAMES = mapOf(
     "cardholder_name" to R.string.field_name_on_card,
     "brand" to R.string.field_brand,
     "number" to R.string.field_card_number,
-    "exp_month" to R.string.field_expiry_month,
+    EXPIRY to R.string.field_expires,
+    EXPIRY_MONTH to R.string.field_expiry_month,
     "exp_year" to R.string.field_expiry_year,
     "security_code" to R.string.field_security_code,
     "title" to R.string.field_title,

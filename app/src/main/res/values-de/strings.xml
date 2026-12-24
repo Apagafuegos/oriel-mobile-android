@@ -57,7 +57,7 @@
     <string name="pin_unavailable">Dieses Telefon kann eine PIN nicht gut genug schützen.</string>
     <string name="sign_out">Abmelden</string>
     <string name="sign_out_title">Abmelden?</string>
-    <string name="sign_out_text">Um sich wieder anzumelden, brauchen Sie Ihr Master-Passwort und den Server.</string>
+    <string name="sign_out_text">Um sich wieder anzumelden, brauchen Sie Ihr Master-Passwort.</string>
     <plurals name="sign_out_unsent">
         <item quantity="one">%1$d Änderung ist nur auf diesem Telefon. Sie ist wieder da, wenn Sie sich hier erneut anmelden.</item>
         <item quantity="other">%1$d Änderungen sind nur auf diesem Telefon. Sie sind wieder da, wenn Sie sich hier erneut anmelden.</item>

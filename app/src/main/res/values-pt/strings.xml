@@ -60,7 +60,7 @@
     <string name="pin_unavailable">Este celular não consegue proteger um PIN bem o bastante.</string>
     <string name="sign_out">Sair</string>
     <string name="sign_out_title">Sair da conta?</string>
-    <string name="sign_out_text">Você precisa da senha mestra e do servidor para entrar novamente.</string>
+    <string name="sign_out_text">Você precisa da senha mestra para entrar novamente.</string>
     <plurals name="sign_out_unsent">
         <item quantity="one">%1$d alteração está só neste celular. Você a recupera ao entrar aqui novamente.</item>
         <item quantity="many">%1$d alterações estão só neste celular. Você as recupera ao entrar aqui novamente.</item>

@@ -60,7 +60,7 @@
     <string name="pin_unavailable">Este teléfono no puede proteger un PIN lo suficiente.</string>
     <string name="sign_out">Cerrar sesión</string>
     <string name="sign_out_title">¿Cerrar sesión?</string>
-    <string name="sign_out_text">Necesitarás tu contraseña maestra y el servidor para volver a iniciar sesión.</string>
+    <string name="sign_out_text">Necesitarás tu contraseña maestra para volver a iniciar sesión.</string>
     <plurals name="sign_out_unsent">
         <item quantity="one">%1$d cambio está solo en este teléfono. Lo recuperarás al volver a iniciar sesión aquí.</item>
         <item quantity="many">%1$d cambios están solo en este teléfono. Los recuperarás al volver a iniciar sesión aquí.</item>

@@ -84,4 +84,13 @@ class PinUnlockTest {
         assertFalse(PinUnlock.isPin("12345a".toByteArray()))
         assertTrue(PinUnlock.isPin("123456".toByteArray()))
     }
+
+    @Test
+    fun anIncompletePinCostsNoAttempt() = runBlocking {
+        pin.turnOn("271828".toByteArray())
+        for (typed in listOf("", "27182")) {
+            assertTrue(runCatching { tryPin(typed) }.exceptionOrNull() is IllegalArgumentException)
+        }
+        assertEquals(Result.Wrong(4), tryPin("000000"))
+    }
 }

@@ -231,7 +231,7 @@ private fun ItemRow(item: ListedItem, onClick: () -> Unit) = Row(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        item.subtitle?.takeIf(String::isNotEmpty)?.let {
+        item.subtitle?.takeIf { it.isNotEmpty() && it != item.name }?.let {
             Text(it, color = Oriel.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }

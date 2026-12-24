@@ -65,8 +65,9 @@ class PinUnlock(
         true
     }
 
-    /** Wipes `pin`. */
+    /** Wipes `pin`, which has to be one: no attempt gets lost on anything else. */
     suspend fun unlock(pin: ByteArray): Result = locked(pin) {
+        require(isPin(pin))
         val stored = file.readBytesOrNull()
         // Without its file, somebody has tampered with the number.
         val used = attempts.readBytesOrNull()?.singleOrNull()?.toInt() ?: ATTEMPTS

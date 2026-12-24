@@ -63,7 +63,7 @@
     <string name="pin_unavailable">Ten telefon nie może wystarczająco chronić kodu PIN.</string>
     <string name="sign_out">Wyloguj się</string>
     <string name="sign_out_title">Wylogować się?</string>
-    <string name="sign_out_text">Aby zalogować się ponownie, potrzebujesz hasła głównego i serwera.</string>
+    <string name="sign_out_text">Aby zalogować się ponownie, potrzebujesz hasła głównego.</string>
     <plurals name="sign_out_unsent">
         <item quantity="one">%1$d zmiana jest tylko na tym telefonie. Odzyskasz ją po ponownym zalogowaniu tutaj.</item>
         <item quantity="few">%1$d zmiany są tylko na tym telefonie. Odzyskasz je po ponownym zalogowaniu tutaj.</item>

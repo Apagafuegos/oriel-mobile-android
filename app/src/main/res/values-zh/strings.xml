@@ -54,7 +54,7 @@
     <string name="pin_unavailable">此手机无法为 PIN 码提供足够的保护。</string>
     <string name="sign_out">退出登录</string>
     <string name="sign_out_title">要退出登录吗？</string>
-    <string name="sign_out_text">再次登录需要主密码和服务器。</string>
+    <string name="sign_out_text">再次登录需要主密码。</string>
     <plurals name="sign_out_unsent">
         <item quantity="other">有 %1$d 项更改仅保存在此手机上。在这里重新登录后即可恢复。</item>
     </plurals>

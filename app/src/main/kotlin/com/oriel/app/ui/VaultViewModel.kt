@@ -8,6 +8,7 @@ import com.oriel.app.Settings
 import com.oriel.security.SecretClipboard
 import com.oriel.vault.DetailField
 import com.oriel.vault.ItemDetail
+import com.oriel.vault.ItemKind
 import com.oriel.vault.ListedItem
 import com.oriel.vault.TotpCode
 import com.oriel.vault.VaultException
@@ -106,6 +107,9 @@ class VaultViewModel @Inject constructor(
         val detail = vault.detail(id)
         mutableShown.value = Shown(detail)
         mutablePlace.value = Place.Item
+        if (detail.item.kind == ItemKind.SECURE_NOTE && !detail.item.needsConfirmation) {
+            detail.fields.find { it.path == NOTES }?.let(::toggle)
+        }
         if (detail.fields.any { it.path == TOTP } && !detail.item.needsConfirmation) countDown(id)
     }
 
@@ -189,6 +193,8 @@ class VaultViewModel @Inject constructor(
         }
     }
 
+    fun clearError() = mutableConfirmation.update { it?.copy(error = null) }
+
     fun cancelConfirmation() {
         mutableConfirmation.value = null
         next = null
@@ -206,6 +212,7 @@ class VaultViewModel @Inject constructor(
 
     companion object {
         const val TOTP = "/data/login/totp"
+        const val NOTES = "notes"
         private const val MILLIS = 1000L
 
         /** Every word has to be somewhere in the item. */

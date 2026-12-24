@@ -60,7 +60,7 @@
     <string name="pin_unavailable">Questo telefono non può proteggere abbastanza un PIN.</string>
     <string name="sign_out">Esci</string>
     <string name="sign_out_title">Uscire?</string>
-    <string name="sign_out_text">Per accedere di nuovo servono la password principale e il server.</string>
+    <string name="sign_out_text">Per accedere di nuovo serve la password principale.</string>
     <plurals name="sign_out_unsent">
         <item quantity="one">%1$d modifica è solo su questo telefono. La ritrovi quando accedi di nuovo qui.</item>
         <item quantity="many">%1$d modifiche sono solo su questo telefono. Le ritrovi quando accedi di nuovo qui.</item>

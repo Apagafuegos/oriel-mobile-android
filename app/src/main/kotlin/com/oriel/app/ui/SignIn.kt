@@ -4,12 +4,12 @@ import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -18,7 +18,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.oriel.app.R
+import com.oriel.app.ui.SignInViewModel.Place
 import com.oriel.design.R as D
+import com.oriel.vault.Problem
 import com.oriel.vault.SignInResult
 import com.oriel.vault.VaultException
 import com.oriel.vault.VaultGateway
@@ -36,7 +38,15 @@ class SignInViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val vault: VaultGateway
 ) : ViewModel() {
-    data class State(val isBusy: Boolean = false, val needsCode: Boolean = false, val error: String? = null)
+    data class State(
+        val isBusy: Boolean = false,
+        val needsCode: Boolean = false,
+        val error: String? = null,
+        val place: Place = Place.Form
+    )
+
+    /** What an error is about. */
+    enum class Place { Form, Password, Repeated }
 
     private val mutable = MutableStateFlow(State())
     val state = mutable.asStateFlow()
@@ -55,7 +65,11 @@ class SignInViewModel @Inject constructor(
         mutable.value = State()
     }
 
-    fun fail(message: Int) = mutable.update { it.copy(error = context.getString(message)) }
+    fun failRepeated() = mutable.update {
+        it.copy(error = context.getString(R.string.error_not_the_same), place = Place.Repeated)
+    }
+
+    fun clearError() = mutable.update { it.copy(error = null) }
 
     fun startOver() {
         work?.cancel()
@@ -69,7 +83,9 @@ class SignInViewModel @Inject constructor(
             try {
                 block()
             } catch (error: VaultException) {
-                mutable.update { it.copy(error = context.message(error)) }
+                val message = context.resources.message(error, wrongPassword = R.string.error_wrong_password)
+                val place = if (error.problem == Problem.WeakPassword) Place.Password else Place.Form
+                mutable.update { it.copy(error = message, place = place) }
             } finally {
                 mutable.update { it.copy(isBusy = false) }
             }
@@ -100,12 +116,17 @@ fun SignInScreen(
         if (isNew) isNew = false else onBack?.invoke()
     }
 
+    val keyboard = LocalSoftwareKeyboardController.current
+    OnTyping(serverField, emailField, password, repeated, action = model::clearError)
+
     fun submit() {
+        // The new account needs the whole screen for what may be wrong.
+        if (isNew) keyboard?.hide()
         val address = serverField.text.toString()
         val name = emailField.text.toString()
         when {
             !isNew -> model.signIn(address, name, password.toBytes())
-            !password.text.contentEquals(repeated.text) -> model.fail(R.string.error_not_the_same)
+            !password.text.contentEquals(repeated.text) -> model.failRepeated()
             else -> model.register(address, name, password.toBytes())
         }
     }
@@ -124,31 +145,31 @@ fun SignInScreen(
             state = password,
             label = stringResource(D.string.oriel_unlock_master_password),
             imeAction = if (isNew) ImeAction.Next else ImeAction.Go,
+            isError = state.error != null && state.place == Place.Password,
             onDone = if (isNew) null else ({ if (isComplete) submit() })
         )
+        if (state.place == Place.Password) ErrorText(state.error)
         if (isNew) {
             SecretField(
                 state = repeated,
                 label = stringResource(R.string.repeat_master_password),
                 imeAction = ImeAction.Go,
+                isError = state.error != null && state.place == Place.Repeated,
                 onDone = { if (isComplete) submit() }
             )
+            if (state.place == Place.Repeated) ErrorText(state.error)
             Text(stringResource(D.string.oriel_unlock_no_recovery), color = Oriel.colors.textMuted)
         }
-        ErrorText(state.error)
+        if (state.place == Place.Form) ErrorText(state.error)
         MainButton(
             text = stringResource(if (isNew) R.string.create_account else R.string.sign_in),
             isBusy = state.isBusy,
             enabled = isComplete,
             onClick = ::submit
         )
-        TextButton(
-            onClick = {
-                isNew = !isNew
-                model.startOver()
-            }
-        ) {
-            Text(stringResource(if (isNew) R.string.sign_in else R.string.create_account))
+        LinkButton(stringResource(if (isNew) R.string.sign_in else R.string.create_account)) {
+            isNew = !isNew
+            model.startOver()
         }
     }
 }
@@ -157,7 +178,11 @@ fun SignInScreen(
 private fun SecondFactor(state: SignInViewModel.State, model: SignInViewModel) {
     var isRecovery by remember { mutableStateOf(false) }
     val code = remember(isRecovery) { TextFieldState() }
-    fun submit() = model.secondFactor(code.text.toString(), isRecovery)
+    OnTyping(code, action = model::clearError)
+
+    fun submit() {
+        if (code.text.isNotBlank()) model.secondFactor(code.text.toString(), isRecovery)
+    }
     BackHandler { model.startOver() }
     FrontPage(stringResource(if (isRecovery) R.string.recovery_code else D.string.oriel_totp_code)) {
         PlainField(
@@ -169,8 +194,11 @@ private fun SecondFactor(state: SignInViewModel.State, model: SignInViewModel) {
         )
         ErrorText(state.error)
         MainButton(stringResource(R.string.sign_in), state.isBusy, code.text.isNotBlank(), ::submit)
-        TextButton(onClick = { isRecovery = !isRecovery }) {
-            Text(stringResource(if (isRecovery) R.string.use_code_from_app else R.string.use_recovery_code))
+        LinkButton(
+            stringResource(if (isRecovery) R.string.use_code_from_app else R.string.use_recovery_code)
+        ) {
+            isRecovery = !isRecovery
+            model.clearError()
         }
     }
 }

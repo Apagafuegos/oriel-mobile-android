@@ -63,7 +63,7 @@
     <string name="pin_unavailable">Этот телефон не может достаточно надёжно защитить PIN-код.</string>
     <string name="sign_out">Выйти</string>
     <string name="sign_out_title">Выйти из аккаунта?</string>
-    <string name="sign_out_text">Чтобы войти снова, понадобятся мастер-пароль и сервер.</string>
+    <string name="sign_out_text">Чтобы войти снова, понадобится мастер-пароль.</string>
     <plurals name="sign_out_unsent">
         <item quantity="one">%1$d изменение есть только на этом телефоне. Оно вернётся, когда вы снова войдёте здесь.</item>
         <item quantity="few">%1$d изменения есть только на этом телефоне. Они вернутся, когда вы снова войдёте здесь.</item>

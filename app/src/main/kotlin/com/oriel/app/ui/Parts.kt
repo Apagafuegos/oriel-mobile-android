@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -31,14 +33,18 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -54,6 +60,7 @@ import com.oriel.app.R
 import com.oriel.design.OrielTokens
 import com.oriel.design.OrielTokens.Space
 import com.oriel.design.R as D
+import kotlinx.coroutines.flow.drop
 
 /** What was typed, for something that wipes it. */
 fun TextFieldState.toBytes(): ByteArray = text.toString().toByteArray()
@@ -157,9 +164,13 @@ fun SecretField(
     keyboard: KeyboardType = KeyboardType.Password,
     imeAction: ImeAction = ImeAction.Done,
     isError: Boolean = false,
+    /** Opens the keyboard for it. */
+    takesFocus: Boolean = false,
     onDone: KeyboardActionHandler? = null
 ) {
     var isShown by remember { mutableStateOf(false) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(takesFocus) { if (takesFocus) focus.requestFocus() }
     OutlinedSecureTextField(
         state = state,
         label = { Text(label) },
@@ -186,8 +197,30 @@ fun SecretField(
         ),
         onKeyboardAction = onDone,
         shape = RoundedCornerShape(OrielTokens.Radius.md),
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
+            .focusRequester(focus)
     )
+}
+
+/** Runs `action` when something is typed. What the app itself empties does not count. */
+@Composable
+fun OnTyping(vararg fields: TextFieldState, action: () -> Unit) {
+    for (field in fields) {
+        LaunchedEffect(field) {
+            snapshotFlow { field.text.toString() }.drop(1).collect { if (it.isNotEmpty()) action() }
+        }
+    }
+}
+
+/** Its text starts where the fields above it do. */
+@Composable
+fun LinkButton(text: String, onClick: () -> Unit) = TextButton(
+    onClick = onClick,
+    contentPadding = PaddingValues(horizontal = Space.x3),
+    modifier = Modifier.offset(x = -Space.x3)
+) {
+    Text(text)
 }
 
 @Composable

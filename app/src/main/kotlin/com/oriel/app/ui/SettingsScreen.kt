@@ -343,7 +343,10 @@ private fun PinDialog(state: SettingsViewModel.State, model: SettingsViewModel) 
         onDismissRequest = model::cancelPin,
         title = { Text(stringResource(R.string.set_pin)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Space.x3)) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(Space.x3),
+                modifier = Modifier.verticalScroll(rememberScrollState())
+            ) {
                 Text(stringResource(R.string.pin_explained))
                 SecretField(
                     state = password,

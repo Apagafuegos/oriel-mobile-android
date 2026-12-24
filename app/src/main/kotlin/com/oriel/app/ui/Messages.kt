@@ -8,12 +8,16 @@ import com.oriel.vault.Problem
 import com.oriel.vault.VaultException
 
 /** Texts for what went wrong. Computed when it happens, because some of them count time. */
-fun Resources.message(error: VaultException, retryAt: Long = 0): String = when (error.problem) {
+fun Resources.message(
+    error: VaultException,
+    retryAt: Long = 0,
+    wrongPassword: Int = D.string.oriel_unlock_wrong_password
+): String = when (error.problem) {
     Problem.Offline -> getString(D.string.oriel_error_offline)
     Problem.Server, Problem.Storage -> getString(R.string.error_server)
     Problem.InvalidServer -> getString(R.string.error_invalid_server)
     Problem.InsecureServer -> getString(R.string.error_insecure_server)
-    Problem.WrongPassword -> getString(R.string.error_wrong_password)
+    Problem.WrongPassword -> getString(wrongPassword)
     Problem.WrongCode -> getString(R.string.error_wrong_code)
     Problem.WeakPassword -> getString(R.string.error_weak_password)
     Problem.AccountExists -> getString(R.string.error_account_exists)

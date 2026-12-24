@@ -4,7 +4,9 @@ import android.app.UiModeManager
 import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
@@ -52,7 +54,7 @@ fun OrielTheme(content: @Composable () -> Unit) {
         else -> OrielTokens.light
     }
     CompositionLocalProvider(LocalColors provides colors) {
-        MaterialTheme(colorScheme = colors.toScheme(), typography = typography) {
+        MaterialTheme(colorScheme = colors.toScheme(), shapes = shapes, typography = typography) {
             Surface(color = colors.surfaceBase, contentColor = colors.textDefault) {
                 WithoutLearning(content)
             }
@@ -82,6 +84,7 @@ private fun WithoutLearning(content: @Composable () -> Unit) = InterceptPlatform
 
 private val typography = with(OrielTokens.Typography) {
     Typography(
+        headlineSmall = heading.toTextStyle(),
         titleLarge = title.toTextStyle(),
         titleMedium = bodyStrong.toTextStyle(),
         bodyLarge = body.toTextStyle(),
@@ -91,6 +94,9 @@ private val typography = with(OrielTokens.Typography) {
         labelMedium = caption.toTextStyle()
     )
 }
+
+/** Only for dialogs. */
+private val shapes = Shapes(extraLarge = RoundedCornerShape(OrielTokens.Radius.lg))
 
 /** The parts of Material that this app uses, in the colors of Oriel. */
 private fun OrielColors.toScheme() = lightColorScheme(

@@ -57,7 +57,7 @@
     <string name="pin_unavailable">Deze telefoon kan een pincode niet goed genoeg beschermen.</string>
     <string name="sign_out">Uitloggen</string>
     <string name="sign_out_title">Uitloggen?</string>
-    <string name="sign_out_text">Je hebt je hoofdwachtwoord en de server nodig om weer in te loggen.</string>
+    <string name="sign_out_text">Je hebt je hoofdwachtwoord nodig om weer in te loggen.</string>
     <plurals name="sign_out_unsent">
         <item quantity="one">%1$d wijziging staat alleen op deze telefoon. Je krijgt die terug als je hier weer inlogt.</item>
         <item quantity="other">%1$d wijzigingen staan alleen op deze telefoon. Je krijgt ze terug als je hier weer inlogt.</item>

@@ -63,7 +63,7 @@
     <string name="pin_unavailable">This phone cannot protect a PIN well enough.</string>
     <string name="sign_out">Sign out</string>
     <string name="sign_out_title">Sign out?</string>
-    <string name="sign_out_text">You need your master password and the server to sign in again.</string>
+    <string name="sign_out_text">You need your master password to sign in again.</string>
     <plurals name="sign_out_unsent">
         <item quantity="one">%1$d change is only on this phone. You get it back when you sign in here again.</item>
         <item quantity="other">%1$d changes are only on this phone. You get them back when you sign in here again.</item>

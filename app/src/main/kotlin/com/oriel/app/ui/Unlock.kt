@@ -53,14 +53,20 @@ class UnlockViewModel @Inject constructor(
         val isBusy: Boolean = false,
         val error: String? = null,
         val hasBiometrics: Boolean = false,
-        val hasPin: Boolean = false
+        val hasPin: Boolean = false,
+        /** Not while the system asks for a fingerprint. */
+        val takesTyping: Boolean = false
     )
 
     private val mutable = MutableStateFlow(State())
     val state = mutable.asStateFlow()
 
     /** Again for every time that the vault gets locked. */
-    fun refresh() = mutable.update { State(hasBiometrics = biometrics.isOn, hasPin = pin.isOn) }
+    fun refresh() = mutable.update {
+        State(hasBiometrics = biometrics.isOn, hasPin = pin.isOn, takesTyping = !biometrics.isOn)
+    }
+
+    fun clearError() = mutable.update { it.copy(error = null) }
 
     fun withPassword(password: ByteArray) = run {
         vault.unlock(password)
@@ -104,7 +110,7 @@ class UnlockViewModel @Inject constructor(
             } catch (error: VaultException) {
                 message = context.message(error, vault.retryAt)
             } finally {
-                mutable.value = State(false, message, biometrics.isOn, pin.isOn)
+                mutable.value = State(false, message, biometrics.isOn, pin.isOn, takesTyping = true)
             }
         }
     }
@@ -126,7 +132,12 @@ fun UnlockScreen(vault: VaultState.Locked, model: UnlockViewModel = hiltViewMode
     val digits = remember { TextFieldState() }
     val usesPin = state.hasPin && !prefersPassword
 
+    val isComplete = if (usesPin) PinUnlock.isPin(digits.toBytes()) else password.text.isNotEmpty()
+    OnTyping(password, digits, action = model::clearError)
+
     fun submit() {
+        // Every try with a PIN counts.
+        if (!isComplete || state.isBusy) return
         if (usesPin) model.withPin(digits.toBytes()) else model.withPassword(password.toBytes())
         digits.clearText()
     }
@@ -140,6 +151,7 @@ fun UnlockScreen(vault: VaultState.Locked, model: UnlockViewModel = hiltViewMode
                 keyboard = KeyboardType.NumberPassword,
                 imeAction = ImeAction.Go,
                 isError = state.error != null,
+                takesFocus = state.takesTyping,
                 onDone = { submit() }
             )
         } else {
@@ -148,6 +160,7 @@ fun UnlockScreen(vault: VaultState.Locked, model: UnlockViewModel = hiltViewMode
                 label = stringResource(D.string.oriel_unlock_master_password),
                 imeAction = ImeAction.Go,
                 isError = state.error != null,
+                takesFocus = state.takesTyping,
                 onDone = { submit() }
             )
         }
@@ -155,21 +168,22 @@ fun UnlockScreen(vault: VaultState.Locked, model: UnlockViewModel = hiltViewMode
         MainButton(
             text = stringResource(D.string.oriel_unlock_action),
             isBusy = state.isBusy,
-            enabled = (if (usesPin) digits else password).text.isNotEmpty() || state.isBusy,
+            enabled = isComplete || state.isBusy,
             onClick = ::submit
         )
         Column {
             if (state.hasBiometrics) {
-                TextButton(onClick = { model.withBiometrics(activity) }) {
-                    Text(stringResource(D.string.oriel_unlock_with_biometrics))
+                LinkButton(stringResource(D.string.oriel_unlock_with_biometrics)) {
+                    model.withBiometrics(activity)
                 }
             }
             if (state.hasPin) {
-                TextButton(onClick = { prefersPassword = !prefersPassword }) {
-                    Text(stringResource(if (usesPin) R.string.use_master_password else R.string.use_pin))
+                LinkButton(stringResource(if (usesPin) R.string.use_master_password else R.string.use_pin)) {
+                    prefersPassword = !prefersPassword
+                    model.clearError()
                 }
             }
-            TextButton(onClick = { isLeaving = true }) { Text(stringResource(R.string.sign_out)) }
+            LinkButton(stringResource(R.string.sign_out)) { isLeaving = true }
         }
     }
     if (isLeaving) SignOutDialog(0, onCancel = { isLeaving = false }, onSignOut = model::signOut)
