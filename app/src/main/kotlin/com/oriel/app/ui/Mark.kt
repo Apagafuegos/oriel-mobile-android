@@ -65,24 +65,18 @@ fun ItemMark(item: ListedItem, size: Dp, modifier: Modifier = Modifier) {
     ) {
         val path = logo?.path
         val isSite = item.kind == ItemKind.LOGIN && (logo != null || text != null)
-        val ground = when {
-            !isSite -> colors.surfaceSelected
-            logo != null -> logo.color
-            else -> colors.railActive
-        }
+        val ground = logo?.color?.takeIf { isSite } ?: colors.railActive
         val ink = if (ground.luminance() > LIGHT) DARK_INK else Color.White
         val corner = CornerRadius(this.size.width * CORNER)
         drawRoundRect(ground, cornerRadius = corner)
         // Some brands are as light or as dark as the screen.
-        if (isSite) {
-            drawRoundRect(
-                colors.textDefault.copy(alpha = 0.12f),
-                cornerRadius = corner,
-                style = Stroke(1f)
-            )
-        }
+        drawRoundRect(
+            colors.textDefault.copy(alpha = 0.12f),
+            cornerRadius = corner,
+            style = Stroke(1f)
+        )
         when {
-            !isSite -> icon(icon, colors.textBrand)
+            !isSite -> icon(icon, ink)
             path != null -> inner { scale(it / Logos.SIZE, Offset.Zero) { drawPath(path, ink) } }
             text != null -> letter(text, ink)
         }

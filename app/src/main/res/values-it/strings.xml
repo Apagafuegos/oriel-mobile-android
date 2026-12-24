@@ -112,6 +112,9 @@
     <string name="field_private_key">Chiave privata</string>
     <string name="field_passphrase">Passphrase</string>
     <string name="copy_password">Copia password</string>
+    <string name="copy_card_number">Copia numero della carta</string>
+    <string name="copy_key">Copia chiave</string>
+    <string name="copy_public_key">Copia chiave pubblica</string>
     <string name="kind_logins">Accessi</string>
     <string name="kind_cards">Carte</string>
     <string name="kind_identities">Identità</string>
@@ -119,7 +122,6 @@
     <string name="kind_ssh_keys">Chiavi SSH</string>
     <string name="kind_api_keys">Chiavi API</string>
     <string name="copied">Copiato</string>
-    <string name="copy_what">Copia: %1$s</string>
     <string name="changed_on">Modificato il %1$s</string>
     <string name="protected_item">Chiede la password principale</string>
 </resources>

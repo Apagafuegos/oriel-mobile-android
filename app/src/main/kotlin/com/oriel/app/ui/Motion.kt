@@ -39,7 +39,10 @@ object Motion {
 
     fun <T> leave(): FiniteAnimationSpec<T> = tween(LEAVE)
 
-    fun <T> screen(): FiniteAnimationSpec<T> = tween(SCREEN, easing = standard)
+    /** Slower to start than `standard`. On the way across a whole screen, the eye has to follow. */
+    private val across = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
+
+    fun <T> screen(): FiniteAnimationSpec<T> = tween(SCREEN, easing = across)
 
     private fun OrielCubicBezier.toEasing() = CubicBezierEasing(x1, y1, x2, y2)
 }

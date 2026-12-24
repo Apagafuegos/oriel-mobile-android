@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -56,6 +55,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.oriel.app.R
+import com.oriel.app.ui.VaultViewModel.Companion.mainPath
 import com.oriel.design.OrielTokens
 import com.oriel.design.OrielTokens.Space
 import com.oriel.design.R as D
@@ -71,15 +71,13 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 @Composable
-fun BackBar(onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) = Row(
+fun BackBar(onBack: () -> Unit) = Row(
     verticalAlignment = Alignment.CenterVertically,
     modifier = Modifier
         .fillMaxWidth()
         .padding(start = Space.x1, end = Space.x4, top = Space.x1)
 ) {
     IconAction(D.drawable.oriel_ic_action_back, stringResource(R.string.back), onBack)
-    Spacer(Modifier.weight(1f))
-    actions()
 }
 
 /** `origin` is the place in the list that the item grows out of. */
@@ -89,11 +87,9 @@ fun DetailScreen(shown: VaultViewModel.Shown, model: VaultViewModel, sharing: Sh
     val listing by model.listing.collectAsStateWithLifecycle()
     val item = shown.detail.item
     Sheet(
-        modifier = with(sharing) { Modifier.whole(origin, corner = ROW_CORNER) },
+        modifier = with(sharing) { Modifier.screen(origin) },
         top = {
-            BackBar(model::back) {
-                Row(horizontalArrangement = Arrangement.spacedBy(Space.x2)) { Signs(item) }
-            }
+            BackBar(model::back)
             Title(item, listing?.folders?.get(item.folderId)) {
                 ItemMark(item, 64.dp, with(sharing) { Modifier.same("mark $origin") })
             }
@@ -113,7 +109,7 @@ fun DetailScreen(shown: VaultViewModel.Shown, model: VaultViewModel, sharing: Sh
                     .padding(top = Space.x4, bottom = bottomSpace())
             ) {
                 if (item.kind == ItemKind.PAYMENT_CARD) BankCard(shown)
-                if (item.kind == ItemKind.LOGIN) LoginActions(shown.detail, copied, model)
+                MainActions(shown.detail, copied, model)
                 Fields(shown, copied, model)
                 Text(
                     text = stringResource(R.string.changed_on, date(item.updatedAt)),
@@ -134,11 +130,19 @@ private fun Title(item: ListedItem, folder: String?, mark: @Composable () -> Uni
 ) {
     mark()
     Column {
-        Text(
-            text = item.name,
-            style = OrielTokens.Typography.heading.toTextStyle(),
-            modifier = Modifier.semantics { heading() }
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Space.x2)
+        ) {
+            Text(
+                text = item.name,
+                style = OrielTokens.Typography.heading.toTextStyle(),
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .semantics { heading() }
+            )
+            Signs(item)
+        }
         item.addresses.firstNotNullOfOrNull(Logos::hostOf)?.let {
             Text(it.removePrefix("www."), color = Oriel.colors.textMuted, maxLines = 1)
         }
@@ -146,27 +150,28 @@ private fun Title(item: ListedItem, folder: String?, mark: @Composable () -> Uni
     }
 }
 
-/** What nearly everybody opens a login for. */
+/** What nearly everybody opens an item for. */
 @Composable
-private fun LoginActions(detail: ItemDetail, copied: String?, model: VaultViewModel) {
-    val password = detail.fields.find { it.path == VaultViewModel.PASSWORD }
+private fun MainActions(detail: ItemDetail, copied: String?, model: VaultViewModel) {
+    val kind = detail.item.kind
+    val main = detail.fields.find { it.path == kind.mainPath }
     val address = detail.fields.find { it.kind == FieldKind.ADDRESS && it.isWeb }?.value
-    if (password == null && address == null) return
-    val label = stringResource(R.string.field_password)
+    if (main == null && address == null) return
+    val label = stringResource(kind.mainName)
     val open = rememberOpener()
     Row(horizontalArrangement = Arrangement.spacedBy(Space.x2)) {
-        if (password != null) {
+        if (main != null) {
             Button(
-                onClick = { model.copy(password, label) },
+                onClick = { model.copy(main, label) },
                 shape = RoundedCornerShape(OrielTokens.Radius.xl),
                 contentPadding = PaddingValues(horizontal = Space.x4),
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 52.dp)
             ) {
-                CopyIcon(copied == password.path, tint = Oriel.colors.actionPrimaryFg)
+                CopyIcon(copied == main.path, tint = Oriel.colors.actionPrimaryFg)
                 Spacer(Modifier.width(Space.x2))
-                Text(stringResource(R.string.copy_password))
+                Text(stringResource(kind.copyLabel))
             }
         }
         if (address != null) {

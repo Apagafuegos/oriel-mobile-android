@@ -71,6 +71,7 @@ fun OnRail(content: @Composable () -> Unit) {
     val colors = remember(around) {
         OrielTokens.dark.copy(
             surfaceBase = around.railBase,
+            railActive = around.railActive,
             surfaceSubtle = around.railActive,
             surfaceSelected = around.railActive,
             textDefault = around.railFg,

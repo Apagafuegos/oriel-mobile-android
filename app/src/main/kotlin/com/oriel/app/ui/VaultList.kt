@@ -455,7 +455,7 @@ private fun Favorites(items: List<ListedItem>, sharing: Sharing, onOpen: OnOpen,
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(Space.x2),
-                    modifier = with(sharing) { Modifier.whole(key, ROW_CORNER) }
+                    modifier = with(sharing) { Modifier.place(key) }
                         .clip(RoundedCornerShape(ROW_CORNER.dp))
                         .clickable { onOpen(item, IN_FAVORITES) }
                         .width(84.dp * LocalDensity.current.fontScale.coerceIn(1f, LARGEST))
@@ -492,7 +492,7 @@ private fun ItemRow(
     val key = IN_LIST + item.id
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = with(sharing) { modifier.whole(key, ROW_CORNER) }
+        modifier = with(sharing) { modifier.place(key) }
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .heightIn(min = 68.dp)
@@ -522,7 +522,7 @@ private fun ItemRow(
         if (item.kind.mainPath != null) {
             CopyAction(
                 isCopied = copied == item.id,
-                label = stringResource(R.string.copy_what, stringResource(item.kind.mainName)),
+                label = stringResource(item.kind.copyLabel),
                 onClick = { model.copyMain(item) { resources.getString(item.kind.mainName) } }
             )
         }
@@ -534,7 +534,7 @@ private val ListedItem.secondLine: String?
     get() = subtitle?.takeIf { it.isNotEmpty() && it != name }?.replace("*", "•• ")
         ?: addresses.firstNotNullOfOrNull(Logos::hostOf)?.removePrefix("www.")?.takeIf { it != name }
 
-private val ItemKind.mainName
+val ItemKind.mainName
     get() = when (this) {
         ItemKind.PAYMENT_CARD -> R.string.field_card_number
         ItemKind.API_KEY -> R.string.field_key
@@ -542,11 +542,19 @@ private val ItemKind.mainName
         else -> R.string.field_password
     }
 
+val ItemKind.copyLabel
+    get() = when (this) {
+        ItemKind.PAYMENT_CARD -> R.string.copy_card_number
+        ItemKind.API_KEY -> R.string.copy_key
+        ItemKind.SSH_KEY -> R.string.copy_public_key
+        else -> R.string.copy_password
+    }
+
 /** What else there is about an item, small. */
 @Composable
 fun Signs(item: ListedItem) {
     val signs = listOfNotNull(
-        (D.drawable.oriel_ic_vault_favorites to R.string.favorites).takeIf { item.isFavorite },
+        (R.drawable.star to R.string.favorites).takeIf { item.isFavorite },
         (D.drawable.oriel_ic_action_one_time_code to D.string.oriel_totp_code).takeIf { item.hasTotp },
         (D.drawable.oriel_ic_item_passkey to D.string.oriel_item_type_passkey).takeIf { item.hasPasskey },
         (D.drawable.oriel_ic_state_locked to R.string.protected_item).takeIf { item.needsConfirmation }

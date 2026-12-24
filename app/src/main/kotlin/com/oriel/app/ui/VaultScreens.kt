@@ -37,7 +37,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -132,35 +136,70 @@ private fun AnimatedContentTransitionScope<Place>.change(): ContentTransform {
 private const val SHIFT = 5
 
 /** How much of the way back the gesture itself shows. */
-private const val SEEN = 0.6f
+private const val SEEN = 0.35f
 
 /** What a part needs to move between two screens. */
 @OptIn(ExperimentalSharedTransitionApi::class)
 class Sharing(private val scope: SharedTransitionScope, private val visibility: AnimatedVisibilityScope) {
-    /** The whole of an item: its row in the list, or its screen. */
+    /** The place of an item in the list. */
     @Composable
-    fun Modifier.whole(key: String, corner: Int): Modifier = with(scope) {
+    fun Modifier.place(key: String): Modifier = whole(key, fadeIn(AT_THE_END), fadeOut(Motion.leave()))
+
+    /**
+     * The screen of an item: a window that grows out of its place and closes over it again. What is in
+     * the window keeps its size, and is gone before the window is small.
+     */
+    @Composable
+    fun Modifier.screen(key: String): Modifier {
+        val seen = with(visibility) {
+            Modifier.animateEnterExit(
+                enter = fadeIn(tween(Motion.SMALL, delayMillis = Motion.LEAVE / 2)),
+                exit = fadeOut(tween(Motion.SMALL, delayMillis = Motion.LEAVE / 2))
+            )
+        }
+        return whole(key, fadeIn(Motion.leave()), fadeOut(AT_THE_END))
+            .background(Oriel.colors.surfaceBase)
+            .then(seen)
+    }
+
+    @Composable
+    private fun Modifier.whole(key: String, enter: EnterTransition, exit: ExitTransition) = with(scope) {
         sharedBounds(
             rememberSharedContentState("whole $key"),
             visibility,
             boundsTransform = { _, _ -> Motion.screen() },
-            enter = fadeIn(tween(Motion.SMALL)),
-            exit = fadeOut(tween(Motion.SCREEN, delayMillis = Motion.LEAVE)),
+            enter = enter,
+            exit = exit,
             resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(
-                ContentScale.FillWidth,
-                Alignment.TopCenter
+                ContentScale.None,
+                Alignment.TopStart
             ),
-            clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(corner.dp))
+            clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(ROW_CORNER.dp))
         )
     }
 
-    /** Something that is the same on both screens. */
+    /** Something that is the same on both screens. It moves over everything else. */
     @Composable
     fun Modifier.same(key: String): Modifier = with(scope) {
         sharedElement(
             rememberSharedContentState(key),
             visibility,
-            boundsTransform = { _, _ -> Motion.screen() }
+            boundsTransform = { _, _ -> Motion.screen() },
+            zIndexInOverlay = 1f,
+            clipInOverlayDuringTransition = Unclipped
         )
+    }
+
+    private companion object {
+        val AT_THE_END = tween<Float>(Motion.LEAVE, delayMillis = Motion.SCREEN - Motion.LEAVE)
+    }
+
+    private object Unclipped : SharedTransitionScope.OverlayClip {
+        override fun getClipPath(
+            sharedContentState: SharedTransitionScope.SharedContentState,
+            bounds: Rect,
+            layoutDirection: LayoutDirection,
+            density: Density
+        ): Path? = null
     }
 }

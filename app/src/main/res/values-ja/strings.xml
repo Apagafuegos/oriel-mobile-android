@@ -104,6 +104,9 @@
     <string name="field_private_key">秘密鍵</string>
     <string name="field_passphrase">パスフレーズ</string>
     <string name="copy_password">パスワードをコピー</string>
+    <string name="copy_card_number">カード番号をコピー</string>
+    <string name="copy_key">キーをコピー</string>
+    <string name="copy_public_key">公開鍵をコピー</string>
     <string name="kind_logins">ログイン</string>
     <string name="kind_cards">カード</string>
     <string name="kind_identities">個人情報</string>
@@ -111,7 +114,6 @@
     <string name="kind_ssh_keys">SSH キー</string>
     <string name="kind_api_keys">API キー</string>
     <string name="copied">コピーしました</string>
-    <string name="copy_what">コピー：%1$s</string>
     <string name="changed_on">%1$sに変更</string>
     <string name="protected_item">マスターパスワードが必要</string>
 </resources>
