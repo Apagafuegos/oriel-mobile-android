@@ -48,6 +48,9 @@ interface VaultGateway : KeyVault {
     /** Without those in the trash. Empty while the vault is locked. */
     val items: StateFlow<List<ListedItem>>
 
+    /** Those in the trash. Only their names can be read until they are restored. */
+    val trash: StateFlow<List<ListedItem>>
+
     /** Empty while the vault is locked. */
     val folders: StateFlow<List<Folder>>
 
@@ -89,4 +92,17 @@ interface VaultGateway : KeyVault {
 
     /** Stores a new item and returns its ID. */
     suspend fun create(json: ByteArray): String
+
+    /** An item to edit. */
+    suspend fun draft(id: String, isConfirmed: Boolean): Draft
+
+    /**
+     * Stores a new or edited item and returns its ID. The next [sync] sends it. If somebody else has
+     * changed the item since the draft was made, that keeps both.
+     */
+    suspend fun save(draft: Draft, isConfirmed: Boolean): String
+
+    suspend fun moveToTrash(id: String)
+
+    suspend fun restore(id: String)
 }

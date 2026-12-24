@@ -120,4 +120,44 @@
     <string name="copied">Kopyalandı</string>
     <string name="changed_on">%1$s tarihinde değiştirildi</string>
     <string name="protected_item">Ana parolanızı ister</string>
+
+    <!-- Adding and editing -->
+    <string name="new_item">Yeni öğe</string>
+    <string name="edit">Düzenle</string>
+    <string name="delete">Sil</string>
+    <string name="delete_confirm">%1$s çöp kutusuna taşınsın mı?</string>
+    <string name="restore">Geri yükle</string>
+    <string name="trash">Çöp kutusu</string>
+    <string name="item_name">Ad</string>
+    <string name="name_needed">Bir ad girin.</string>
+    <string name="no_folder">Klasör yok</string>
+    <string name="add_website">Site ekle</string>
+    <string name="remove">%1$s öğesini kaldır</string>
+    <string name="ask_before_secrets">Gizli bilgileri göstermeden önce ana parolayı sor</string>
+    <string name="discard_confirm">Değişiklikler atılsın mı?</string>
+    <string name="discard">At</string>
+    <string name="custom_fields">Özel alanlar</string>
+    <string name="add_field">Alan ekle</string>
+    <string name="field_name">Alan adı</string>
+    <string name="field_value">Değer</string>
+    <string name="value_text">Metin</string>
+    <string name="value_hidden">Gizli metin</string>
+    <string name="value_yes_or_no">Evet veya hayır</string>
+    <string name="value_yes">Evet</string>
+    <string name="not_a_public_key">Bu bir açık SSH anahtarı değil.</string>
+    <string name="field_authenticator_key">Doğrulama uygulaması anahtarı</string>
+    <string name="field_allowed_sites">İzin verilen siteler</string>
+    <string name="field_address1">Adres satırı 1</string>
+    <string name="field_address2">Adres satırı 2</string>
+    <string name="field_address3">Adres satırı 3</string>
+    <string name="generator">Oluşturucu</string>
+    <string name="generator_password">Parola</string>
+    <string name="generator_passphrase">Parola ifadesi</string>
+    <string name="generator_length">Uzunluk</string>
+    <string name="generator_words">Kelime sayısı</string>
+    <string name="generator_capitals">Büyük harfler</string>
+    <string name="generator_digits">Rakamlar</string>
+    <string name="generator_symbols">Semboller</string>
+    <string name="generator_again">Yeniden oluştur</string>
+    <string name="generator_use">Bu parolayı kullan</string>
 </resources>

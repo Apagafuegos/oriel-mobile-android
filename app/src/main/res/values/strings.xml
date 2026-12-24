@@ -129,4 +129,44 @@
     <string name="copied">Copied</string>
     <string name="changed_on">Changed on %1$s</string>
     <string name="protected_item">Asks for your master password</string>
+
+    <!-- Adding and editing -->
+    <string name="new_item">New item</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="delete_confirm">Move %1$s to the trash?</string>
+    <string name="restore">Restore</string>
+    <string name="trash">Trash</string>
+    <string name="item_name">Name</string>
+    <string name="name_needed">Enter a name.</string>
+    <string name="no_folder">No folder</string>
+    <string name="add_website">Add website</string>
+    <string name="remove">Remove %1$s</string>
+    <string name="ask_before_secrets">Ask for the master password before showing secrets</string>
+    <string name="discard_confirm">Discard your changes?</string>
+    <string name="discard">Discard</string>
+    <string name="custom_fields">Custom fields</string>
+    <string name="add_field">Add field</string>
+    <string name="field_name">Field name</string>
+    <string name="field_value">Value</string>
+    <string name="value_text">Text</string>
+    <string name="value_hidden">Hidden text</string>
+    <string name="value_yes_or_no">Yes or no</string>
+    <string name="value_yes">Yes</string>
+    <string name="not_a_public_key">This is not a public SSH key.</string>
+    <string name="field_authenticator_key">Authenticator key</string>
+    <string name="field_allowed_sites">Allowed websites</string>
+    <string name="field_address1">Address line 1</string>
+    <string name="field_address2">Address line 2</string>
+    <string name="field_address3">Address line 3</string>
+    <string name="generator">Generator</string>
+    <string name="generator_password">Password</string>
+    <string name="generator_passphrase">Passphrase</string>
+    <string name="generator_length">Length</string>
+    <string name="generator_words">Number of words</string>
+    <string name="generator_capitals">Capital letters</string>
+    <string name="generator_digits">Digits</string>
+    <string name="generator_symbols">Symbols</string>
+    <string name="generator_again">Generate another one</string>
+    <string name="generator_use">Use this password</string>
 </resources>

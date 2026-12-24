@@ -124,4 +124,44 @@
     <string name="copied">Copié</string>
     <string name="changed_on">Modifié le %1$s</string>
     <string name="protected_item">Demande le mot de passe principal</string>
+
+    <!-- Adding and editing -->
+    <string name="new_item">Nouvel élément</string>
+    <string name="edit">Modifier</string>
+    <string name="delete">Supprimer</string>
+    <string name="delete_confirm">Déplacer %1$s vers la corbeille ?</string>
+    <string name="restore">Restaurer</string>
+    <string name="trash">Corbeille</string>
+    <string name="item_name">Nom</string>
+    <string name="name_needed">Saisissez un nom.</string>
+    <string name="no_folder">Aucun dossier</string>
+    <string name="add_website">Ajouter un site web</string>
+    <string name="remove">Supprimer %1$s</string>
+    <string name="ask_before_secrets">Demander le mot de passe principal avant d’afficher les secrets</string>
+    <string name="discard_confirm">Abandonner vos modifications ?</string>
+    <string name="discard">Abandonner</string>
+    <string name="custom_fields">Champs personnalisés</string>
+    <string name="add_field">Ajouter un champ</string>
+    <string name="field_name">Nom du champ</string>
+    <string name="field_value">Valeur</string>
+    <string name="value_text">Texte</string>
+    <string name="value_hidden">Texte masqué</string>
+    <string name="value_yes_or_no">Oui ou non</string>
+    <string name="value_yes">Oui</string>
+    <string name="not_a_public_key">Ceci n’est pas une clé SSH publique.</string>
+    <string name="field_authenticator_key">Clé d’authentification</string>
+    <string name="field_allowed_sites">Sites autorisés</string>
+    <string name="field_address1">Adresse ligne 1</string>
+    <string name="field_address2">Adresse ligne 2</string>
+    <string name="field_address3">Adresse ligne 3</string>
+    <string name="generator">Générateur</string>
+    <string name="generator_password">Mot de passe</string>
+    <string name="generator_passphrase">Phrase secrète</string>
+    <string name="generator_length">Longueur</string>
+    <string name="generator_words">Nombre de mots</string>
+    <string name="generator_capitals">Majuscules</string>
+    <string name="generator_digits">Chiffres</string>
+    <string name="generator_symbols">Symboles</string>
+    <string name="generator_again">En générer un autre</string>
+    <string name="generator_use">Utiliser ce mot de passe</string>
 </resources>

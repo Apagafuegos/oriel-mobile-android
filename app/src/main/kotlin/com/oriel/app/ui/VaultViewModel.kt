@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.oriel.app.Settings
 import com.oriel.security.SecretClipboard
 import com.oriel.vault.DetailField
+import com.oriel.vault.Draft
 import com.oriel.vault.Folder
 import com.oriel.vault.ItemDetail
 import com.oriel.vault.ItemKind
@@ -40,7 +41,8 @@ class VaultViewModel @Inject constructor(
     private val clipboard: SecretClipboard,
     private val settings: Settings
 ) : ViewModel() {
-    enum class Place { List, Item, Settings, SignIn }
+    /** Those further inside come later. */
+    enum class Place { List, Item, Edit, Settings, SignIn }
 
     data class Shown(
         val detail: ItemDetail,
@@ -58,6 +60,8 @@ class VaultViewModel @Inject constructor(
 
         data object Favorites : Filter
 
+        data object Trash : Filter
+
         data class Kind(val kind: ItemKind) : Filter
 
         data class InFolder(val id: String, val name: String) : Filter
@@ -67,6 +71,7 @@ class VaultViewModel @Inject constructor(
         fun has(item: ListedItem) = when (this) {
             All -> true
             Favorites -> item.isFavorite
+            Trash -> item.deletedAt != null
             is Kind -> item.kind == kind
             is InFolder -> item.folderId == id
             is Tagged -> tag in item.tags
@@ -88,6 +93,8 @@ class VaultViewModel @Inject constructor(
     val query = mutableQuery.asStateFlow()
     private val mutableShown = MutableStateFlow<Shown?>(null)
     val shown = mutableShown.asStateFlow()
+    private val mutableForm = MutableStateFlow<ItemForm?>(null)
+    val form = mutableForm.asStateFlow()
     private val mutableConfirmation = MutableStateFlow<Confirmation?>(null)
     val confirmation = mutableConfirmation.asStateFlow()
 
@@ -106,11 +113,19 @@ class VaultViewModel @Inject constructor(
     /** What to do after the confirmation. */
     private var next: (() -> Unit)? = null
 
-    val listing = combine(vault.items, vault.folders, query, filter) { items, folders, query, filter ->
-        val filters = filtersOf(items, folders)
+    val listing = combine(
+        vault.items,
+        vault.trash,
+        vault.folders,
+        query,
+        filter
+    ) { items, trash, folders, query, filter ->
+        val filters = filtersOf(items, folders) +
+            listOfNotNull((Filter.Trash to trash.size).takeIf { trash.isNotEmpty() })
         // The last item of a filter may have gone.
         val current = if (filters.any { it.first == filter }) filter else Filter.All
-        Listing(found(items.filter(current::has), query), filters, folders.associate { it.id to it.name })
+        val searched = if (current == Filter.Trash) trash else items
+        Listing(found(searched.filter(current::has), query), filters, folders.associate { it.id to it.name })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
     init {
@@ -124,6 +139,7 @@ class VaultViewModel @Inject constructor(
         mutableQuery.value = ""
         mutableFilter.value = Filter.All
         mutableCopied.value = null
+        mutableForm.value = null
         closeItem()
     }
 
@@ -154,14 +170,68 @@ class VaultViewModel @Inject constructor(
         closeItem()
     }
 
-    fun open(id: String) = run {
+    fun open(id: String) = run { show(id, isConfirmed = false) }
+
+    private suspend fun show(id: String, isConfirmed: Boolean) {
         val detail = vault.detail(id)
-        mutableShown.value = Shown(detail)
+        mutableShown.value = Shown(detail, isConfirmed = isConfirmed)
         mutablePlace.value = Place.Item
         if (detail.item.kind == ItemKind.SECURE_NOTE && !detail.item.needsConfirmation) {
             detail.fields.find { it.path == NOTES }?.let(::toggle)
         }
         if (detail.fields.any { it.path == TOTP } && !detail.item.needsConfirmation) countDown(id)
+    }
+
+    fun add(kind: ItemKind) {
+        mutableForm.value = ItemForm(Draft.new(kind), isConfirmed = false)
+        mutablePlace.value = Place.Edit
+    }
+
+    fun edit() {
+        val item = mutableShown.value?.detail?.item ?: return
+        confirmed(item) { isConfirmed ->
+            val draft = vault.draft(item.id, isConfirmed)
+            // It may have been locked meanwhile.
+            if (vault.state.value !is VaultState.Unlocked) return@confirmed
+            mutableForm.value = ItemForm(draft, isConfirmed)
+            mutablePlace.value = Place.Edit
+        }
+    }
+
+    /** Without storing anything. */
+    fun leaveForm() {
+        val form = mutableForm.value ?: return
+        mutableForm.value = null
+        mutablePlace.value = if (form.id == null) Place.List else Place.Item
+    }
+
+    fun save() {
+        val form = mutableForm.value?.takeIf { !it.isBusy && it.isComplete() } ?: return
+        form.isBusy = true
+        form.error = null
+        viewModelScope.launch {
+            try {
+                val id = vault.save(form.entered(), form.isConfirmed)
+                show(id, form.isConfirmed)
+                mutableForm.value = null
+                vault.sync()
+            } catch (error: VaultException) {
+                form.error = context.message(error)
+            } finally {
+                form.isBusy = false
+            }
+        }
+    }
+
+    fun moveToTrash(item: ListedItem) = run {
+        vault.moveToTrash(item.id)
+        back()
+        vault.sync()
+    }
+
+    fun restore(item: ListedItem) = run {
+        vault.restore(item.id)
+        vault.sync()
     }
 
     fun toggle(field: DetailField) {

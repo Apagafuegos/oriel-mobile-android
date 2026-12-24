@@ -120,4 +120,44 @@
     <string name="copied">Kopiert</string>
     <string name="changed_on">Geändert am %1$s</string>
     <string name="protected_item">Fragt nach dem Master-Passwort</string>
+
+    <!-- Adding and editing -->
+    <string name="new_item">Neuer Eintrag</string>
+    <string name="edit">Bearbeiten</string>
+    <string name="delete">Löschen</string>
+    <string name="delete_confirm">%1$s in den Papierkorb verschieben?</string>
+    <string name="restore">Wiederherstellen</string>
+    <string name="trash">Papierkorb</string>
+    <string name="item_name">Name</string>
+    <string name="name_needed">Geben Sie einen Namen ein.</string>
+    <string name="no_folder">Kein Ordner</string>
+    <string name="add_website">Website hinzufügen</string>
+    <string name="remove">%1$s entfernen</string>
+    <string name="ask_before_secrets">Vor dem Anzeigen von Geheimnissen nach dem Master-Passwort fragen</string>
+    <string name="discard_confirm">Änderungen verwerfen?</string>
+    <string name="discard">Verwerfen</string>
+    <string name="custom_fields">Benutzerdefinierte Felder</string>
+    <string name="add_field">Feld hinzufügen</string>
+    <string name="field_name">Feldname</string>
+    <string name="field_value">Wert</string>
+    <string name="value_text">Text</string>
+    <string name="value_hidden">Verborgener Text</string>
+    <string name="value_yes_or_no">Ja oder nein</string>
+    <string name="value_yes">Ja</string>
+    <string name="not_a_public_key">Das ist kein öffentlicher SSH-Schlüssel.</string>
+    <string name="field_authenticator_key">Authenticator-Schlüssel</string>
+    <string name="field_allowed_sites">Erlaubte Websites</string>
+    <string name="field_address1">Adresszeile 1</string>
+    <string name="field_address2">Adresszeile 2</string>
+    <string name="field_address3">Adresszeile 3</string>
+    <string name="generator">Generator</string>
+    <string name="generator_password">Passwort</string>
+    <string name="generator_passphrase">Passphrase</string>
+    <string name="generator_length">Länge</string>
+    <string name="generator_words">Anzahl der Wörter</string>
+    <string name="generator_capitals">Großbuchstaben</string>
+    <string name="generator_digits">Ziffern</string>
+    <string name="generator_symbols">Sonderzeichen</string>
+    <string name="generator_again">Neues erzeugen</string>
+    <string name="generator_use">Dieses Passwort verwenden</string>
 </resources>

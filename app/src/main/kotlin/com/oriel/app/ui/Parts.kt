@@ -36,12 +36,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedSecureTextField
@@ -279,20 +283,101 @@ fun PlainField(
     modifier: Modifier = Modifier,
     placeholder: String? = null,
     imeAction: ImeAction = ImeAction.Next,
+    isError: Boolean = false,
+    /** Opens the keyboard for it. */
+    takesFocus: Boolean = false,
+    /** A button at its end. */
+    action: (@Composable () -> Unit)? = null,
     onDone: KeyboardActionHandler? = null
-) = OutlinedTextField(
-    state = state,
-    label = { Text(label) },
-    placeholder = placeholder?.let { { Text(it) } },
-    lineLimits = TextFieldLineLimits.SingleLine,
-    keyboardOptions = KeyboardOptions(
-        keyboardType = keyboard,
-        autoCorrectEnabled = false,
-        imeAction = imeAction
+) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(takesFocus) { if (takesFocus) focus.requestFocus() }
+    OutlinedTextField(
+        state = state,
+        label = { Text(label) },
+        placeholder = placeholder?.let { { Text(it) } },
+        trailingIcon = action,
+        isError = isError,
+        lineLimits = TextFieldLineLimits.SingleLine,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = keyboard,
+            autoCorrectEnabled = false,
+            imeAction = imeAction
+        ),
+        onKeyboardAction = onDone,
+        shape = RoundedCornerShape(OrielTokens.Radius.md),
+        modifier = modifier
+            .fillMaxWidth()
+            .focusRequester(focus)
+    )
+}
+
+/** A text with several lines. */
+@Composable
+fun LinesField(
+    state: TextFieldState,
+    label: String,
+    modifier: Modifier = Modifier,
+    keyboard: KeyboardType = KeyboardType.Ascii,
+    isSecret: Boolean = false,
+    /** Every character counts, as in a key. */
+    isCode: Boolean = false
+) {
+    var isShown by remember { mutableStateOf(false) }
+    val style = if (isCode) {
+        OrielTokens.Typography.secret.toTextStyle().copy(fontFamily = Oriel.mono)
+    } else {
+        OrielTokens.Typography.body.toTextStyle()
+    }
+    OutlinedTextField(
+        state = state,
+        label = { Text(label) },
+        textStyle = style.copy(color = Oriel.colors.textDefault),
+        trailingIcon = if (isSecret) {
+            { ShowAction(isShown) { isShown = !isShown } }
+        } else {
+            null
+        },
+        outputTransformation = if (isSecret && !isShown) Covered else null,
+        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 8),
+        keyboardOptions = KeyboardOptions(keyboardType = keyboard, autoCorrectEnabled = !isCode),
+        shape = RoundedCornerShape(OrielTokens.Radius.md),
+        modifier = modifier.fillMaxWidth()
+    )
+}
+
+/** Dots instead of everything but the ends of the lines. */
+private object Covered : OutputTransformation {
+    override fun TextFieldBuffer.transformOutput() {
+        for (at in 0 until length) if (charAt(at) != '\n') replace(at, at + 1, "•")
+    }
+}
+
+@Composable
+private fun ShowAction(isShown: Boolean, onClick: () -> Unit) = IconAction(
+    icon = if (isShown) D.drawable.oriel_ic_action_conceal else D.drawable.oriel_ic_action_reveal,
+    label = stringResource(if (isShown) D.string.oriel_action_conceal else D.string.oriel_action_reveal),
+    onClick = onClick
+)
+
+/** A choice that can be on or off. */
+@Composable
+fun ChoiceChip(text: String, isChosen: Boolean, onClick: () -> Unit) = FilterChip(
+    selected = isChosen,
+    onClick = onClick,
+    label = { Text(text) },
+    shape = RoundedCornerShape(OrielTokens.Radius.full),
+    colors = FilterChipDefaults.filterChipColors(
+        containerColor = Oriel.colors.surfaceRaised,
+        labelColor = Oriel.colors.textDefault,
+        selectedContainerColor = Oriel.colors.actionPrimaryBg,
+        selectedLabelColor = Oriel.colors.actionPrimaryFg
     ),
-    onKeyboardAction = onDone,
-    shape = RoundedCornerShape(OrielTokens.Radius.md),
-    modifier = modifier.fillMaxWidth()
+    border = FilterChipDefaults.filterChipBorder(
+        enabled = true,
+        selected = isChosen,
+        borderColor = Oriel.colors.borderControl
+    )
 )
 
 @Composable
@@ -305,6 +390,8 @@ fun SecretField(
     isError: Boolean = false,
     /** Opens the keyboard for it. */
     takesFocus: Boolean = false,
+    /** One more button at its end. */
+    action: (@Composable () -> Unit)? = null,
     onDone: KeyboardActionHandler? = null
 ) {
     var isShown by remember { mutableStateOf(false) }
@@ -321,13 +408,10 @@ fun SecretField(
         ),
         isError = isError,
         trailingIcon = {
-            IconAction(
-                icon = if (isShown) D.drawable.oriel_ic_action_conceal else D.drawable.oriel_ic_action_reveal,
-                label = stringResource(
-                    if (isShown) D.string.oriel_action_conceal else D.string.oriel_action_reveal
-                ),
-                onClick = { isShown = !isShown }
-            )
+            Row {
+                action?.invoke()
+                ShowAction(isShown) { isShown = !isShown }
+            }
         },
         keyboardOptions = KeyboardOptions(
             keyboardType = keyboard,

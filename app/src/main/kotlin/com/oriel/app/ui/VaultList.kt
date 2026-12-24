@@ -15,18 +15,22 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
@@ -37,6 +41,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -109,41 +114,71 @@ fun VaultList(model: VaultViewModel, sharing: Sharing, onOpen: OnOpen) {
     var isPulled by remember { mutableStateOf(false) }
     LaunchedEffect(sync) { if (sync != SyncState.Syncing) isPulled = false }
 
-    Sheet(
-        modifier = Modifier.nestedScroll(title),
-        top = {
-            TitleBar(sync, Modifier.collapse(title)) { model.go(Place.Settings) }
-            SearchBar(query, model::search)
+    var asksForKind by remember { mutableStateOf(false) }
+    if (asksForKind) {
+        KindSheet(onClose = { asksForKind = false }) {
+            asksForKind = false
+            model.add(it)
         }
-    ) {
-        SyncLine(sync, onSignIn = { model.go(Place.SignIn) })
-        PullToRefreshBox(
-            isRefreshing = isPulled && sync == SyncState.Syncing,
-            onRefresh = {
-                isPulled = true
-                model.refresh()
-            },
-            modifier = Modifier.fillMaxSize()
-        ) {
-            val it = listing ?: return@PullToRefreshBox
-            LazyColumn(
-                state = scroll,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = Space.x2, bottom = bottomSpace())
-            ) {
-                if (it.filters.size > 2) item(key = "filters") { Filters(it.filters, filter, model::narrow) }
-                if (it.items.isEmpty() && (query.isNotEmpty() || sync != SyncState.Syncing)) {
-                    item(key = "nothing") { Nothing(query) }
-                }
-                val favorites = it.items.filter(ListedItem::isFavorite)
-                if (filter == Filter.All && query.isEmpty() && favorites.isNotEmpty()) {
-                    item(key = "favorites") { Favorites(favorites, sharing, onOpen, Modifier.animateItem()) }
-                }
-                rows(it, isGrouped = query.isEmpty(), model, sharing, onOpen)
+    }
+    Box(Modifier.fillMaxSize()) {
+        Sheet(
+            modifier = Modifier.nestedScroll(title),
+            top = {
+                TitleBar(sync, Modifier.collapse(title)) { model.go(Place.Settings) }
+                SearchBar(query, model::search)
             }
+        ) {
+            SyncLine(sync, onSignIn = { model.go(Place.SignIn) })
+            PullToRefreshBox(
+                isRefreshing = isPulled && sync == SyncState.Syncing,
+                onRefresh = {
+                    isPulled = true
+                    model.refresh()
+                },
+                modifier = Modifier.fillMaxSize()
+            ) {
+                val it = listing ?: return@PullToRefreshBox
+                LazyColumn(
+                    state = scroll,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(top = Space.x2, bottom = bottomSpace() + BUTTON_ROOM)
+                ) {
+                    if (it.filters.size > 2 ||
+                        it.filters.any { (filter) -> filter == Filter.Trash }
+                    ) {
+                        item(key = "filters") { Filters(it.filters, filter, model::narrow) }
+                    }
+                    if (it.items.isEmpty() && (query.isNotEmpty() || sync != SyncState.Syncing)) {
+                        item(key = "nothing") { Nothing(query) }
+                    }
+                    val favorites = it.items.filter(ListedItem::isFavorite)
+                    if (filter == Filter.All && query.isEmpty() && favorites.isNotEmpty()) {
+                        item(key = "favorites") {
+                            Favorites(favorites, sharing, onOpen, Modifier.animateItem())
+                        }
+                    }
+                    rows(it, isGrouped = query.isEmpty(), model, sharing, onOpen)
+                }
+            }
+        }
+        FloatingActionButton(
+            onClick = { asksForKind = true },
+            shape = RoundedCornerShape(OrielTokens.Radius.xl),
+            containerColor = Oriel.colors.actionPrimaryBg,
+            contentColor = Oriel.colors.actionPrimaryFg,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(Space.x4)
+        ) {
+            Icon(painterResource(D.drawable.oriel_ic_action_add), stringResource(R.string.new_item))
         }
     }
 }
+
+/** So that the last row can be moved out from under the button. */
+private val BUTTON_ROOM = 72.dp
 
 private fun LazyListScope.rows(
     listing: Listing,
@@ -378,6 +413,7 @@ private fun Filters(filters: List<Pair<Filter, Int>>, current: Filter, onChoose:
 private val Filter.icon
     get() = when (this) {
         Filter.All -> null
+        Filter.Trash -> D.drawable.oriel_ic_vault_trash
         Filter.Favorites -> D.drawable.oriel_ic_vault_favorites
         is Filter.Kind -> kind.icon
         is Filter.InFolder -> D.drawable.oriel_ic_item_folder
@@ -387,6 +423,7 @@ private val Filter.icon
 @Composable
 private fun Filter.label() = when (this) {
     Filter.All -> stringResource(R.string.all_items)
+    Filter.Trash -> stringResource(R.string.trash)
     Filter.Favorites -> stringResource(R.string.favorites)
     is Filter.Kind -> stringResource(kind.pluralName)
     is Filter.InFolder -> name
@@ -441,7 +478,7 @@ fun ListTitle(text: String) = Text(
         .semantics { heading() }
 )
 
-private const val IN_LIST = "list "
+const val IN_LIST = "list "
 private const val IN_FAVORITES = "favorites "
 
 /** The things that are needed most, where a thumb finds them without reading. */
@@ -494,7 +531,8 @@ private fun ItemRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = with(sharing) { modifier.place(key) }
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            // Nothing in the trash can be read.
+            .clickable(enabled = item.deletedAt == null, onClick = onClick)
             .heightIn(min = 68.dp)
             .padding(start = Space.x4, end = Space.x1, top = Space.x2, bottom = Space.x2)
     ) {
@@ -519,7 +557,9 @@ private fun ItemRow(
             }
             Labels(item, folder, Modifier.padding(top = 6.dp, bottom = 2.dp))
         }
-        if (item.kind.mainPath != null) {
+        if (item.deletedAt != null) {
+            TextButton(onClick = { model.restore(item) }) { Text(stringResource(R.string.restore)) }
+        } else if (item.kind.mainPath != null) {
             CopyAction(
                 isCopied = copied == item.id,
                 label = stringResource(item.kind.copyLabel),
