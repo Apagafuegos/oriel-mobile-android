@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <!-- Servers at home often have a certificate of their own. The password never leaves
+                 the phone, and the server cannot read the vault, so neither can whoever is
+                 between them. -->
+            <certificates
+                src="user"
+                tools:ignore="AcceptsUserCertificates"
+                xmlns:tools="http://schemas.android.com/tools" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>

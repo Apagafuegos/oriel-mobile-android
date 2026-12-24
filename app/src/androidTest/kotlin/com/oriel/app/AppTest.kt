@@ -1,0 +1,370 @@
+package com.oriel.app
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.os.Build
+import android.os.ParcelFileDescriptor
+import android.view.View
+import android.view.WindowManager
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.lifecycle.Lifecycle
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.oriel.vault.VaultState
+import dagger.hilt.android.EntryPointAccessors
+import java.io.File
+import java.util.UUID
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
+import org.junit.runner.RunWith
+
+/** The whole app with a server at `http://localhost:8080`, see `scripts/test-server.sh`. */
+@RunWith(AndroidJUnit4::class)
+class AppTest {
+    @get:Rule(order = 0)
+    val screen = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val pictureOfFailure = object : TestWatcher() {
+        override fun failed(error: Throwable, test: Description) = picture("failed-${test.methodName}")
+    }
+
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context: Context = instrumentation.targetContext
+    private val parts = EntryPointAccessors.fromApplication(context, TestParts::class.java)
+    private val vault = parts.vault()
+    private val email = "jane-${UUID.randomUUID().toString().take(6)}@example.com"
+
+    @Before
+    fun signOut() = runBlocking {
+        parts.settings().update(Preferences())
+        if (vault.state.value !is VaultState.SignedOut) vault.signOut()
+    }
+
+    private fun isButton(text: String) = hasText(text) and hasClickAction() and !hasSetTextAction()
+
+    private fun press(text: String) {
+        waitFor(isButton(text))
+        // A favorite is in the list twice.
+        val button = screen.onAllNodes(isButton(text)).onFirst()
+        // The keyboard may be over it.
+        val inPage = isButton(text) and hasAnyAncestor(hasScrollAction())
+        if (screen.onAllNodes(inPage).fetchSemanticsNodes().isNotEmpty()) button.performScrollTo()
+        button.performClick()
+    }
+
+    private fun pressIcon(label: String) = screen.onNodeWithContentDescription(label).performClick()
+
+    private fun type(label: String, text: String) {
+        val field = hasText(label) and hasSetTextAction()
+        waitFor(field)
+        screen.onNode(field).performTextReplacement(text)
+    }
+
+    private fun waitFor(text: String) = waitFor(hasText(text, substring = true))
+
+    private fun waitFor(matcher: SemanticsMatcher) = screen.waitUntil(TIMEOUT_MS) {
+        screen.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    private fun assertGone(text: String) = assertTrue(
+        screen.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isEmpty()
+    )
+
+    /** An account with a few items, open. */
+    private fun openVault() {
+        runBlocking {
+            vault.register(SERVER, email, PASSWORD.toByteArray())
+            for (item in ITEMS) vault.create(item.toByteArray())
+            vault.sync()
+        }
+        waitFor("Search")
+    }
+
+    /** Android refuses pictures of the app. Dialogs take this over from the window when they open. */
+    private fun allowPictures() = screen.activityRule.scenario.onActivity {
+        it.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
+    private fun picture(name: String) {
+        val directory = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir") ?: return
+        allowPictures()
+        screen.waitForIdle()
+        Thread.sleep(PICTURE_DELAY_MS)
+        val picture = checkNotNull(instrumentation.uiAutomation.takeScreenshot()) { "no picture of $name" }
+        File(directory, "$name.png").outputStream().use {
+            picture.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    /** Returns when the command has ended. */
+    private fun shell(command: String) {
+        val output = instrumentation.uiAutomation.executeShellCommand(command)
+        ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() }
+    }
+
+    @Test
+    fun createsAnAccountAndSignsInAgain() {
+        allowPictures()
+        waitFor("Server address")
+        picture("sign-in")
+        press("Create account")
+        type("Server address", SERVER)
+        type("Email", email)
+        type("Master password", "12345678")
+        type("Repeat master password", "1234567")
+        press("Create account")
+        waitFor("The two passwords are different.")
+        type("Repeat master password", "12345678")
+        press("Create account")
+        waitFor("This password is easy to guess.")
+        type("Master password", PASSWORD)
+        type("Repeat master password", PASSWORD)
+        picture("create-account")
+        press("Create account")
+        waitFor("What you save in Oriel appears here.")
+        picture("empty-vault")
+
+        pressIcon("Settings")
+        screen.onNode(isButton("Sign out")).performScrollTo()
+        press("Sign out")
+        waitFor("Sign out?")
+        picture("sign-out")
+        screen.onAllNodes(isButton("Sign out"))[1].performClick()
+
+        // It still knows where, but nothing else.
+        waitFor(hasText(SERVER) and hasSetTextAction())
+        type("Master password", "wrong password")
+        press("Sign in")
+        waitFor("Wrong email or master password.")
+        picture("wrong-password")
+        type("Master password", PASSWORD)
+        press("Sign in")
+        waitFor("What you save in Oriel appears here.")
+    }
+
+    @Test
+    fun findsShowsAndCopies() {
+        allowPictures()
+        openVault()
+        waitFor("Northwind Bank")
+        picture("vault")
+        type("Search", "jane mail")
+        waitFor("Example Mail")
+        assertGone("Northwind Bank")
+        picture("search")
+        press("Example Mail")
+        waitFor("Username")
+        assertGone(MARKER)
+        waitFor(
+            SemanticsMatcher("a code") { node ->
+                node.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { it.text.matches(CODE) }
+            }
+        )
+        picture("login")
+        screen.onAllNodes(
+            SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Show"))
+        )[0]
+            .performClick()
+        waitFor(MARKER)
+        picture("login-shown")
+        press("Password")
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) waitFor("Password copied")
+        pressIcon("Back")
+        pressIcon("Clear")
+
+        press("Northwind Bank")
+        waitFor("Card number")
+        screen.onAllNodes(
+            SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Show"))
+        )[0]
+            .performClick()
+        waitFor("Confirm it’s you")
+        picture("protected")
+        type("Master password", PASSWORD)
+        press("Continue")
+        waitFor("4111 1111 1111 1111")
+        waitFor("04/2030")
+        picture("card")
+        pressIcon("Back")
+        press("Router at home")
+        waitFor("The label is on the back.")
+        picture("note")
+    }
+
+    @Test
+    fun locksAndOpensWithPasswordAndPin() {
+        allowPictures()
+        openVault()
+        pressIcon("Settings")
+        waitFor("Unlocking")
+        picture("settings")
+        press("PIN")
+        waitFor("Set a PIN")
+        type("Master password", PASSWORD)
+        type("PIN, at least 6 digits", "271828")
+        type("Repeat PIN", "271828")
+        picture("set-pin")
+        press("Save")
+        screen.waitUntil(TIMEOUT_MS) {
+            screen.onAllNodes(hasText("Set a PIN")).fetchSemanticsNodes().isEmpty()
+        }
+        screen.onNode(isButton("Lock now")).performScrollTo()
+        press("Lock now")
+        waitFor("Unlock Oriel")
+        assertGone("Settings")
+        type("PIN", "000000")
+        press("Unlock")
+        waitFor("Wrong PIN. 4 attempts left.")
+        picture("unlock-pin")
+        type("PIN", "271828")
+        press("Unlock")
+        waitFor("Search")
+        vault.lock()
+        press("Use master password")
+        assertGone("Wrong PIN")
+        type("Master password", "wrong password")
+        press("Unlock")
+        waitFor("Wrong master password. Try again.")
+        picture("unlock-password")
+        type("Master password", PASSWORD)
+        press("Unlock")
+        waitFor("Northwind Bank")
+    }
+
+    @Test
+    fun keepsOthersOut() {
+        screen.activityRule.scenario.onActivity {
+            val flags = it.window.attributes.flags
+            assertNotEquals(0, flags and WindowManager.LayoutParams.FLAG_SECURE)
+            assertTrue(it.findViewById<View>(android.R.id.content).filterTouchesWhenObscured)
+        }
+        openVault()
+
+        // Away, but not for long.
+        screen.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        Thread.sleep(AWAY_MS)
+        assertTrue(vault.state.value is VaultState.Unlocked)
+        screen.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        waitFor("Northwind Bank")
+
+        parts.settings().update(Preferences(lockAfterMinutes = 0))
+        screen.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        Thread.sleep(AWAY_MS)
+        assertEquals(VaultState.Locked(SERVER, email), vault.state.value)
+        assertTrue(vault.items.value.isEmpty())
+        screen.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        waitFor("Unlock Oriel")
+        assertGone("Northwind Bank")
+
+        // Nothing readable is left on the phone.
+        val files = context.dataDir.walk().filter { it.isFile && it.canRead() }.toList()
+        assertTrue(files.any { it.name.endsWith(".db") && "vaults" in it.path })
+        for (file in files.filter { "/code_cache/" !in it.path && "/lib/" !in it.path }) {
+            val text = file.readBytes().toString(Charsets.ISO_8859_1)
+            for (secret in listOf(MARKER, PASSWORD, "Northwind")) assertFalse(file.path, secret in text)
+        }
+    }
+
+    @Test
+    fun looksRightInTheDarkAndWithLargeText() {
+        openVault()
+        try {
+            shell("cmd uimode night yes")
+            Thread.sleep(AWAY_MS)
+            waitFor("Northwind Bank")
+            picture("vault-dark")
+            press("Example Mail")
+            waitFor("Username")
+            picture("login-dark")
+            shell("settings put system font_scale 2.0")
+            Thread.sleep(AWAY_MS)
+            waitFor("Username")
+            picture("login-large")
+            pressIcon("Back")
+            waitFor("Northwind Bank")
+            picture("vault-large")
+            pressIcon("Settings")
+            waitFor("Unlocking")
+            picture("settings-large")
+            press("PIN")
+            waitFor("Set a PIN")
+            picture("set-pin-large")
+            press("Cancel")
+            vault.lock()
+            waitFor("Unlock Oriel")
+            picture("unlock-large")
+        } finally {
+            shell("settings put system font_scale 1.0")
+            shell("cmd uimode night no")
+        }
+    }
+
+    private companion object {
+        const val SERVER = "http://localhost:8080"
+        const val PASSWORD = "crumpled-otter-violin-77"
+        const val MARKER = "zqxmarker"
+        const val TIMEOUT_MS = 30_000L
+        const val AWAY_MS = 2_000L
+        const val PICTURE_DELAY_MS = 600L
+        val CODE = Regex("\\d{3} \\d{3}")
+
+        fun item(name: String, data: String, more: String = "") = """
+            {"schema_version": 1, "item_version": 1, "created_at": 1, "updated_at": 1,
+             "name": "$name", $more "data": {$data}}
+        """
+
+        fun login(name: String, user: String, more: String = "") = item(
+            name,
+            """"login": {"username": "$user", "password": "tidal-$MARKER-42",
+                "uris": [{"uri": "https://${name.lowercase().replace(" ", ".")}.example"}],
+                "totp": "JBSWY3DPEHPK3PXP"}""",
+            more
+        )
+
+        val ITEMS = listOf(
+            login(
+                "Example Mail",
+                "jane@example.com",
+                """"favorite": true, "notes": "Backup codes are at home.","""
+            ),
+            login("Cloud Storage", "jane"),
+            login("Garden Forum", "jane.doe"),
+            login("Photo Prints", "jane@example.com"),
+            item(
+                "Northwind Bank",
+                """"payment_card": {"cardholder_name": "Jane Doe", "brand": "Visa",
+                    "number": "4111 1111 1111 1111", "exp_month": "04", "exp_year": "2030",
+                    "security_code": "123"}""",
+                """"reprompt": true,"""
+            ),
+            item(
+                "Jane Doe",
+                """"identity": {"first_name": "Jane", "last_name": "Doe", "city": "Utrecht",
+                    "passport_number": "$MARKER"}"""
+            ),
+            item("Router at home", """"secure_note": {}""", """"notes": "The label is on the back.",""")
+        )
+    }
+}

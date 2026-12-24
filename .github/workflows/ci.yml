@@ -1,0 +1,134 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The core and the server from source, only when their commits change.
+  parts:
+    name: Core and server
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache
+        with:
+          key: parts-${{ hashFiles('server.lock', 'scripts/fetch.sh', 'scripts/test-server.sh') }}
+          path: |
+            libs/com
+            libs/host
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Build
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal
+          scripts/fetch.sh --tests
+          scripts/test-server.sh --build
+
+  check:
+    name: Check
+    needs: parts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: parts-${{ hashFiles('server.lock', 'scripts/fetch.sh', 'scripts/test-server.sh') }}
+          fail-on-cache-miss: true
+          path: |
+            libs/com
+            libs/host
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # Also outside main, or every job downloads everything again.
+          cache-read-only: false
+      - name: Get the build tools
+        run: ./gradlew -q help || { sleep 30; ./gradlew -q help --refresh-dependencies; }
+      - run: ./gradlew ktlint detekt lint assemblePlayDebug assembleFreeDebug assembleFreeRelease
+      - name: Unit tests with a server
+        run: |
+          ORIEL_SERVER_BIN=libs/host/oriel-server scripts/test-server.sh &
+          curl -s --retry 20 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:8080/
+          ORIEL_SERVER=http://localhost:8080 ./gradlew testDebugUnitTest
+      - name: The free variant has nothing from Google Play
+        run: |
+          ./gradlew -q :app:dependencies --configuration freeReleaseRuntimeClasspath > free.txt
+          grep -q 'com.oriel:oriel-core-android' free.txt
+          ! grep -E 'com\.google\.(android\.gms|firebase|mlkit)' free.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app
+          path: app/build/outputs/apk/*/debug/*.apk
+          if-no-files-found: error
+
+  device:
+    name: Android ${{ matrix.api }}
+    needs: parts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 36]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: parts-${{ hashFiles('server.lock', 'scripts/fetch.sh', 'scripts/test-server.sh') }}
+          fail-on-cache-miss: true
+          path: |
+            libs/com
+            libs/host
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # Also outside main, or every job downloads everything again.
+          cache-read-only: false
+      - name: Get the build tools
+        run: ./gradlew -q help || { sleep 30; ./gradlew -q help --refresh-dependencies; }
+      # Before the emulator starts, so that both do not compete.
+      - run: ./gradlew :core:security:assembleDebugAndroidTest :app:assemblePlayDebug :app:assemblePlayDebugAndroidTest :app:assembleFreeRelease
+      - name: Let the emulator use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: ${{ matrix.api == 29 && 'default' || 'google_apis' }}
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: scripts/test-device.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: device-${{ matrix.api }}
+          path: |
+            app/build/outputs/connected_android_test_additional_output
+            app/build/reports/androidTests
+            core/security/build/reports/androidTests
+            build/logcat.txt
+            build/smoke.xml

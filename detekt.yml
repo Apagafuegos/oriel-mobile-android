@@ -1,0 +1,31 @@
+# What ktlint and the compiler do not check. Everything else is the default of Detekt.
+complexity:
+  LongMethod:
+    ignoreAnnotated: [Composable, Test]
+  LongParameterList:
+    ignoreAnnotated: [Composable]
+  CyclomaticComplexMethod:
+    ignoreSimpleWhenEntries: true
+    ignoreAnnotated: [Composable]
+  TooManyFunctions:
+    active: false
+exceptions:
+  SwallowedException:
+    active: false
+naming:
+  MatchingDeclarationName:
+    active: false
+  FunctionNaming:
+    ignoreAnnotated: [Composable]
+style:
+  ForbiddenComment:
+    active: true
+  MagicNumber:
+    ignoreNumbers: ['-1', '0', '1', '2', '60', '256', '999', '1000']
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreAnnotated: [Composable]
+  ReturnCount:
+    active: false
+  ThrowsCount:
+    active: false
