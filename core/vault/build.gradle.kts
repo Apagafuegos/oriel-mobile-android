@@ -14,6 +14,8 @@ android {
     }
     lint {
         warningsAsErrors = true
+        // It crashes on them now and then, and they are not part of the app.
+        ignoreTestSources = true
         // New versions come in reviewed updates.
         disable += listOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
     }

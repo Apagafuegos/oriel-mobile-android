@@ -38,4 +38,5 @@ scripts/test-device.sh                                                    # on a
 | `app` | The screens |
 
 After adding or updating a dependency, run
-`./gradlew --write-verification-metadata sha256 ktlint detekt lint assemble assembleAndroidTest testDebugUnitTest`.
+`./gradlew --write-verification-metadata sha256 ktlint detekt lint assemble assembleAndroidTest testDebugUnitTest`
+with an empty `GRADLE_USER_HOME`, because Gradle leaves out some of what it has already.
