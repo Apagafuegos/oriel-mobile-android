@@ -306,6 +306,8 @@ class AppTest {
             waitFor("Northwind Bank")
             picture("vault-large")
             pressIcon("Settings")
+            waitFor("Unlocking")
+            picture("settings-large")
             press("PIN")
             waitFor("Set a PIN")
             picture("set-pin-large")

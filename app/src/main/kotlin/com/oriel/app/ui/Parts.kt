@@ -62,6 +62,9 @@ import com.oriel.design.OrielTokens.Space
 import com.oriel.design.R as D
 import kotlinx.coroutines.flow.drop
 
+/** From this text size on, a value goes under its label instead of next to it. */
+const val LARGE_TEXT = 1.3f
+
 /** What was typed, for something that wipes it. */
 fun TextFieldState.toBytes(): ByteArray = text.toString().toByteArray()
 

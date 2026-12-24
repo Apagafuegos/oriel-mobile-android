@@ -281,7 +281,6 @@ fun LabelledRow(
     }
 }
 
-private const val LARGE_TEXT = 1.3f
 private const val LABEL_WIDTH = 0.32f
 
 /** The month and the year of a card as one field, like on the card. */

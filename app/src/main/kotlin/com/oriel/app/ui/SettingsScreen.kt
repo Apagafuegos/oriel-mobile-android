@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -265,16 +266,26 @@ private fun Resources.clipboardChoice(seconds: Int) =
     if (seconds == 0) getString(R.string.never) else getQuantityString(R.plurals.seconds, seconds, seconds)
 
 @Composable
-private fun SettingRow(label: String, modifier: Modifier = Modifier, value: @Composable () -> Unit) = Row(
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(Space.x4),
-    modifier = modifier
+private fun SettingRow(label: String, modifier: Modifier = Modifier, value: @Composable () -> Unit) {
+    val place = modifier
         .fillMaxWidth()
         .heightIn(min = 56.dp)
         .padding(horizontal = Space.x4, vertical = Space.x2)
-) {
-    Text(label, Modifier.weight(1f))
-    value()
+    if (LocalDensity.current.fontScale > LARGE_TEXT) {
+        Column(place, verticalArrangement = Arrangement.Center) {
+            Text(label)
+            value()
+        }
+        return
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.x4),
+        modifier = place
+    ) {
+        Text(label, Modifier.weight(1f))
+        value()
+    }
 }
 
 @Composable
