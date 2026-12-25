@@ -124,7 +124,8 @@
     <!-- Adding and editing -->
     <string name="new_item">Yeni öğe</string>
     <string name="edit">Düzenle</string>
-    <string name="delete">Sil</string>
+    <string name="move_to_trash">Çöp kutusuna taşı</string>
+    <string name="keep_editing">Düzenlemeye devam et</string>
     <string name="delete_confirm">%1$s çöp kutusuna taşınsın mı?</string>
     <string name="restore">Geri yükle</string>
     <string name="trash">Çöp kutusu</string>

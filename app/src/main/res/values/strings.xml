@@ -133,7 +133,8 @@
     <!-- Adding and editing -->
     <string name="new_item">New item</string>
     <string name="edit">Edit</string>
-    <string name="delete">Delete</string>
+    <string name="move_to_trash">Move to trash</string>
+    <string name="keep_editing">Keep editing</string>
     <string name="delete_confirm">Move %1$s to the trash?</string>
     <string name="restore">Restore</string>
     <string name="trash">Trash</string>

@@ -132,7 +132,8 @@
     <!-- Adding and editing -->
     <string name="new_item">Новая запись</string>
     <string name="edit">Изменить</string>
-    <string name="delete">Удалить</string>
+    <string name="move_to_trash">В корзину</string>
+    <string name="keep_editing">Продолжить редактирование</string>
     <string name="delete_confirm">Переместить «%1$s» в корзину?</string>
     <string name="restore">Восстановить</string>
     <string name="trash">Корзина</string>

@@ -96,7 +96,7 @@ fun DetailScreen(shown: VaultViewModel.Shown, model: VaultViewModel, sharing: Sh
     if (asksToDelete) {
         AskDialog(
             question = stringResource(R.string.delete_confirm, item.name),
-            action = stringResource(R.string.delete),
+            action = stringResource(R.string.move_to_trash),
             onCancel = { asksToDelete = false },
             onConfirm = {
                 asksToDelete = false
@@ -109,7 +109,7 @@ fun DetailScreen(shown: VaultViewModel.Shown, model: VaultViewModel, sharing: Sh
         top = {
             BackBar(model::back) {
                 IconAction(D.drawable.oriel_ic_action_edit, stringResource(R.string.edit), model::edit)
-                IconAction(D.drawable.oriel_ic_vault_trash, stringResource(R.string.delete)) {
+                IconAction(D.drawable.oriel_ic_vault_trash, stringResource(R.string.move_to_trash)) {
                     asksToDelete = true
                 }
             }

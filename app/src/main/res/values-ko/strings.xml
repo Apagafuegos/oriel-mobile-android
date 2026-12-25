@@ -120,7 +120,8 @@
     <!-- Adding and editing -->
     <string name="new_item">새 항목</string>
     <string name="edit">편집</string>
-    <string name="delete">삭제</string>
+    <string name="move_to_trash">휴지통으로 이동</string>
+    <string name="keep_editing">계속 편집</string>
     <string name="delete_confirm">%1$s을(를) 휴지통으로 이동할까요?</string>
     <string name="restore">복원</string>
     <string name="trash">휴지통</string>

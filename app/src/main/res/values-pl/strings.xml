@@ -132,7 +132,8 @@
     <!-- Adding and editing -->
     <string name="new_item">Nowy element</string>
     <string name="edit">Edytuj</string>
-    <string name="delete">Usuń</string>
+    <string name="move_to_trash">Przenieś do kosza</string>
+    <string name="keep_editing">Edytuj dalej</string>
     <string name="delete_confirm">Przenieść %1$s do kosza?</string>
     <string name="restore">Przywróć</string>
     <string name="trash">Kosz</string>

@@ -286,11 +286,11 @@ fun PlainField(
     isError: Boolean = false,
     /** Opens the keyboard for it. */
     takesFocus: Boolean = false,
+    focus: FocusRequester = remember { FocusRequester() },
     /** A button at its end. */
     action: (@Composable () -> Unit)? = null,
     onDone: KeyboardActionHandler? = null
 ) {
-    val focus = remember { FocusRequester() }
     LaunchedEffect(takesFocus) { if (takesFocus) focus.requestFocus() }
     OutlinedTextField(
         state = state,

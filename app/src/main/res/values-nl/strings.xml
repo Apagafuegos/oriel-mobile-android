@@ -124,7 +124,8 @@
     <!-- Adding and editing -->
     <string name="new_item">Nieuw item</string>
     <string name="edit">Bewerken</string>
-    <string name="delete">Verwijderen</string>
+    <string name="move_to_trash">Naar prullenbak</string>
+    <string name="keep_editing">Verder bewerken</string>
     <string name="delete_confirm">%1$s naar de prullenbak verplaatsen?</string>
     <string name="restore">Terugzetten</string>
     <string name="trash">Prullenbak</string>

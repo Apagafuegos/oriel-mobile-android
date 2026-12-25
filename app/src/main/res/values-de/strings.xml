@@ -124,7 +124,8 @@
     <!-- Adding and editing -->
     <string name="new_item">Neuer Eintrag</string>
     <string name="edit">Bearbeiten</string>
-    <string name="delete">Löschen</string>
+    <string name="move_to_trash">In den Papierkorb</string>
+    <string name="keep_editing">Weiter bearbeiten</string>
     <string name="delete_confirm">%1$s in den Papierkorb verschieben?</string>
     <string name="restore">Wiederherstellen</string>
     <string name="trash">Papierkorb</string>

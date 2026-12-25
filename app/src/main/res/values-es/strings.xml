@@ -128,7 +128,8 @@
     <!-- Adding and editing -->
     <string name="new_item">Nuevo elemento</string>
     <string name="edit">Editar</string>
-    <string name="delete">Eliminar</string>
+    <string name="move_to_trash">Mover a la papelera</string>
+    <string name="keep_editing">Seguir editando</string>
     <string name="delete_confirm">¿Mover %1$s a la papelera?</string>
     <string name="restore">Restaurar</string>
     <string name="trash">Papelera</string>

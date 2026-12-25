@@ -7,6 +7,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -19,6 +20,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,6 +30,7 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -35,12 +39,16 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -57,6 +65,7 @@ import com.oriel.design.R as D
 import com.oriel.vault.CustomKind
 import com.oriel.vault.Input
 import com.oriel.vault.ItemKind
+import kotlinx.coroutines.delay
 
 /** Asks what the new item is. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -149,6 +158,7 @@ fun EditScreen(form: ItemForm, folders: Map<String, String>, model: VaultViewMod
         AskDialog(
             question = stringResource(R.string.discard_confirm),
             action = stringResource(R.string.discard),
+            otherwise = stringResource(R.string.keep_editing),
             onCancel = { asksToDiscard = false },
             onConfirm = model::leaveForm
         )
@@ -181,16 +191,25 @@ private fun EditBar(form: ItemForm, onClose: () -> Unit, onSave: () -> Unit) = R
 @Composable
 private fun ColumnScope.Entries(form: ItemForm, folders: Map<String, String>) {
     ErrorText(form.error)
+    val nameFocus = remember { FocusRequester() }
+    val keyFocus = remember { FocusRequester() }
+    LaunchedEffect(form.refusals) {
+        when {
+            form.needsName -> nameFocus.requestFocus()
+            form.hasWrongKey -> keyFocus.requestFocus()
+        }
+    }
     OnTyping(form.name) { form.needsName = false }
     PlainField(
         state = form.name,
         label = stringResource(R.string.item_name),
         keyboard = KeyboardType.Text,
         isError = form.needsName,
-        takesFocus = form.id == null
+        takesFocus = form.id == null,
+        focus = nameFocus
     )
     if (form.needsName) ErrorText(stringResource(R.string.name_needed))
-    Inputs(form)
+    Inputs(form, keyFocus)
     if (form.kind == ItemKind.LOGIN) Sites(form)
     LinesField(form.notes, stringResource(R.string.field_notes), keyboard = KeyboardType.Text)
     if (folders.isNotEmpty()) {
@@ -204,7 +223,7 @@ private fun ColumnScope.Entries(form: ItemForm, folders: Map<String, String>) {
 }
 
 @Composable
-private fun ColumnScope.Inputs(form: ItemForm) {
+private fun ColumnScope.Inputs(form: ItemForm, keyFocus: FocusRequester) {
     for ((input, state) in form.inputs) {
         val label = stringResource(input.label)
         when {
@@ -221,7 +240,13 @@ private fun ColumnScope.Inputs(form: ItemForm) {
             // Next to the month.
             input == Input.ExpiryYear -> Unit
 
-            input.hasLines -> LinesField(state, label, isSecret = input.isSecret, isCode = true)
+            input.hasLines -> LinesField(
+                state,
+                label,
+                if (input == Input.PublicKey) Modifier.focusRequester(keyFocus) else Modifier,
+                isSecret = input.isSecret,
+                isCode = true
+            )
 
             input == Input.Password -> Password(form, state, label)
 
@@ -243,13 +268,16 @@ private fun ColumnScope.Inputs(form: ItemForm) {
 
 @Composable
 private fun ColumnScope.Password(form: ItemForm, state: TextFieldState, label: String) {
+    val focus = LocalFocusManager.current
     SecretField(
         state,
         label,
         imeAction = ImeAction.Next,
         action = {
             IconAction(D.drawable.oriel_ic_action_generate, stringResource(R.string.generator)) {
-                form.maker = if (form.maker == null) Maker() else null
+                // The keyboard would be over it.
+                focus.clearFocus()
+                form.toggleMaker()
             }
         }
     )
@@ -262,10 +290,7 @@ private fun ColumnScope.Password(form: ItemForm, state: TextFieldState, label: S
         exit = shrinkVertically(Motion.small()) + fadeOut(Motion.leave())
     ) {
         last?.let {
-            Making(it) {
-                it.use(state)
-                form.maker = null
-            }
+            Making(it) { form.maker = null }
         }
     }
 }
@@ -273,9 +298,17 @@ private fun ColumnScope.Password(form: ItemForm, state: TextFieldState, label: S
 @Composable
 private fun Making(maker: Maker, onUse: () -> Unit) = Group {
     val options = maker.options
+    val place = remember { BringIntoViewRequester() }
+    LaunchedEffect(maker) {
+        // Once it has its whole size.
+        delay(Motion.SMALL.toLong())
+        place.bringIntoView()
+    }
     Column(
         verticalArrangement = Arrangement.spacedBy(Space.x3),
-        modifier = Modifier.padding(horizontal = Space.x4, vertical = Space.x2)
+        modifier = Modifier
+            .bringIntoViewRequester(place)
+            .padding(horizontal = Space.x4, vertical = Space.x2)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -285,7 +318,7 @@ private fun Making(maker: Maker, onUse: () -> Unit) = Group {
                 modifier = Modifier.weight(1f)
             )
             IconAction(
-                D.drawable.oriel_ic_action_generate,
+                D.drawable.oriel_ic_state_syncing,
                 stringResource(R.string.generator_again)
             ) { maker.again() }
         }
@@ -324,6 +357,8 @@ private fun Making(maker: Maker, onUse: () -> Unit) = Group {
         OutlinedButton(
             onClick = onUse,
             shape = RoundedCornerShape(OrielTokens.Radius.md),
+            border = BorderStroke(1.dp, Oriel.colors.borderControl),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Oriel.colors.textDefault),
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
@@ -494,13 +529,19 @@ private val Input.label
 
 /** Before something is lost. */
 @Composable
-fun AskDialog(question: String, action: String, onCancel: () -> Unit, onConfirm: () -> Unit) = AlertDialog(
+fun AskDialog(
+    question: String,
+    action: String,
+    onCancel: () -> Unit,
+    otherwise: String = stringResource(D.string.oriel_action_cancel),
+    onConfirm: () -> Unit
+) = AlertDialog(
     onDismissRequest = onCancel,
     title = { Text(question) },
     confirmButton = {
         TextButton(onClick = onConfirm) { Text(action, color = Oriel.colors.statusDangerFg) }
     },
     dismissButton = {
-        TextButton(onClick = onCancel) { Text(stringResource(D.string.oriel_action_cancel)) }
+        TextButton(onClick = onCancel) { Text(otherwise) }
     }
 )

@@ -128,7 +128,8 @@
     <!-- Adding and editing -->
     <string name="new_item">Nouvel élément</string>
     <string name="edit">Modifier</string>
-    <string name="delete">Supprimer</string>
+    <string name="move_to_trash">Mettre à la corbeille</string>
+    <string name="keep_editing">Continuer la modification</string>
     <string name="delete_confirm">Déplacer %1$s vers la corbeille ?</string>
     <string name="restore">Restaurer</string>
     <string name="trash">Corbeille</string>

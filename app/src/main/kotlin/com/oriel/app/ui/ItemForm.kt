@@ -3,6 +3,7 @@ package com.oriel.app.ui
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -52,6 +53,10 @@ class ItemForm(
     var needsName by mutableStateOf(false)
     var hasWrongKey by mutableStateOf(false)
 
+    /** Goes up every time that something is wrong, to bring it into view. */
+    var refusals by mutableIntStateOf(0)
+        private set
+
     init {
         if (kind == ItemKind.LOGIN) {
             draft.sites.mapTo(sites, ::SiteEntry)
@@ -72,7 +77,21 @@ class ItemForm(
         val key = inputs[Input.PublicKey]?.text?.toString()
         hasWrongKey = key != null && (id == null || key != draft[Input.PublicKey]) &&
             SshPublicKey.read(key) == null
-        return !needsName && !hasWrongKey
+        val isComplete = !needsName && !hasWrongKey
+        if (!isComplete) refusals += 1
+        return isComplete
+    }
+
+    /** Closing it again brings back what was there, unless the user has typed something else. */
+    fun toggleMaker() {
+        val password = inputs.getValue(Input.Password)
+        val open = maker
+        if (open == null) {
+            maker = Maker(password)
+        } else {
+            open.undo()
+            maker = null
+        }
     }
 
     fun entered(): Draft = draft.copy().also {
@@ -90,12 +109,14 @@ class ItemForm(
     }
 }
 
-/** The generator, with what it has made last. */
-class Maker {
+/**
+ * The generator. The field always has what it shows, so that saving never stores another password.
+ */
+class Maker(private val field: TextFieldState) {
     data class Options(
         val isPhrase: Boolean = false,
         val length: Int = 20,
-        val words: Int = 5,
+        val words: Int = 6,
         val hasCapitals: Boolean = true,
         val hasDigits: Boolean = true,
         val hasSymbols: Boolean = true
@@ -106,14 +127,27 @@ class Maker {
     var made by mutableStateOf(make())
         private set
 
+    private val before = field.text.toString()
+
+    init {
+        fill(made)
+    }
+
     fun change(options: Options) {
         this.options = options
-        made = make()
+        again()
     }
 
     fun again() {
         made = make()
+        fill(made)
     }
+
+    fun undo() {
+        if (field.text.contentEquals(made)) fill(before)
+    }
+
+    private fun fill(text: String) = field.setTextAndPlaceCursorAtEnd(text)
 
     private fun make() = with(options) {
         if (isPhrase) {
@@ -122,8 +156,6 @@ class Maker {
             Generator.password(length, hasCapitals, hasDigits, hasSymbols)
         }
     }
-
-    fun use(field: TextFieldState) = field.setTextAndPlaceCursorAtEnd(made)
 
     companion object {
         val LENGTHS = listOf(12, 16, 20, 24, 32, 64)

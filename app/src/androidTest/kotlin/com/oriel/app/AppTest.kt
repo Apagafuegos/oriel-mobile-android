@@ -27,6 +27,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.oriel.vault.Input
 import com.oriel.vault.VaultState
 import dagger.hilt.android.EntryPointAccessors
 import java.io.File
@@ -258,7 +259,7 @@ class AppTest {
         press("Passphrase")
         waitFor("Number of words")
         picture("generator-phrase")
-        press("Use this password")
+        // Saving without a word about it keeps what is shown.
         type("Website", "https://books.example")
         press("Add field")
         type("Field name", "Member number")
@@ -268,21 +269,30 @@ class AppTest {
         waitFor("books.example")
         waitFor("1207")
         picture("login-added")
+        val added = vault.items.value.single { it.name == "Book Club" }.id
+        val password = { runBlocking { vault.draft(added, isConfirmed = false)[Input.Password] } }
+        val phrase = password()
+        assertTrue(phrase, phrase.split("-").size >= 6)
 
         pressIcon("Edit")
         type("Name", "Book Club at work")
         pressIcon("Cancel")
         waitFor("Discard your changes?")
         picture("discard")
-        press("Cancel")
+        press("Keep editing")
+        // Opened and closed again, the generator changes nothing.
+        pressIcon("Generator")
+        waitFor("Use this password")
+        pressIcon("Generator")
         press("Save")
         waitFor("Book Club at work")
         waitFor("jane.reads")
+        assertEquals(phrase, password())
 
-        pressIcon("Delete")
+        pressIcon("Move to trash")
         waitFor("Move Book Club at work to the trash?")
         picture("delete")
-        press("Delete")
+        press("Move to trash")
         waitFor("Search")
         val filters = screen.onAllNodes(
             hasScrollToNodeAction() and

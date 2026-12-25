@@ -120,7 +120,8 @@
     <!-- Adding and editing -->
     <string name="new_item">新規アイテム</string>
     <string name="edit">編集</string>
-    <string name="delete">削除</string>
+    <string name="move_to_trash">ゴミ箱に移動</string>
+    <string name="keep_editing">編集を続ける</string>
     <string name="delete_confirm">%1$s をゴミ箱に移動しますか？</string>
     <string name="restore">元に戻す</string>
     <string name="trash">ゴミ箱</string>
