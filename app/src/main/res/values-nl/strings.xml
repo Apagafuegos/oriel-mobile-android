@@ -120,4 +120,45 @@
     <string name="copied">Gekopieerd</string>
     <string name="changed_on">Gewijzigd op %1$s</string>
     <string name="protected_item">Vraagt om je hoofdwachtwoord</string>
+
+    <!-- Adding and editing -->
+    <string name="new_item">Nieuw item</string>
+    <string name="edit">Bewerken</string>
+    <string name="move_to_trash">Naar prullenbak</string>
+    <string name="keep_editing">Verder bewerken</string>
+    <string name="delete_confirm">%1$s naar de prullenbak verplaatsen?</string>
+    <string name="restore">Terugzetten</string>
+    <string name="trash">Prullenbak</string>
+    <string name="item_name">Naam</string>
+    <string name="name_needed">Voer een naam in.</string>
+    <string name="no_folder">Geen map</string>
+    <string name="add_website">Website toevoegen</string>
+    <string name="remove">%1$s verwijderen</string>
+    <string name="ask_before_secrets">Vraag om het hoofdwachtwoord voordat geheimen worden getoond</string>
+    <string name="discard_confirm">Je wijzigingen weggooien?</string>
+    <string name="discard">Weggooien</string>
+    <string name="custom_fields">Aangepaste velden</string>
+    <string name="add_field">Veld toevoegen</string>
+    <string name="field_name">Veldnaam</string>
+    <string name="field_value">Waarde</string>
+    <string name="value_text">Tekst</string>
+    <string name="value_hidden">Verborgen tekst</string>
+    <string name="value_yes_or_no">Ja of nee</string>
+    <string name="value_yes">Ja</string>
+    <string name="not_a_public_key">Dit is geen openbare SSH-sleutel.</string>
+    <string name="field_authenticator_key">Authenticatorsleutel</string>
+    <string name="field_allowed_sites">Toegestane websites</string>
+    <string name="field_address1">Adresregel 1</string>
+    <string name="field_address2">Adresregel 2</string>
+    <string name="field_address3">Adresregel 3</string>
+    <string name="generator">Generator</string>
+    <string name="generator_password">Wachtwoord</string>
+    <string name="generator_passphrase">Wachtwoordzin</string>
+    <string name="generator_length">Lengte</string>
+    <string name="generator_words">Aantal woorden</string>
+    <string name="generator_capitals">Hoofdletters</string>
+    <string name="generator_digits">Cijfers</string>
+    <string name="generator_symbols">Symbolen</string>
+    <string name="generator_again">Nog een genereren</string>
+    <string name="generator_use">Dit wachtwoord gebruiken</string>
 </resources>

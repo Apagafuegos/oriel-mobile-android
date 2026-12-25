@@ -55,6 +55,8 @@ import kotlinx.coroutines.launch
 fun VaultScreens(vault: VaultState.Unlocked, model: VaultViewModel = hiltViewModel()) {
     val place by model.place.collectAsStateWithLifecycle()
     val shown by model.shown.collectAsStateWithLifecycle()
+    val form by model.form.collectAsStateWithLifecycle()
+    val listing by model.listing.collectAsStateWithLifecycle()
     val confirmation by model.confirmation.collectAsStateWithLifecycle()
     val notes = remember { SnackbarHostState() }
     LaunchedEffect(model) {
@@ -82,6 +84,16 @@ fun VaultScreens(vault: VaultState.Unlocked, model: VaultViewModel = hiltViewMod
     var origin by remember { mutableStateOf("") }
     // Something has to be there while the item goes back into the list. Its secrets do not.
     var last by remember { mutableStateOf<VaultViewModel.Shown?>(null) }
+    var lastForm by remember { mutableStateOf<ItemForm?>(null) }
+    SideEffect {
+        form?.let { lastForm = it }
+        // A new item goes back to its place too.
+        shown?.detail?.item?.id?.let { if (!origin.endsWith(it)) origin = IN_LIST + it }
+    }
+    // Its secrets are gone as soon as it is out of sight.
+    LaunchedEffect(form, moving.currentState) {
+        if (form == null && moving.currentState != Place.Edit) lastForm = null
+    }
     SideEffect { shown?.let { last = it.copy(revealed = emptyMap(), code = null) } }
 
     Box(Modifier.fillMaxSize()) {
@@ -98,6 +110,10 @@ fun VaultScreens(vault: VaultState.Unlocked, model: VaultViewModel = hiltViewMod
                     }
 
                     Place.Item -> (shown ?: last)?.let { DetailScreen(it, model, sharing, origin) }
+
+                    Place.Edit -> (form ?: lastForm)?.let {
+                        EditScreen(it, listing?.folders.orEmpty(), model)
+                    }
 
                     Place.Settings -> SettingsScreen(vault, model::back)
 
@@ -117,7 +133,7 @@ fun VaultScreens(vault: VaultState.Unlocked, model: VaultViewModel = hiltViewMod
 
 /** An item grows out of its place in the list. The other screens come from the side. */
 private fun AnimatedContentTransitionScope<Place>.change(): ContentTransform {
-    val isItem = initialState == Place.Item || targetState == Place.Item
+    val isItem = setOf(initialState, targetState) == setOf(Place.List, Place.Item)
     if (isItem) {
         // What is behind the item stays where it is. The item covers it, or uncovers it.
         return ContentTransform(
@@ -127,7 +143,7 @@ private fun AnimatedContentTransitionScope<Place>.change(): ContentTransform {
             sizeTransform = null
         )
     }
-    val direction = if (targetState == Place.List) -1 else 1
+    val direction = if (targetState < initialState) -1 else 1
     val comes = slideInHorizontally(Motion.screen()) { direction * it / SHIFT } + fadeIn(Motion.screen())
     val goes = slideOutHorizontally(Motion.screen()) { -direction * it / SHIFT } + fadeOut(Motion.screen())
     return comes togetherWith goes using null

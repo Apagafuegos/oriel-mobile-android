@@ -128,4 +128,45 @@
     <string name="copied">Skopiowano</string>
     <string name="changed_on">Zmieniono %1$s</string>
     <string name="protected_item">Wymaga hasła głównego</string>
+
+    <!-- Adding and editing -->
+    <string name="new_item">Nowy element</string>
+    <string name="edit">Edytuj</string>
+    <string name="move_to_trash">Przenieś do kosza</string>
+    <string name="keep_editing">Edytuj dalej</string>
+    <string name="delete_confirm">Przenieść %1$s do kosza?</string>
+    <string name="restore">Przywróć</string>
+    <string name="trash">Kosz</string>
+    <string name="item_name">Nazwa</string>
+    <string name="name_needed">Wpisz nazwę.</string>
+    <string name="no_folder">Bez folderu</string>
+    <string name="add_website">Dodaj witrynę</string>
+    <string name="remove">Usuń %1$s</string>
+    <string name="ask_before_secrets">Pytaj o hasło główne przed pokazaniem sekretów</string>
+    <string name="discard_confirm">Odrzucić zmiany?</string>
+    <string name="discard">Odrzuć</string>
+    <string name="custom_fields">Pola niestandardowe</string>
+    <string name="add_field">Dodaj pole</string>
+    <string name="field_name">Nazwa pola</string>
+    <string name="field_value">Wartość</string>
+    <string name="value_text">Tekst</string>
+    <string name="value_hidden">Ukryty tekst</string>
+    <string name="value_yes_or_no">Tak lub nie</string>
+    <string name="value_yes">Tak</string>
+    <string name="not_a_public_key">To nie jest publiczny klucz SSH.</string>
+    <string name="field_authenticator_key">Klucz aplikacji uwierzytelniającej</string>
+    <string name="field_allowed_sites">Dozwolone witryny</string>
+    <string name="field_address1">Adres – wiersz 1</string>
+    <string name="field_address2">Adres – wiersz 2</string>
+    <string name="field_address3">Adres – wiersz 3</string>
+    <string name="generator">Generator</string>
+    <string name="generator_password">Hasło</string>
+    <string name="generator_passphrase">Fraza hasłowa</string>
+    <string name="generator_length">Długość</string>
+    <string name="generator_words">Liczba słów</string>
+    <string name="generator_capitals">Wielkie litery</string>
+    <string name="generator_digits">Cyfry</string>
+    <string name="generator_symbols">Symbole</string>
+    <string name="generator_again">Wygeneruj nowe</string>
+    <string name="generator_use">Użyj tego hasła</string>
 </resources>

@@ -38,7 +38,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -72,13 +74,16 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 @Composable
-fun BackBar(onBack: () -> Unit) = Row(
+fun BackBar(onBack: () -> Unit, actions: @Composable () -> Unit = {}) = Row(
     verticalAlignment = Alignment.CenterVertically,
     modifier = Modifier
         .fillMaxWidth()
-        .padding(start = Space.x1, end = Space.x4, top = Space.x1)
+        .padding(horizontal = Space.x1)
+        .padding(top = Space.x1)
 ) {
     IconAction(D.drawable.oriel_ic_action_back, stringResource(R.string.back), onBack)
+    Spacer(Modifier.weight(1f))
+    actions()
 }
 
 /** `origin` is the place in the list that the item grows out of. */
@@ -87,10 +92,27 @@ fun DetailScreen(shown: VaultViewModel.Shown, model: VaultViewModel, sharing: Sh
     val copied by model.copied.collectAsStateWithLifecycle()
     val listing by model.listing.collectAsStateWithLifecycle()
     val item = shown.detail.item
+    var asksToDelete by remember { mutableStateOf(false) }
+    if (asksToDelete) {
+        AskDialog(
+            question = stringResource(R.string.delete_confirm, item.name),
+            action = stringResource(R.string.move_to_trash),
+            onCancel = { asksToDelete = false },
+            onConfirm = {
+                asksToDelete = false
+                model.moveToTrash(item)
+            }
+        )
+    }
     Sheet(
         modifier = with(sharing) { Modifier.screen(origin) },
         top = {
-            BackBar(model::back)
+            BackBar(model::back) {
+                IconAction(D.drawable.oriel_ic_action_edit, stringResource(R.string.edit), model::edit)
+                IconAction(D.drawable.oriel_ic_vault_trash, stringResource(R.string.move_to_trash)) {
+                    asksToDelete = true
+                }
+            }
             Title(item, listing?.folders?.get(item.folderId)) {
                 ItemMark(item, 64.dp, with(sharing) { Modifier.same("mark $origin") })
             }

@@ -114,6 +114,61 @@ class OrielVaultTest {
     }
 
     @Test
+    fun editsTrashesAndRestores() = runBlocking {
+        val first = phone("first")
+        first.register(server, email, password())
+        val new = Draft.new(ItemKind.LOGIN)
+        new.name = "Mail"
+        new[Input.Password] = "first password"
+        new.sites = listOf(Site("https://mail.example"))
+        val id = first.save(new, isConfirmed = false)
+
+        // The server takes it while the user edits it, which is no conflict.
+        val draft = first.draft(id, isConfirmed = false)
+        first.sync()
+        draft[Input.Password] = "second password"
+        draft.isProtected = true
+        first.save(draft, isConfirmed = false)
+        first.sync()
+        assertEquals(listOf("Mail"), first.items.value.map { it.name })
+        assertProblem(Problem.ConfirmationNeeded) { first.draft(id, isConfirmed = false) }
+        val edited = first.draft(id, isConfirmed = true)
+        assertEquals("second password", edited[Input.Password])
+        assertEquals("https://mail.example", edited.sites.single().address)
+
+        val second = phone("second")
+        second.signIn(server, email, password())
+        second.sync()
+        // Both change it. Nothing is lost.
+        now += 1000
+        val other = second.draft(id, isConfirmed = true)
+        other.name = "Mail at work"
+        second.save(other, isConfirmed = true)
+        second.sync()
+        edited.name = "Mail at home"
+        first.save(edited, isConfirmed = true)
+        first.sync()
+        val names = first.items.value.map { it.name }
+        assertEquals(names.toString(), 2, names.size)
+        assertTrue("Mail at work" in names && names.any { it.startsWith("Mail at home") })
+
+        first.moveToTrash(id)
+        assertEquals(1, first.items.value.size)
+        assertEquals(id, first.trash.value.single().id)
+        first.sync()
+        second.sync()
+        assertEquals(id, second.trash.value.single().id)
+        second.restore(id)
+        second.sync()
+        assertTrue(second.trash.value.isEmpty())
+        first.sync()
+        assertTrue(first.trash.value.isEmpty())
+        assertEquals("second password", first.draft(id, isConfirmed = true)[Input.Password])
+        first.lock()
+        assertTrue(first.items.value.isEmpty() && first.trash.value.isEmpty())
+    }
+
+    @Test
     fun unlocksWithItsKey() = runBlocking {
         val vault = phone()
         vault.register(server, email, password())

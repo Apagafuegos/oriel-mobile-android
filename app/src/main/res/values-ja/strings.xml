@@ -116,4 +116,45 @@
     <string name="copied">コピーしました</string>
     <string name="changed_on">%1$sに変更</string>
     <string name="protected_item">マスターパスワードが必要</string>
+
+    <!-- Adding and editing -->
+    <string name="new_item">新規アイテム</string>
+    <string name="edit">編集</string>
+    <string name="move_to_trash">ゴミ箱に移動</string>
+    <string name="keep_editing">編集を続ける</string>
+    <string name="delete_confirm">%1$s をゴミ箱に移動しますか？</string>
+    <string name="restore">元に戻す</string>
+    <string name="trash">ゴミ箱</string>
+    <string name="item_name">名前</string>
+    <string name="name_needed">名前を入力してください。</string>
+    <string name="no_folder">フォルダーなし</string>
+    <string name="add_website">ウェブサイトを追加</string>
+    <string name="remove">%1$s を削除</string>
+    <string name="ask_before_secrets">シークレットを表示する前にマスターパスワードを求める</string>
+    <string name="discard_confirm">変更を破棄しますか？</string>
+    <string name="discard">破棄</string>
+    <string name="custom_fields">カスタムフィールド</string>
+    <string name="add_field">フィールドを追加</string>
+    <string name="field_name">フィールド名</string>
+    <string name="field_value">値</string>
+    <string name="value_text">テキスト</string>
+    <string name="value_hidden">非表示テキスト</string>
+    <string name="value_yes_or_no">はい / いいえ</string>
+    <string name="value_yes">はい</string>
+    <string name="not_a_public_key">これは SSH 公開鍵ではありません。</string>
+    <string name="field_authenticator_key">認証キー</string>
+    <string name="field_allowed_sites">許可するウェブサイト</string>
+    <string name="field_address1">住所 1</string>
+    <string name="field_address2">住所 2</string>
+    <string name="field_address3">住所 3</string>
+    <string name="generator">ジェネレーター</string>
+    <string name="generator_password">パスワード</string>
+    <string name="generator_passphrase">パスフレーズ</string>
+    <string name="generator_length">長さ</string>
+    <string name="generator_words">単語数</string>
+    <string name="generator_capitals">大文字</string>
+    <string name="generator_digits">数字</string>
+    <string name="generator_symbols">記号</string>
+    <string name="generator_again">もう一度生成</string>
+    <string name="generator_use">このパスワードを使用</string>
 </resources>

@@ -27,6 +27,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.oriel.vault.Input
 import com.oriel.vault.VaultState
 import dagger.hilt.android.EntryPointAccessors
 import java.io.File
@@ -238,6 +239,96 @@ class AppTest {
     }
 
     @Test
+    fun addsEditsTrashesAndRestores() {
+        allowPictures()
+        openVault()
+        waitFor("Northwind Bank")
+        pressIcon("New item")
+        waitFor("Payment card")
+        picture("new-item")
+        press("Login")
+        waitFor(hasText("Authenticator key") and hasSetTextAction())
+        picture("new-login")
+        press("Save")
+        waitFor("Enter a name.")
+        type("Name", "Book Club")
+        type("Username", "jane.reads")
+        pressIcon("Generator")
+        waitFor("Use this password")
+        picture("generator")
+        press("Passphrase")
+        waitFor("Number of words")
+        picture("generator-phrase")
+        // Saving without a word about it keeps what is shown.
+        type("Website", "https://books.example")
+        press("Add field")
+        type("Field name", "Member number")
+        type("Value", "1207")
+        picture("login-filled")
+        press("Save")
+        waitFor("books.example")
+        waitFor("1207")
+        picture("login-added")
+        val added = vault.items.value.single { it.name == "Book Club" }.id
+        val password = { runBlocking { vault.draft(added, isConfirmed = false)[Input.Password] } }
+        val phrase = password()
+        assertTrue(phrase, phrase.split("-").size >= 6)
+
+        pressIcon("Edit")
+        type("Name", "Book Club at work")
+        pressIcon("Cancel")
+        waitFor("Discard your changes?")
+        picture("discard")
+        press("Keep editing")
+        // Opened and closed again, the generator changes nothing.
+        pressIcon("Generator")
+        waitFor("Use this password")
+        pressIcon("Generator")
+        press("Save")
+        waitFor("Book Club at work")
+        waitFor("jane.reads")
+        assertEquals(phrase, password())
+
+        pressIcon("Move to trash")
+        waitFor("Move Book Club at work to the trash?")
+        picture("delete")
+        press("Move to trash")
+        waitFor("Search")
+        val filters = screen.onAllNodes(
+            hasScrollToNodeAction() and
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)
+        ).onFirst()
+        filters.performScrollToNode(isButton("Trash"))
+        filters.onChildren().filterToOne(isButton("Trash")).performClick()
+        waitFor("Book Club at work")
+        picture("trash")
+        press("Restore")
+        waitFor("Northwind Bank")
+        runBlocking { vault.sync() }
+        assertEquals(0, runBlocking { vault.pendingCount() })
+        assertEquals(ITEMS.size + 1, vault.items.value.size)
+
+        // Everything of a card, and the question before a protected item is edited.
+        press("Northwind Bank")
+        waitFor("Changed on")
+        pressIcon("Edit")
+        type("Master password", PASSWORD)
+        press("Continue")
+        waitFor(hasText("Visa") and hasSetTextAction())
+        picture("edit-card")
+        pressIcon("Cancel")
+        pressIcon("Back")
+        for (kind in listOf("Identity", "SSH key", "API key", "Secure note")) {
+            waitFor("Search")
+            pressIcon("New item")
+            press(kind)
+            waitFor(hasText("Notes") and hasSetTextAction())
+            picture("new-${kind.lowercase().replace(' ', '-')}")
+            pressIcon("Cancel")
+        }
+    }
+
+    @Test
     fun locksAndOpensWithPasswordAndPin() {
         allowPictures()
         openVault()
@@ -322,6 +413,13 @@ class AppTest {
             press("Example Mail")
             waitFor("Username")
             picture("login-dark")
+            pressIcon("Edit")
+            pressIcon("Generator")
+            waitFor("Use this password")
+            picture("generator-dark")
+            pressIcon("Cancel")
+            press("Discard")
+            waitFor("Changed on")
             shell("settings put system font_scale 2.0")
             Thread.sleep(AWAY_MS)
             waitFor("Username")
@@ -329,6 +427,14 @@ class AppTest {
             pressIcon("Back")
             waitFor("Cloud Storage")
             picture("vault-large")
+            pressIcon("New item")
+            press("Login")
+            pressIcon("Generator")
+            waitFor("Use this password")
+            picture("generator-large")
+            pressIcon("Cancel")
+            picture("discard-large")
+            press("Discard")
             pressIcon("Settings")
             waitFor("Unlocking")
             picture("settings-large")

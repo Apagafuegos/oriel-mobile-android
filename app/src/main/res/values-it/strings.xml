@@ -124,4 +124,45 @@
     <string name="copied">Copiato</string>
     <string name="changed_on">Modificato il %1$s</string>
     <string name="protected_item">Chiede la password principale</string>
+
+    <!-- Adding and editing -->
+    <string name="new_item">Nuovo elemento</string>
+    <string name="edit">Modifica</string>
+    <string name="move_to_trash">Sposta nel cestino</string>
+    <string name="keep_editing">Continua a modificare</string>
+    <string name="delete_confirm">Spostare %1$s nel cestino?</string>
+    <string name="restore">Ripristina</string>
+    <string name="trash">Cestino</string>
+    <string name="item_name">Nome</string>
+    <string name="name_needed">Inserisci un nome.</string>
+    <string name="no_folder">Nessuna cartella</string>
+    <string name="add_website">Aggiungi sito web</string>
+    <string name="remove">Rimuovi %1$s</string>
+    <string name="ask_before_secrets">Chiedi la password principale prima di mostrare i segreti</string>
+    <string name="discard_confirm">Scartare le modifiche?</string>
+    <string name="discard">Scarta</string>
+    <string name="custom_fields">Campi personalizzati</string>
+    <string name="add_field">Aggiungi campo</string>
+    <string name="field_name">Nome del campo</string>
+    <string name="field_value">Valore</string>
+    <string name="value_text">Testo</string>
+    <string name="value_hidden">Testo nascosto</string>
+    <string name="value_yes_or_no">Sì o no</string>
+    <string name="value_yes">Sì</string>
+    <string name="not_a_public_key">Questa non è una chiave SSH pubblica.</string>
+    <string name="field_authenticator_key">Chiave dell’autenticatore</string>
+    <string name="field_allowed_sites">Siti web consentiti</string>
+    <string name="field_address1">Indirizzo 1</string>
+    <string name="field_address2">Indirizzo 2</string>
+    <string name="field_address3">Indirizzo 3</string>
+    <string name="generator">Generatore</string>
+    <string name="generator_password">Password</string>
+    <string name="generator_passphrase">Passphrase</string>
+    <string name="generator_length">Lunghezza</string>
+    <string name="generator_words">Numero di parole</string>
+    <string name="generator_capitals">Lettere maiuscole</string>
+    <string name="generator_digits">Cifre</string>
+    <string name="generator_symbols">Simboli</string>
+    <string name="generator_again">Genera un’altra</string>
+    <string name="generator_use">Usa questa password</string>
 </resources>

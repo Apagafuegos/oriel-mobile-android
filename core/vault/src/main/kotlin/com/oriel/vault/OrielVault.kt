@@ -31,7 +31,11 @@ class OrielVault(
 
     private class Opened(val account: Account, val vault: Vault)
 
-    private class Contents(val items: List<ListedItem>, val folders: List<Folder>)
+    private class Contents(
+        val items: List<ListedItem> = emptyList(),
+        val trash: List<ListedItem> = emptyList(),
+        val folders: List<Folder> = emptyList()
+    )
 
     private val connection = Connection()
     private val accounts = AccountFile(File(directory, "account"))
@@ -44,7 +48,7 @@ class OrielVault(
     private val syncing = Mutex()
     private var pending: Pending? = null
 
-    /** Protects the two below, and the order of [state], [items] and [folders]. */
+    /** Protects the two below, and the order of [state], [items], [trash] and [folders]. */
     private val guard = Any()
     private var opened: Opened? = null
 
@@ -57,6 +61,8 @@ class OrielVault(
     override val sync = mutableSync.asStateFlow()
     private val mutableItems = MutableStateFlow(emptyList<ListedItem>())
     override val items = mutableItems.asStateFlow()
+    private val mutableTrash = MutableStateFlow(emptyList<ListedItem>())
+    override val trash = mutableTrash.asStateFlow()
     private val mutableFolders = MutableStateFlow(emptyList<Folder>())
     override val folders = mutableFolders.asStateFlow()
     override val retryAt get() = attempts.retryAt
@@ -220,7 +226,7 @@ class OrielVault(
             locks += 1
             val it = opened ?: return
             opened = null
-            show(Contents(emptyList(), emptyList()))
+            show(Contents())
             mutableState.value = VaultState.Locked(it.account.server, it.account.email)
             // Not closed as well, because another thread may still ask it something.
             it.vault.lock()
@@ -313,18 +319,54 @@ class OrielVault(
     }
 
     private fun read(vault: Vault) = explained {
-        Contents(vault.list(now()).items.filter { it.deletedAt == null }, vault.folders())
+        val (items, trash) = vault.list(now()).items.partition { it.deletedAt == null }
+        Contents(items, trash, vault.folders())
     }
 
     private fun show(contents: Contents) {
         // First, so that no item is ever in a folder without a name.
         mutableFolders.value = contents.folders
         mutableItems.value = contents.items
+        mutableTrash.value = contents.trash
     }
 
     override suspend fun create(json: ByteArray) = wiping(json) {
+        changing { it.create(json, now()) }
+    }
+
+    override suspend fun draft(id: String, isConfirmed: Boolean) = withVault {
+        // The revision first. If a sync comes between the two, `save` still knows what the user saw.
+        val revision = it.detail(id).item.revision
+        Draft.of(id, revision, it.draft(id, isConfirmed))
+    }
+
+    override suspend fun save(draft: Draft, isConfirmed: Boolean): String {
+        val json = draft.toBytes()
+        return wiping(json) {
+            changing {
+                val id = draft.id ?: return@changing it.create(json, now())
+                // The server may have taken our last change meanwhile, which gives the same item
+                // another revision. That is no conflict.
+                val revision = it.detail(id).item.revision
+                val stored = Draft.of(id, revision, it.draft(id, isConfirmed))
+                val seen = if (stored.version == draft.version) revision else draft.revision
+                it.update(id, seen, json, isConfirmed, now())
+                id
+            }
+        }
+    }
+
+    override suspend fun moveToTrash(id: String) = wiping {
+        changing { it.trash(id, now()) }
+    }
+
+    override suspend fun restore(id: String) = wiping {
+        changing { it.restore(id, now()) }
+    }
+
+    private fun <R> changing(change: (Vault) -> R): R {
         val it = synchronized(guard) { opened } ?: throw VaultException(Problem.Locked)
-        it.vault.create(json, now()).also { _ -> reload(it) }
+        return change(it.vault).also { _ -> reload(it) }
     }
 
     // Reading

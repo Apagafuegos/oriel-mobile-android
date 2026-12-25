@@ -128,4 +128,45 @@
     <string name="copied">Скопировано</string>
     <string name="changed_on">Изменено %1$s</string>
     <string name="protected_item">Требует мастер-пароль</string>
+
+    <!-- Adding and editing -->
+    <string name="new_item">Новая запись</string>
+    <string name="edit">Изменить</string>
+    <string name="move_to_trash">В корзину</string>
+    <string name="keep_editing">Продолжить редактирование</string>
+    <string name="delete_confirm">Переместить «%1$s» в корзину?</string>
+    <string name="restore">Восстановить</string>
+    <string name="trash">Корзина</string>
+    <string name="item_name">Название</string>
+    <string name="name_needed">Введите название.</string>
+    <string name="no_folder">Без папки</string>
+    <string name="add_website">Добавить сайт</string>
+    <string name="remove">Удалить «%1$s»</string>
+    <string name="ask_before_secrets">Запрашивать мастер-пароль перед показом секретов</string>
+    <string name="discard_confirm">Отбросить изменения?</string>
+    <string name="discard">Отбросить</string>
+    <string name="custom_fields">Пользовательские поля</string>
+    <string name="add_field">Добавить поле</string>
+    <string name="field_name">Название поля</string>
+    <string name="field_value">Значение</string>
+    <string name="value_text">Текст</string>
+    <string name="value_hidden">Скрытый текст</string>
+    <string name="value_yes_or_no">Да или нет</string>
+    <string name="value_yes">Да</string>
+    <string name="not_a_public_key">Это не открытый ключ SSH.</string>
+    <string name="field_authenticator_key">Ключ приложения-аутентификатора</string>
+    <string name="field_allowed_sites">Разрешённые сайты</string>
+    <string name="field_address1">Адрес, строка 1</string>
+    <string name="field_address2">Адрес, строка 2</string>
+    <string name="field_address3">Адрес, строка 3</string>
+    <string name="generator">Генератор</string>
+    <string name="generator_password">Пароль</string>
+    <string name="generator_passphrase">Парольная фраза</string>
+    <string name="generator_length">Длина</string>
+    <string name="generator_words">Число слов</string>
+    <string name="generator_capitals">Заглавные буквы</string>
+    <string name="generator_digits">Цифры</string>
+    <string name="generator_symbols">Символы</string>
+    <string name="generator_again">Создать ещё</string>
+    <string name="generator_use">Использовать этот пароль</string>
 </resources>

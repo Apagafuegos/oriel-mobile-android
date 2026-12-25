@@ -1,6 +1,7 @@
 package com.oriel.app.ui
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.GenericShape
@@ -115,7 +116,8 @@ val ItemKind.icon
         ItemKind.OTHER -> D.drawable.oriel_ic_item_custom_field
     }
 
-private val ItemKind.label
+@get:StringRes
+val ItemKind.label
     get() = when (this) {
         ItemKind.LOGIN -> D.string.oriel_item_type_login
         ItemKind.API_KEY -> D.string.oriel_item_type_api_key
