@@ -2,6 +2,7 @@ package com.oriel.vault
 
 import com.oriel.core.ApiRequest
 import com.oriel.core.Device
+import com.oriel.core.Import
 import com.oriel.core.Register
 import com.oriel.core.SignIn
 import com.oriel.core.SignInStep
@@ -29,7 +30,10 @@ class OrielVault(
 ) : VaultGateway {
     private class Pending(val server: String, val deviceId: String, val flow: SignIn)
 
-    private class Opened(val account: Account, val vault: Vault)
+    private class Opened(val account: Account, val vault: Vault) {
+        /** What the user may import. */
+        var import: Import? = null
+    }
 
     private class Contents(
         val items: List<ListedItem> = emptyList(),
@@ -225,6 +229,7 @@ class OrielVault(
         synchronized(guard) {
             locks += 1
             val it = opened ?: return
+            it.import?.close()
             opened = null
             show(Contents())
             mutableState.value = VaultState.Locked(it.account.server, it.account.email)
@@ -366,6 +371,36 @@ class OrielVault(
 
     override suspend fun restore(id: String) = wiping {
         changing { it.restore(id, now()) }
+    }
+
+    override suspend fun readImport(file: ByteArray, password: ByteArray?): Found {
+        forgetImport()
+        return wiping(file, password ?: ByteArray(0)) {
+            val it = synchronized(guard) { opened } ?: throw VaultException(Problem.Locked)
+            val import = it.vault.readImport(file, password, now())
+            val kinds = import.kinds().map { (kind, count) -> kind to count.toInt() }
+            val found = Found(kinds, import.known().toInt(), import.lost())
+            synchronized(guard) {
+                if (opened !== it) {
+                    import.close()
+                    throw VaultException(Problem.Locked)
+                }
+                it.import?.close()
+                it.import = import
+            }
+            found
+        }
+    }
+
+    override suspend fun importRead() = wiping {
+        val import = synchronized(guard) { opened?.import.also { opened?.import = null } }
+            ?: throw VaultException(Problem.Locked)
+        import.use { changing { vault -> vault.import(it, now()).toInt() } }
+    }
+
+    override fun forgetImport() = synchronized(guard) {
+        opened?.import?.close()
+        opened?.import = null
     }
 
     private fun <R> changing(change: (Vault) -> R): R {

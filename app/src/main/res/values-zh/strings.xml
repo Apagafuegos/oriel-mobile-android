@@ -187,4 +187,17 @@
     <string name="tags">标签</string>
     <string name="new_tag">新标签</string>
     <string name="add_tag">添加标签</string>
+    <string name="import_title">导入密码</string>
+    <string name="import_choose">选择文件</string>
+    <string name="import_sources">来自 Bitwarden、Chrome、Firefox、Safari、1Password 等</string>
+    <string name="import_password">文件密码</string>
+    <string name="import_wrong">这不是该文件的密码。</string>
+    <string name="import_other">只有创建此文件的 Bitwarden 帐户才能打开它。请在 Bitwarden 中重新导出，并选择“密码保护”。</string>
+    <string name="import_unknown">Oriel 无法读取此文件。请选择 JSON 或 CSV 格式的导出文件。</string>
+    <string name="import_action">导入</string>
+    <string name="import_known">已在 Oriel 中</string>
+    <string name="import_lost">无法导入</string>
+    <string name="import_nothing">此文件中的所有内容都已在 Oriel 中。</string>
+    <string name="import_delete">删除文件</string>
+    <string name="import_deleted">文件已删除。备份或同步文件夹中的副本仍然存在。</string>
 </resources>

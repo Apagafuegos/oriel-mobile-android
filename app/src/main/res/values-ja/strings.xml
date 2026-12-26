@@ -187,4 +187,17 @@
     <string name="tags">タグ</string>
     <string name="new_tag">新しいタグ</string>
     <string name="add_tag">タグを追加</string>
+    <string name="import_title">パスワードを読み込む</string>
+    <string name="import_choose">ファイルを選択</string>
+    <string name="import_sources">Bitwarden、Chrome、Firefox、Safari、1Password などから</string>
+    <string name="import_password">ファイルのパスワード</string>
+    <string name="import_wrong">ファイルのパスワードが違います。</string>
+    <string name="import_other">このファイルは、書き出した Bitwarden アカウントでしか開けません。Bitwarden で「パスワード保護」を選んで、もう一度書き出してください。</string>
+    <string name="import_unknown">Oriel はこのファイルを読み取れません。JSON または CSV 形式で書き出したファイルを選んでください。</string>
+    <string name="import_action">読み込む</string>
+    <string name="import_known">すでに Oriel にある</string>
+    <string name="import_lost">読み込めないもの</string>
+    <string name="import_nothing">このファイルの内容はすべて Oriel にあります。</string>
+    <string name="import_delete">ファイルを削除</string>
+    <string name="import_deleted">ファイルを削除しました。バックアップや同期フォルダーのコピーは残っています。</string>
 </resources>

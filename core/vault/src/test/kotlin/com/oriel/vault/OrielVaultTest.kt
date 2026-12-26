@@ -94,6 +94,34 @@ class OrielVaultTest {
     }
 
     @Test
+    fun importsWhatItHasRead() = runBlocking {
+        val vault = phone()
+        vault.register(server, email, password())
+        val file = "name,url,username,password,note\nBakery,https://bakery.example,jane,$MARKER,\n"
+        assertProblem(Problem.UnknownFile) { vault.readImport("hello".toByteArray(), null) }
+        val locked = """{"encrypted":true,"passwordProtected":true,"salt":"x","kdfType":0}"""
+        assertProblem(Problem.FilePasswordNeeded) { vault.readImport(locked.toByteArray(), null) }
+
+        val bytes = file.toByteArray()
+        assertEquals(Found(listOf(ItemKind.LOGIN to 1), 0, emptyList()), vault.readImport(bytes, null))
+        assertArrayEquals(ByteArray(bytes.size), bytes)
+        assertTrue(vault.items.value.isEmpty())
+        vault.forgetImport()
+        assertProblem(Problem.Locked) { vault.importRead() }
+        vault.readImport(file.toByteArray(), null)
+        vault.lock()
+        vault.unlock(password())
+        assertProblem(Problem.Locked) { vault.importRead() }
+
+        vault.readImport(file.toByteArray(), null)
+        assertEquals(1, vault.importRead())
+        assertEquals("Bakery", vault.items.value.single().name)
+        assertEquals(Found(emptyList(), 1, emptyList()), vault.readImport(file.toByteArray(), null))
+        vault.sync()
+        assertEquals(0, vault.pendingCount())
+    }
+
+    @Test
     fun syncsWithAnotherPhone() = runBlocking {
         val first = phone("first")
         first.register(server, email, password())

@@ -195,4 +195,17 @@
     <string name="tags">Etiquetas</string>
     <string name="new_tag">Etiqueta nueva</string>
     <string name="add_tag">Añadir etiqueta</string>
+    <string name="import_title">Importar contraseñas</string>
+    <string name="import_choose">Elegir archivo</string>
+    <string name="import_sources">De Bitwarden, Chrome, Firefox, Safari, 1Password y otros</string>
+    <string name="import_password">Contraseña del archivo</string>
+    <string name="import_wrong">Esa no es la contraseña del archivo.</string>
+    <string name="import_other">Solo la cuenta de Bitwarden que creó este archivo puede abrirlo. Vuelve a exportar en Bitwarden y elige «Protegido con contraseña».</string>
+    <string name="import_unknown">Oriel no puede leer este archivo. Elige una exportación en formato JSON o CSV.</string>
+    <string name="import_action">Importar</string>
+    <string name="import_known">Ya en Oriel</string>
+    <string name="import_lost">No se pueden importar</string>
+    <string name="import_nothing">Todo lo de este archivo ya está en Oriel.</string>
+    <string name="import_delete">Eliminar archivo</string>
+    <string name="import_deleted">Archivo eliminado. Las copias en copias de seguridad o carpetas sincronizadas siguen ahí.</string>
 </resources>

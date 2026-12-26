@@ -52,7 +52,12 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalSharedTransitionApi::class, ExperimentalTransitionApi::class)
 @Composable
-fun VaultScreens(vault: VaultState.Unlocked, model: VaultViewModel = hiltViewModel()) {
+fun VaultScreens(
+    vault: VaultState.Unlocked,
+    import: ImportViewModel,
+    onChooseFile: () -> Unit,
+    model: VaultViewModel = hiltViewModel()
+) {
     val place by model.place.collectAsStateWithLifecycle()
     val shown by model.shown.collectAsStateWithLifecycle()
     val form by model.form.collectAsStateWithLifecycle()
@@ -63,6 +68,14 @@ fun VaultScreens(vault: VaultState.Unlocked, model: VaultViewModel = hiltViewMod
         model.notes.collect {
             notes.currentSnackbarData?.dismiss()
             notes.showSnackbar(it)
+        }
+    }
+    // The vault may have been locked while the user was looking for the file.
+    val hasFile by import.hasFile.collectAsStateWithLifecycle()
+    LaunchedEffect(hasFile) {
+        if (hasFile) {
+            if (model.place.value != Place.Import) model.go(Place.Import)
+            import.open()
         }
     }
     val moving = remember { SeekableTransitionState(place) }
@@ -117,7 +130,14 @@ fun VaultScreens(vault: VaultState.Unlocked, model: VaultViewModel = hiltViewMod
                         EditScreen(it, listing?.folders.orEmpty(), tags, model)
                     }
 
-                    Place.Settings -> SettingsScreen(vault, model::back)
+                    Place.Settings -> SettingsScreen(vault, model::back) { model.go(Place.Import) }
+
+                    Place.Import -> ImportScreen(
+                        model = import,
+                        onChooseFile = onChooseFile,
+                        onBack = model::leaveImport,
+                        onDone = model::back
+                    )
 
                     Place.SignIn -> SignInScreen(vault.server, vault.email, onBack = model::back)
                 }

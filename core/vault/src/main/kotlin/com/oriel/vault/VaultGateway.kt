@@ -14,6 +14,16 @@ typealias Folder = com.oriel.core.Folder
 typealias SiteMatch = com.oriel.core.SiteMatch
 typealias ListedPasskey = com.oriel.core.ListedPasskey
 
+/** What is in the file of another password manager. */
+data class Found(
+    /** The new items, the most common kind first. */
+    val kinds: List<Pair<ItemKind, Int>>,
+    /** How many are in the vault already. */
+    val known: Int,
+    /** The names of what cannot be imported. */
+    val lost: List<String>
+)
+
 sealed interface VaultState {
     /** With the last account, if there was one. */
     data class SignedOut(val server: String?, val email: String?) : VaultState
@@ -119,4 +129,13 @@ interface VaultGateway : KeyVault {
     suspend fun moveToTrash(id: String)
 
     suspend fun restore(id: String)
+
+    /** Reads an export of another password manager. Changes nothing until [importRead]. */
+    suspend fun readImport(file: ByteArray, password: ByteArray?): Found
+
+    /** Stores what [readImport] has found, all or nothing, and returns how much that is. */
+    suspend fun importRead(): Int
+
+    /** Forgets what [readImport] has found. Locking does too. */
+    fun forgetImport()
 }

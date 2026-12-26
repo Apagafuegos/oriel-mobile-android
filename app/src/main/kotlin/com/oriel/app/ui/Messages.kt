@@ -25,6 +25,10 @@ fun Resources.message(
     Problem.TooManyAttempts -> tooMany(retryAt)
     Problem.SignInNeeded -> getString(D.string.oriel_error_session_expired)
     Problem.ConfirmationNeeded -> getString(D.string.oriel_reprompt_title)
+    Problem.FilePasswordNeeded -> getString(R.string.import_password)
+    Problem.WrongFilePassword -> getString(R.string.import_wrong)
+    Problem.FileOfOtherAccount -> getString(R.string.import_other)
+    Problem.UnknownFile -> getString(R.string.import_unknown)
     Problem.Locked -> getString(D.string.oriel_error_vault_locked)
 }
 

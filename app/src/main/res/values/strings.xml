@@ -201,4 +201,17 @@
     <string name="tags">Tags</string>
     <string name="new_tag">New tag</string>
     <string name="add_tag">Add tag</string>
+    <string name="import_title">Import passwords</string>
+    <string name="import_choose">Choose file</string>
+    <string name="import_sources">From Bitwarden, Chrome, Firefox, Safari, 1Password and others</string>
+    <string name="import_password">Password of the file</string>
+    <string name="import_wrong">This is not the password of the file.</string>
+    <string name="import_other">Only the Bitwarden account that made this file can open it. Export again in Bitwarden and choose “Password protected”.</string>
+    <string name="import_unknown">Oriel can’t read this file. Choose an export in JSON or CSV format.</string>
+    <string name="import_action">Import</string>
+    <string name="import_known">Already in Oriel</string>
+    <string name="import_lost">Can’t be imported</string>
+    <string name="import_nothing">Everything in this file is already in Oriel.</string>
+    <string name="import_delete">Delete file</string>
+    <string name="import_deleted">File deleted. Copies in backups or synced folders are still there.</string>
 </resources>

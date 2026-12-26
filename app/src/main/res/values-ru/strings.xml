@@ -199,4 +199,17 @@
     <string name="tags">Теги</string>
     <string name="new_tag">Новый тег</string>
     <string name="add_tag">Добавить тег</string>
+    <string name="import_title">Импорт паролей</string>
+    <string name="import_choose">Выбрать файл</string>
+    <string name="import_sources">Из Bitwarden, Chrome, Firefox, Safari, 1Password и других</string>
+    <string name="import_password">Пароль файла</string>
+    <string name="import_wrong">Это не пароль этого файла.</string>
+    <string name="import_other">Этот файл может открыть только создавшая его учётная запись Bitwarden. Экспортируйте данные из Bitwarden ещё раз и выберите «Защищено паролем».</string>
+    <string name="import_unknown">Oriel не может прочитать этот файл. Выберите экспорт в формате JSON или CSV.</string>
+    <string name="import_action">Импортировать</string>
+    <string name="import_known">Уже в Oriel</string>
+    <string name="import_lost">Нельзя импортировать</string>
+    <string name="import_nothing">Всё из этого файла уже есть в Oriel.</string>
+    <string name="import_delete">Удалить файл</string>
+    <string name="import_deleted">Файл удалён. Копии в резервных копиях и синхронизируемых папках остались.</string>
 </resources>

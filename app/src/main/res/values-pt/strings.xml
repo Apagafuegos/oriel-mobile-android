@@ -195,4 +195,17 @@
     <string name="tags">Tags</string>
     <string name="new_tag">Nova tag</string>
     <string name="add_tag">Adicionar tag</string>
+    <string name="import_title">Importar senhas</string>
+    <string name="import_choose">Escolher arquivo</string>
+    <string name="import_sources">Do Bitwarden, Chrome, Firefox, Safari, 1Password e outros</string>
+    <string name="import_password">Senha do arquivo</string>
+    <string name="import_wrong">Esta não é a senha do arquivo.</string>
+    <string name="import_other">Só a conta do Bitwarden que criou este arquivo pode abri-lo. Exporte de novo no Bitwarden e escolha “Protegido por senha”.</string>
+    <string name="import_unknown">O Oriel não consegue ler este arquivo. Escolha uma exportação em formato JSON ou CSV.</string>
+    <string name="import_action">Importar</string>
+    <string name="import_known">Já no Oriel</string>
+    <string name="import_lost">Não podem ser importados</string>
+    <string name="import_nothing">Tudo neste arquivo já está no Oriel.</string>
+    <string name="import_delete">Excluir arquivo</string>
+    <string name="import_deleted">Arquivo excluído. As cópias em backups ou pastas sincronizadas continuam lá.</string>
 </resources>

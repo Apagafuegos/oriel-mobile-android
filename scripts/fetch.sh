@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 
 core=0.7.0
 core_sha256=03a2ac55d37eb7f151db0a60913da07fa9c2e56851d0bdd9d72e1f585dc34320
-core_commit=
+core_commit=dcfddbfc6adf5acee83c56ef6991f8255ed9e43b
 design=1.0.0
 design_sha256=46ce65ef91a8c36c2785571db63b531c15ac73f173de2d96f9bb99e2fa0b9fc3
 mkdir -p libs/host

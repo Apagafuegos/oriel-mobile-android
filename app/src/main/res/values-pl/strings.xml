@@ -199,4 +199,17 @@
     <string name="tags">Tagi</string>
     <string name="new_tag">Nowy tag</string>
     <string name="add_tag">Dodaj tag</string>
+    <string name="import_title">Importuj hasła</string>
+    <string name="import_choose">Wybierz plik</string>
+    <string name="import_sources">Z Bitwarden, Chrome, Firefox, Safari, 1Password i innych</string>
+    <string name="import_password">Hasło pliku</string>
+    <string name="import_wrong">To nie jest hasło tego pliku.</string>
+    <string name="import_other">Ten plik może otworzyć tylko konto Bitwarden, które go utworzyło. Wyeksportuj ponownie w Bitwarden i wybierz „Chronione hasłem”.</string>
+    <string name="import_unknown">Oriel nie może odczytać tego pliku. Wybierz eksport w formacie JSON lub CSV.</string>
+    <string name="import_action">Importuj</string>
+    <string name="import_known">Już w Oriel</string>
+    <string name="import_lost">Nie można zaimportować</string>
+    <string name="import_nothing">Wszystko z tego pliku jest już w Oriel.</string>
+    <string name="import_delete">Usuń plik</string>
+    <string name="import_deleted">Plik usunięty. Kopie w kopiach zapasowych lub synchronizowanych folderach nadal istnieją.</string>
 </resources>

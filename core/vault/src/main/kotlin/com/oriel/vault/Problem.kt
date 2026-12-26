@@ -17,6 +17,10 @@ enum class Problem {
     SignInNeeded,
     ConfirmationNeeded,
     Locked,
+    FilePasswordNeeded,
+    WrongFilePassword,
+    FileOfOtherAccount,
+    UnknownFile,
     Storage
 }
 
@@ -45,6 +49,14 @@ internal fun OrielException.toVaultException() = VaultException(
         is OrielException.ConfirmationNeeded -> Problem.ConfirmationNeeded
 
         is OrielException.Locked -> Problem.Locked
+
+        is OrielException.FilePasswordNeeded -> Problem.FilePasswordNeeded
+
+        is OrielException.WrongFilePassword -> Problem.WrongFilePassword
+
+        is OrielException.FileOfOtherAccount -> Problem.FileOfOtherAccount
+
+        is OrielException.UnknownFile -> Problem.UnknownFile
 
         is OrielException.NotFound,
         is OrielException.Malformed,
