@@ -91,7 +91,13 @@ class FillActivity : QuickActivity() {
         state.choices?.let { Picker(it, state.note, model, onClose = ::finish) }
         state.making?.let { NewPassword(it, model, onClose = ::finish) }
         state.warning?.let {
-            AskDialog(it.text, it.action, onCancel = model::refuse, onConfirm = model::accept)
+            AskDialog(
+                question = it.text,
+                action = it.action,
+                losesSomething = false,
+                onCancel = model::refuse,
+                onConfirm = model::accept
+            )
         }
         state.confirmation?.let {
             ConfirmDialog(it, model::confirm, model::clearError, model::cancelConfirmation)

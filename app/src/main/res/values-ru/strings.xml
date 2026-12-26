@@ -176,7 +176,7 @@
     <string name="generator_new">Создать пароль</string>
     <string name="new_password_for">Новый пароль для %1$s</string>
     <string name="save_in">Сохранить в «%1$s»</string>
-    <string name="fill_new_app">Вставить «%1$s» в приложение «%2$s»? Дальше Oriel будет предлагать это там.</string>
+    <string name="fill_new_app">Вставить «%1$s» в приложение «%2$s»?</string>
     <string name="fill_new_site">Вставить «%1$s» на %2$s?</string>
     <string name="nothing_to_fill">В «%1$s» нет ничего для этой формы.</string>
     <string name="login_saved">Сохранено в Oriel</string>

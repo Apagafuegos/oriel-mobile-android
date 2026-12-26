@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -556,19 +557,22 @@ private val Input.label
         Input.PublicKey -> R.string.field_public_key
     }
 
-/** Before something is lost. */
+/** Before something that cannot be taken back. */
 @Composable
 fun AskDialog(
     question: String,
     action: String,
     onCancel: () -> Unit,
     otherwise: String = stringResource(D.string.oriel_action_cancel),
+    losesSomething: Boolean = true,
     onConfirm: () -> Unit
 ) = AlertDialog(
     onDismissRequest = onCancel,
     title = { Text(question) },
     confirmButton = {
-        TextButton(onClick = onConfirm) { Text(action, color = Oriel.colors.statusDangerFg) }
+        TextButton(onClick = onConfirm) {
+            Text(action, color = if (losesSomething) Oriel.colors.statusDangerFg else Color.Unspecified)
+        }
     },
     dismissButton = {
         TextButton(onClick = onCancel) { Text(otherwise) }

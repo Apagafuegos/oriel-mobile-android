@@ -164,7 +164,7 @@
     <string name="generator_new">生成密码</string>
     <string name="new_password_for">%1$s 的新密码</string>
     <string name="save_in">保存到 %1$s</string>
-    <string name="fill_new_app">将 %1$s 填入应用“%2$s”？Oriel 今后会在那里建议它。</string>
+    <string name="fill_new_app">将 %1$s 填入应用“%2$s”？</string>
     <string name="fill_new_site">将 %1$s 填入 %2$s？</string>
     <string name="nothing_to_fill">%1$s 中没有适合此表单的内容。</string>
     <string name="login_saved">已保存到 Oriel</string>

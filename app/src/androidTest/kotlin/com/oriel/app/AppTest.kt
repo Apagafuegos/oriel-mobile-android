@@ -63,7 +63,7 @@ class AppTest {
 
     @Before
     fun signOut() = runBlocking {
-        parts.settings().update(Preferences())
+        parts.settings().update(Preferences(hidesSetup = true))
         if (vault.state.value !is VaultState.SignedOut) vault.signOut()
     }
 
@@ -384,7 +384,7 @@ class AppTest {
         screen.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         waitFor("Northwind Bank")
 
-        parts.settings().update(Preferences(lockAfterMinutes = 0))
+        parts.settings().update(Preferences(lockAfterMinutes = 0, hidesSetup = true))
         screen.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         Thread.sleep(AWAY_MS)
         assertEquals(VaultState.Locked(SERVER, email), vault.state.value)

@@ -168,7 +168,7 @@
     <string name="generator_new">Parola oluştur</string>
     <string name="new_password_for">%1$s için yeni parola</string>
     <string name="save_in">%1$s içine kaydet</string>
-    <string name="fill_new_app">%1$s, %2$s uygulamasına doldurulsun mu? Oriel bundan sonra orada önerecek.</string>
+    <string name="fill_new_app">%1$s, %2$s uygulamasına doldurulsun mu?</string>
     <string name="fill_new_site">%1$s, %2$s sitesine doldurulsun mu?</string>
     <string name="nothing_to_fill">%1$s bu form için bir şey içermiyor.</string>
     <string name="login_saved">Oriel’e kaydedildi</string>

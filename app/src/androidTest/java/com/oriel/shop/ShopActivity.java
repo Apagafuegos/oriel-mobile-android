@@ -30,6 +30,8 @@ public class ShopActivity extends Activity {
             field(isNew ? "New password" : "Password", InputType.TYPE_TEXT_VARIATION_PASSWORD);
         Button send = new Button(this);
         send.setText(isNew ? "Sign up" : "Sign in");
+        // Otherwise, old versions show it in capitals, also to who looks for it.
+        send.setAllCaps(false);
         send.setOnClickListener(view -> {
             TextView done = new TextView(this);
             done.setPadding(EDGE, 4 * EDGE, EDGE, EDGE);

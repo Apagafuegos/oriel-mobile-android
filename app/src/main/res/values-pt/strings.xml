@@ -172,7 +172,7 @@
     <string name="generator_new">Gerar uma senha</string>
     <string name="new_password_for">Nova senha para %1$s</string>
     <string name="save_in">Salvar em %1$s</string>
-    <string name="fill_new_app">Preencher %1$s no app %2$s? O Oriel vai sugeri-lo lá a partir de agora.</string>
+    <string name="fill_new_app">Preencher %1$s no app %2$s?</string>
     <string name="fill_new_site">Preencher %1$s em %2$s?</string>
     <string name="nothing_to_fill">%1$s não tem nada para este formulário.</string>
     <string name="login_saved">Salvo no Oriel</string>

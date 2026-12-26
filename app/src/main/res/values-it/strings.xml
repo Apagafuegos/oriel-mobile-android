@@ -172,7 +172,7 @@
     <string name="generator_new">Genera una password</string>
     <string name="new_password_for">Nuova password per %1$s</string>
     <string name="save_in">Salvala in %1$s</string>
-    <string name="fill_new_app">Inserire %1$s nell’app %2$s? Da ora in poi Oriel lo suggerirà lì.</string>
+    <string name="fill_new_app">Inserire %1$s nell’app %2$s?</string>
     <string name="fill_new_site">Inserire %1$s in %2$s?</string>
     <string name="nothing_to_fill">%1$s non ha nulla per questo modulo.</string>
     <string name="login_saved">Salvato in Oriel</string>

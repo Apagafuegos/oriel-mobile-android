@@ -164,7 +164,7 @@
     <string name="generator_new">비밀번호 생성</string>
     <string name="new_password_for">%1$s의 새 비밀번호</string>
     <string name="save_in">%1$s에 저장</string>
-    <string name="fill_new_app">%1$s 항목을 %2$s 앱에 입력할까요? 앞으로 Oriel이 이 앱에서 추천합니다.</string>
+    <string name="fill_new_app">%1$s 항목을 %2$s 앱에 입력할까요?</string>
     <string name="fill_new_site">%1$s 항목을 %2$s에 입력할까요?</string>
     <string name="nothing_to_fill">%1$s에는 이 양식에 넣을 내용이 없습니다.</string>
     <string name="login_saved">Oriel에 저장됨</string>

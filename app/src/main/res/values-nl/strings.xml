@@ -168,7 +168,7 @@
     <string name="generator_new">Wachtwoord genereren</string>
     <string name="new_password_for">Nieuw wachtwoord voor %1$s</string>
     <string name="save_in">Bewaren in %1$s</string>
-    <string name="fill_new_app">%1$s invullen in de app %2$s? Oriel stelt het daar voortaan voor.</string>
+    <string name="fill_new_app">%1$s invullen in de app %2$s?</string>
     <string name="fill_new_site">%1$s invullen in %2$s?</string>
     <string name="nothing_to_fill">%1$s heeft niets voor dit formulier.</string>
     <string name="login_saved">Bewaard in Oriel</string>

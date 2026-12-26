@@ -42,10 +42,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TestWatcher
-import org.junit.runner.Description
 import org.junit.runner.RunWith
 
 /** Another app and Android itself, with this app as their password manager. */
@@ -58,14 +55,6 @@ class AutofillTest {
     private val vault = parts.vault()
     private val email = "jane-${UUID.randomUUID().toString().take(6)}@example.com"
     private val shop = "com.oriel.app.test"
-
-    @get:Rule
-    val pictureOfFailure = object : TestWatcher() {
-        override fun failed(error: Throwable, test: Description) {
-            picture("failed-${test.methodName}")
-            directory()?.let { device.dumpWindowHierarchy(File(it, "failed-${test.methodName}.xml")) }
-        }
-    }
 
     @Before
     fun start() = runBlocking {
@@ -110,7 +99,14 @@ class AutofillTest {
     }
 
     private fun find(what: BySelector): UiObject2 =
-        checkNotNull(device.wait(Until.findObject(what), TIMEOUT_MS)) { "no $what" }
+        device.wait(Until.findObject(what), TIMEOUT_MS) ?: missing("$what")
+
+    /** Shows what was there instead. */
+    private fun missing(what: String): Nothing {
+        picture("failed-autofill")
+        directory()?.let { device.dumpWindowHierarchy(File(it, "failed-autofill.xml")) }
+        error("no $what")
+    }
 
     private fun named(text: String): UiObject2 = find(By.text(text))
 
@@ -122,7 +118,7 @@ class AutofillTest {
             device.findObject(By.descStartsWith(text))?.let { return it }
             Thread.sleep(POLL_MS)
         }
-        error("no suggestion $text")
+        missing("suggestion $text")
     }
 
     private fun openShop(isNew: Boolean = false) {
@@ -189,8 +185,11 @@ class AutofillTest {
         assertEquals(1, vault.items.value.size)
 
         // Locked again, it is unlocked for saving.
-        openShop()
         vault.lock()
+        openShop()
+        find(By.hint("Email")).click()
+        // Before this, Android has not asked what to save.
+        suggestion("Unlock Oriel")
         find(By.hint("Email")).text = "max@tidepool.example"
         find(By.hint("Password")).text = "max-tidal-pass"
         named("Sign in").click()
@@ -256,6 +255,9 @@ class AutofillTest {
             assertEquals(credentialId to id, passkey.credentialId to passkey.itemId)
 
             vault.lock()
+            // The list of Android does not come back while it is still closing.
+            device.waitForIdle()
+            Thread.sleep(PICTURE_DELAY_MS)
             val used = runBlocking {
                 val using = async(Dispatchers.Main) {
                     credentials.getCredential(
