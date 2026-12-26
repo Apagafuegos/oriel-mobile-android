@@ -181,7 +181,8 @@ class FormTest {
             Values.of(FieldKind.CardExpCombined, card, SlotShape(hint = "MM/YYYY"))
         )
         assertEquals("0430", Values.of(FieldKind.CardExpCombined, card, SlotShape(maxLength = 4)))
-        val months = listOf("Month") + (1..12).map { "Name$it".filter(Char::isLetter) + "abcdefghijkl"[it - 1] }
+        val months =
+            listOf("Month") + (1..12).map { "Name$it".filter(Char::isLetter) + "abcdefghijkl"[it - 1] }
         assertEquals(4, Values.choice(FieldKind.CardExpMonth, "04", months))
         assertEquals(1, Values.choice(FieldKind.CardExpYear, "2030", listOf("29", "30")))
     }

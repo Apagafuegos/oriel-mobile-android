@@ -50,7 +50,9 @@ class SaveActivity : QuickActivity() {
             if (save(isConfirmed = false)) {
                 close()
             } else {
-                val protected = kept?.let { callers.loginsOf(it.target).find { item -> item.needsConfirmation } }
+                val protected = kept?.let {
+                    callers.loginsOf(it.target).find { item -> item.needsConfirmation }
+                }
                 if (protected == null) close() else asked = VaultViewModel.Confirmation(protected)
             }
         }

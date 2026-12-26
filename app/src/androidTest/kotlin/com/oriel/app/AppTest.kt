@@ -126,7 +126,7 @@ class AppTest {
     /** Returns when the command has ended. */
     private fun shell(command: String) {
         val output = instrumentation.uiAutomation.executeShellCommand(command)
-        ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() }
+        ParcelFileDescriptor.AutoCloseInputStream(output).use { while (it.read() >= 0) Unit }
     }
 
     @Test

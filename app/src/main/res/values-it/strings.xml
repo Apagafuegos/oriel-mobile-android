@@ -165,4 +165,35 @@
     <string name="generator_symbols">Simboli</string>
     <string name="generator_again">Genera un’altra</string>
     <string name="generator_use">Usa questa password</string>
+
+    <string name="search_vault">Cerca in Oriel</string>
+    <string name="suggestions">Suggerimenti</string>
+    <string name="all_logins">Tutti gli accessi</string>
+    <string name="generator_new">Genera una password</string>
+    <string name="new_password_for">Nuova password per %1$s</string>
+    <string name="save_in">Salvala in %1$s</string>
+    <string name="fill_new_app">Inserire %1$s nell’app %2$s? Da ora in poi Oriel lo suggerirà lì.</string>
+    <string name="fill_new_site">Inserire %1$s in %2$s?</string>
+    <string name="nothing_to_fill">%1$s non ha nulla per questo modulo.</string>
+    <string name="login_saved">Salvato in Oriel</string>
+    <string name="password_updated">Password aggiornata in Oriel</string>
+    <string name="already_saved">Già in Oriel</string>
+    <string name="autofill">Compilazione automatica</string>
+    <string name="fill_logins">App e siti web</string>
+    <string name="fill_logins_in">Siti web in %1$s</string>
+    <string name="passkeys">Passkey</string>
+    <string name="is_on">Attivo</string>
+    <string name="is_off">Non attivo</string>
+    <string name="never_saved">Non salvare mai per</string>
+    <string name="setup_autofill">Lascia che Oriel inserisca i tuoi accessi nelle app e nei siti web</string>
+    <string name="setup_chrome">Lascia che Oriel inserisca i tuoi accessi anche in %1$s</string>
+    <string name="setup_passkeys">Tieni le tue passkey in Oriel</string>
+    <string name="turn_on">Attiva</string>
+    <string name="open_settings">Apri impostazioni</string>
+    <string name="not_now">Non ora</string>
+    <string name="done">Fine</string>
+    <string name="is_favorite">Preferito</string>
+    <string name="tags">Etichette</string>
+    <string name="new_tag">Nuova etichetta</string>
+    <string name="add_tag">Aggiungi etichetta</string>
 </resources>

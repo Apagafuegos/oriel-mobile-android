@@ -157,4 +157,35 @@
     <string name="generator_symbols">記号</string>
     <string name="generator_again">もう一度生成</string>
     <string name="generator_use">このパスワードを使用</string>
+
+    <string name="search_vault">Oriel で検索</string>
+    <string name="suggestions">候補</string>
+    <string name="all_logins">すべてのログイン</string>
+    <string name="generator_new">パスワードを生成</string>
+    <string name="new_password_for">%1$s の新しいパスワード</string>
+    <string name="save_in">%1$s に保存</string>
+    <string name="fill_new_app">%1$s をアプリ「%2$s」に入力しますか？今後、Oriel はそこで候補として表示します。</string>
+    <string name="fill_new_site">%1$s を %2$s に入力しますか？</string>
+    <string name="nothing_to_fill">%1$s にはこのフォームに入力できるものがありません。</string>
+    <string name="login_saved">Oriel に保存しました</string>
+    <string name="password_updated">Oriel のパスワードを更新しました</string>
+    <string name="already_saved">すでに Oriel にあります</string>
+    <string name="autofill">自動入力</string>
+    <string name="fill_logins">アプリとウェブサイト</string>
+    <string name="fill_logins_in">%1$s のウェブサイト</string>
+    <string name="passkeys">パスキー</string>
+    <string name="is_on">オン</string>
+    <string name="is_off">オフ</string>
+    <string name="never_saved">ログインを保存しない対象</string>
+    <string name="setup_autofill">アプリやウェブサイトのログインを Oriel で入力</string>
+    <string name="setup_chrome">%1$s でもログインを Oriel で入力</string>
+    <string name="setup_passkeys">パスキーを Oriel に保管</string>
+    <string name="turn_on">オンにする</string>
+    <string name="open_settings">設定を開く</string>
+    <string name="not_now">今はしない</string>
+    <string name="done">完了</string>
+    <string name="is_favorite">お気に入り</string>
+    <string name="tags">タグ</string>
+    <string name="new_tag">新しいタグ</string>
+    <string name="add_tag">タグを追加</string>
 </resources>

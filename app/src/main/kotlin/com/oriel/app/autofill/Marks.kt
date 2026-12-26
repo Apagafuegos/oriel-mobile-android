@@ -12,6 +12,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withTranslation
 import com.oriel.app.R
@@ -73,7 +74,7 @@ class Marks(private val context: Context) {
     }
 
     private fun icon(canvas: Canvas, @DrawableRes drawable: Int, ink: Int) {
-        val icon = checkNotNull(context.getDrawable(drawable)).mutate()
+        val icon = checkNotNull(ContextCompat.getDrawable(context, drawable)).mutate()
         icon.setTint(ink)
         val edge = inset.toInt()
         icon.setBounds(edge, edge, size - edge, size - edge)

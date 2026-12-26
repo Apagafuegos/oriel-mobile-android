@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
@@ -59,6 +60,40 @@
             android:exported="false"
             android:theme="@style/Theme.Oriel.Over"
             android:windowSoftInputMode="adjustResize" />
+
+        <service
+            android:name=".passkeys.OrielCredentialService"
+            android:exported="true"
+            android:permission="android.permission.BIND_CREDENTIAL_PROVIDER_SERVICE"
+            tools:targetApi="34">
+            <intent-filter>
+                <action android:name="android.service.credentials.CredentialProviderService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.credentials.provider"
+                android:resource="@xml/credential_provider" />
+        </service>
+        <activity
+            android:name=".passkeys.UnlockForCredentialsActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Theme.Oriel.Over"
+            android:windowSoftInputMode="adjustResize"
+            tools:targetApi="34" />
+        <activity
+            android:name=".passkeys.UseCredentialActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Theme.Oriel.Over"
+            android:windowSoftInputMode="adjustResize"
+            tools:targetApi="34" />
+        <activity
+            android:name=".passkeys.CreateCredentialActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Theme.Oriel.Over"
+            android:windowSoftInputMode="adjustResize"
+            tools:targetApi="34" />
         <receiver
             android:name=".autofill.NeverReceiver"
             android:exported="false" />

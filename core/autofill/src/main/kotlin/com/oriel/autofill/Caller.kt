@@ -98,13 +98,15 @@ class AssetLinks(
     companion object {
         private const val LOGINS = "delegate_permission/common.get_login_creds"
         private const val MAX_INCLUDES = 5
+        private val NAME_LENGTHS = listOf(2, 3)
         private const val FOUND_MS = 24 * 60 * 60 * 1000L
         private const val FAILED_MS = 60 * 60 * 1000L
 
         /** Where an app may belong to by its name: `twitter.com` for `com.twitter.android`. */
         fun hostsIn(packageName: String): List<String> {
             val parts = packageName.lowercase().split('.')
-            return listOf(2, 3).filter { it <= parts.size }.map { parts.take(it).reversed().joinToString(".") }
+            return NAME_LENGTHS.filter { it <= parts.size }
+                .map { parts.take(it).reversed().joinToString(".") }
         }
 
         /** The websites that an app names in its own `asset_statements`. Only a hint where to ask. */
@@ -118,6 +120,6 @@ class AssetLinks(
     }
 }
 
-private fun JSONArray.objects() = (0 until length()).mapNotNull(::optJSONObject)
+internal fun JSONArray.objects() = (0 until length()).mapNotNull(::optJSONObject)
 
 private fun JSONArray.strings() = (0 until length()).map(::optString)

@@ -53,38 +53,35 @@ class Form(
     /** Which field gets which part. Uncertain fields stay empty, unless the user is in them. */
     fun slots(purpose: Purpose): List<Slot> {
         val known = fields.filter { it.kind != null && (!it.isAmbiguous || it === focused) }
-        val slots = mutableListOf<Slot>()
+        // Many apps sign in with an email address or a phone number, and call it that.
+        return when (purpose) {
+            Purpose.Login -> known.first(FieldKind.Username, Classifier.IDENTIFIERS) +
+                known.first(FieldKind.CurrentPassword) + known.first(FieldKind.Totp)
 
-        fun first(part: FieldKind, vararg kinds: FieldKind = arrayOf(part)) {
-            val found = kinds.firstNotNullOfOrNull { kind ->
-                val all = known.filter { it.kind == kind && slots.none { slot -> slot.field === it } }
-                all.find { it === focused } ?: all.firstOrNull()
-            } ?: return
-            val index = known.indexOf(found)
-            val boxes = known.drop(index + 1).takeWhile { (it.codeIndex ?: 0) > 0 }
-            slots += (listOf(found) + if (found.codeIndex == 0) boxes else emptyList()).map { Slot(it, part) }
+            Purpose.NewPassword ->
+                known.filter { it.kind == FieldKind.NewPassword || it.kind == FieldKind.ConfirmPassword }
+                    .map { Slot(it, FieldKind.NewPassword) }
+
+            Purpose.Card -> CARD.flatMap { known.first(it) }
+
+            // "User name" in a form for a new account.
+            Purpose.Identity -> IDENTITY.flatMap { known.first(it) } +
+                if (has(FieldKind.Email)) emptyList() else known.first(FieldKind.Username)
         }
-        when (purpose) {
-            Purpose.Login -> {
-                // Many apps sign in with an email address or a phone number, and call it that.
-                first(FieldKind.Username, FieldKind.Username, FieldKind.Email, FieldKind.Phone)
-                first(FieldKind.CurrentPassword)
-                first(FieldKind.Totp)
-            }
+    }
 
-            Purpose.NewPassword -> known.filter {
-                it.kind == FieldKind.NewPassword || it.kind == FieldKind.ConfirmPassword
-            }.mapTo(slots) { Slot(it, FieldKind.NewPassword) }
-
-            Purpose.Card -> for (kind in CARD) first(kind)
-
-            Purpose.Identity -> {
-                for (kind in IDENTITY) first(kind)
-                // "User name" in a form for a new account.
-                if (slots.none { it.part == FieldKind.Email }) first(FieldKind.Username)
-            }
+    /** The field for a part, or the boxes that take it together. The one that the user is in goes first. */
+    private fun List<FormField>.first(part: FieldKind, kinds: List<FieldKind> = listOf(part)): List<Slot> {
+        val found = kinds.firstNotNullOfOrNull { kind ->
+            val all = filter { it.kind == kind }
+            all.find { it === focused } ?: all.firstOrNull()
+        } ?: return emptyList()
+        val boxes = if (found.codeIndex == null) {
+            listOf(found)
+        } else {
+            filter { it.codeIndex != null }.distinctBy { it.codeIndex }
         }
-        return slots
+        return boxes.map { Slot(it, part) }
     }
 
     companion object {
@@ -200,9 +197,9 @@ class FormReader(private val classifier: Classifier) {
     /** The repetition of a new password is often marked as a new password too. */
     private fun withRepetitions(fields: List<FormField>): List<FormField> {
         val first = fields.indexOfFirst { it.kind == FieldKind.NewPassword }
-        return fields.mapIndexed { index, it ->
-            if (first < 0 || index <= first || it.kind != FieldKind.NewPassword) return@mapIndexed it
-            FormField(it.node, FieldKind.ConfirmPassword, it.isAmbiguous)
+        return fields.mapIndexed { index, field ->
+            if (first < 0 || index <= first || field.kind != FieldKind.NewPassword) return@mapIndexed field
+            FormField(field.node, FieldKind.ConfirmPassword, field.isAmbiguous)
         }
     }
 
@@ -259,9 +256,20 @@ class FormReader(private val classifier: Classifier) {
     private fun codeBoxes(fields: List<Place>): Map<Place, Int> {
         val runs = mutableListOf(mutableListOf<Place>())
         for (field in fields) {
-            if (basicInput(field.node).maxLength == 1) runs.last() += field else runs += mutableListOf<Place>()
+            if (basicInput(field.node).maxLength ==
+                1
+            ) {
+                runs.last() += field
+            } else {
+                runs += mutableListOf<Place>()
+            }
         }
-        return runs.filter { it.size in CODE_BOXES }.flatMap { run -> run.mapIndexed { index, it -> it to index } }
+        return runs.filter { it.size in CODE_BOXES }.flatMap { run ->
+            run.mapIndexed { index, place ->
+                place to
+                    index
+            }
+        }
             .toMap()
     }
 
@@ -273,7 +281,7 @@ class FormReader(private val classifier: Classifier) {
         val CODE_BOXES = 4..8
         val FIELD_TAGS = setOf("input", "select", "textarea")
         val OTHER_INPUTS =
-            setOf("hidden", "submit", "button", "image", "reset", "checkbox", "radio", "file", "range", "color")
+            "hidden submit button image reset checkbox radio file range color".split(' ').toSet()
 
         fun isField(node: ScreenNode): Boolean = when {
             node.key == null || node.takes == null -> false

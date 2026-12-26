@@ -1,13 +1,25 @@
 package com.oriel.app.autofill
 
+import android.content.Context
+import android.os.Build
+import android.widget.Toast
+import com.oriel.app.Settings
 import com.oriel.autofill.FieldKind
+import com.oriel.design.R as D
+import com.oriel.security.SecretClipboard
 import com.oriel.vault.ItemDetail
 import com.oriel.vault.ItemKind
 import com.oriel.vault.VaultGateway
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 /** Reads from an item what a form asks for. */
-class Contents @Inject constructor(private val vault: VaultGateway) {
+class Contents @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    private val vault: VaultGateway,
+    private val clipboard: SecretClipboard,
+    private val settings: Settings
+) {
     suspend fun of(itemId: String, parts: Set<FieldKind>, isConfirmed: Boolean): Map<FieldKind, String> {
         val detail = vault.detail(itemId)
         val paths = PATHS[detail.item.kind].orEmpty()
@@ -30,6 +42,17 @@ class Contents @Inject constructor(private val vault: VaultGateway) {
     private suspend fun read(detail: ItemDetail, path: String, isConfirmed: Boolean): String? {
         val field = detail.fields.find { it.path == path } ?: return null
         return field.value ?: vault.withSecret(detail.item.id, path, isConfirmed) { it.decodeToString() }
+    }
+
+    /** For the next page, which asks for it. */
+    suspend fun copyCode(itemId: String, isConfirmed: Boolean) {
+        val label = context.getString(D.string.oriel_totp_code)
+        clipboard.copy(label, vault.totp(itemId, isConfirmed).code, settings.current.value.clearClipboard)
+        // Later versions of Android show this themselves.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            val text = context.getString(D.string.oriel_clipboard_copied, label)
+            Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private companion object {

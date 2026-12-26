@@ -157,4 +157,35 @@
     <string name="generator_symbols">기호</string>
     <string name="generator_again">하나 더 생성</string>
     <string name="generator_use">이 비밀번호 사용</string>
+
+    <string name="search_vault">Oriel에서 검색</string>
+    <string name="suggestions">추천</string>
+    <string name="all_logins">모든 로그인</string>
+    <string name="generator_new">비밀번호 생성</string>
+    <string name="new_password_for">%1$s의 새 비밀번호</string>
+    <string name="save_in">%1$s에 저장</string>
+    <string name="fill_new_app">%1$s 항목을 %2$s 앱에 입력할까요? 앞으로 Oriel이 이 앱에서 추천합니다.</string>
+    <string name="fill_new_site">%1$s 항목을 %2$s에 입력할까요?</string>
+    <string name="nothing_to_fill">%1$s에는 이 양식에 넣을 내용이 없습니다.</string>
+    <string name="login_saved">Oriel에 저장됨</string>
+    <string name="password_updated">Oriel의 비밀번호가 업데이트됨</string>
+    <string name="already_saved">이미 Oriel에 있음</string>
+    <string name="autofill">자동 완성</string>
+    <string name="fill_logins">앱 및 웹사이트</string>
+    <string name="fill_logins_in">%1$s의 웹사이트</string>
+    <string name="passkeys">패스키</string>
+    <string name="is_on">켜짐</string>
+    <string name="is_off">꺼짐</string>
+    <string name="never_saved">로그인을 저장하지 않는 곳</string>
+    <string name="setup_autofill">앱과 웹사이트의 로그인을 Oriel로 입력하세요</string>
+    <string name="setup_chrome">%1$s에서도 로그인을 Oriel로 입력하세요</string>
+    <string name="setup_passkeys">패스키를 Oriel에 보관하세요</string>
+    <string name="turn_on">켜기</string>
+    <string name="open_settings">설정 열기</string>
+    <string name="not_now">나중에</string>
+    <string name="done">완료</string>
+    <string name="is_favorite">즐겨찾기</string>
+    <string name="tags">태그</string>
+    <string name="new_tag">새 태그</string>
+    <string name="add_tag">태그 추가</string>
 </resources>

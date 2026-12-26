@@ -161,4 +161,35 @@
     <string name="generator_symbols">Sonderzeichen</string>
     <string name="generator_again">Neues erzeugen</string>
     <string name="generator_use">Dieses Passwort verwenden</string>
+
+    <string name="search_vault">In Oriel suchen</string>
+    <string name="suggestions">Vorschläge</string>
+    <string name="all_logins">Alle Logins</string>
+    <string name="generator_new">Passwort erzeugen</string>
+    <string name="new_password_for">Neues Passwort für %1$s</string>
+    <string name="save_in">In %1$s speichern</string>
+    <string name="fill_new_app">%1$s in die App %2$s einfügen? Oriel schlägt es dort künftig vor.</string>
+    <string name="fill_new_site">%1$s in %2$s einfügen?</string>
+    <string name="nothing_to_fill">%1$s enthält nichts für dieses Formular.</string>
+    <string name="login_saved">In Oriel gespeichert</string>
+    <string name="password_updated">Passwort in Oriel aktualisiert</string>
+    <string name="already_saved">Bereits in Oriel</string>
+    <string name="autofill">Automatisch ausfüllen</string>
+    <string name="fill_logins">Apps und Websites</string>
+    <string name="fill_logins_in">Websites in %1$s</string>
+    <string name="passkeys">Passkeys</string>
+    <string name="is_on">Ein</string>
+    <string name="is_off">Aus</string>
+    <string name="never_saved">Logins nie speichern für</string>
+    <string name="setup_autofill">Lassen Sie Oriel Ihre Logins in Apps und auf Websites ausfüllen</string>
+    <string name="setup_chrome">Lassen Sie Oriel Ihre Logins auch in %1$s ausfüllen</string>
+    <string name="setup_passkeys">Bewahren Sie Ihre Passkeys in Oriel auf</string>
+    <string name="turn_on">Einschalten</string>
+    <string name="open_settings">Einstellungen öffnen</string>
+    <string name="not_now">Nicht jetzt</string>
+    <string name="done">Fertig</string>
+    <string name="is_favorite">Favorit</string>
+    <string name="tags">Tags</string>
+    <string name="new_tag">Neuer Tag</string>
+    <string name="add_tag">Tag hinzufügen</string>
 </resources>

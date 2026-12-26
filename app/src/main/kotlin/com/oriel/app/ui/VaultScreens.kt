@@ -112,7 +112,9 @@ fun VaultScreens(vault: VaultState.Unlocked, model: VaultViewModel = hiltViewMod
                     Place.Item -> (shown ?: last)?.let { DetailScreen(it, model, sharing, origin) }
 
                     Place.Edit -> (form ?: lastForm)?.let {
-                        EditScreen(it, listing?.folders.orEmpty(), model)
+                        val tags = listing?.filters.orEmpty().map { it.first }
+                            .filterIsInstance<VaultViewModel.Filter.Tagged>().map { it.tag }
+                        EditScreen(it, listing?.folders.orEmpty(), tags, model)
                     }
 
                     Place.Settings -> SettingsScreen(vault, model::back)

@@ -531,7 +531,7 @@ fun ConfirmDialog(
                 verticalArrangement = Arrangement.spacedBy(Space.x3),
                 modifier = Modifier.verticalScroll(rememberScrollState())
             ) {
-                Text(stringResource(R.string.item_is_protected, asked.item.name))
+                asked.item?.let { Text(stringResource(R.string.item_is_protected, it.name)) }
                 SecretField(
                     state = password,
                     label = stringResource(D.string.oriel_unlock_master_password),

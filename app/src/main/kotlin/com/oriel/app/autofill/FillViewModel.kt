@@ -1,14 +1,11 @@
 package com.oriel.app.autofill
 
 import android.content.Context
-import android.os.Build
 import android.service.autofill.Dataset
-import android.widget.Toast
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.oriel.app.R
-import com.oriel.app.Settings
 import com.oriel.app.ui.Maker
 import com.oriel.app.ui.VaultViewModel
 import com.oriel.app.ui.message
@@ -16,7 +13,6 @@ import com.oriel.autofill.FieldKind
 import com.oriel.autofill.Purpose
 import com.oriel.autofill.Target
 import com.oriel.design.R as D
-import com.oriel.security.SecretClipboard
 import com.oriel.vault.Input
 import com.oriel.vault.ItemKind
 import com.oriel.vault.ListedItem
@@ -37,9 +33,7 @@ class FillViewModel @Inject constructor(
     private val vault: VaultGateway,
     private val callers: Callers,
     private val linked: LinkedApps,
-    private val contents: Contents,
-    private val clipboard: SecretClipboard,
-    private val settings: Settings
+    private val contents: Contents
 ) : ViewModel() {
     /** What to choose from. */
     data class Choices(
@@ -170,25 +164,16 @@ class FillViewModel @Inject constructor(
     private suspend fun fill(item: ListedItem) = confirmed(item) { isConfirmed ->
         val ask = checkNotNull(ask)
         val answer = ask.answer(context, contents.of(item.id, ask.parts, isConfirmed))
-        if (answer != null && item.hasTotp && FieldKind.Totp !in ask.parts) copyCode(item, isConfirmed)
+        if (answer != null && item.hasTotp &&
+            FieldKind.Totp !in ask.parts
+        ) {
+            contents.copyCode(item.id, isConfirmed)
+        }
         if (answer == null) list(checkNotNull(target), ownOf(ask, checkNotNull(target)))
         mutable.update {
             // Such as a login that has only a passkey.
             val note = if (answer == null) context.getString(R.string.nothing_to_fill, item.name) else null
             it.copy(answer = answer, note = note)
-        }
-    }
-
-    /** For the next page, which asks for it. */
-    private suspend fun copyCode(item: ListedItem, isConfirmed: Boolean) {
-        val label = context.getString(D.string.oriel_totp_code)
-        clipboard.copy(label, vault.totp(item.id, isConfirmed).code, settings.current.value.clearClipboard)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            Toast.makeText(
-                context,
-                context.getString(D.string.oriel_clipboard_copied, label),
-                Toast.LENGTH_SHORT
-            ).show()
         }
     }
 

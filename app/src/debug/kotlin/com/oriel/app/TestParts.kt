@@ -1,5 +1,6 @@
 package com.oriel.app
 
+import com.oriel.app.autofill.Callers
 import com.oriel.vault.VaultGateway
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -12,4 +13,6 @@ interface TestParts {
     fun vault(): VaultGateway
 
     fun settings(): Settings
+
+    fun callers(): Callers
 }

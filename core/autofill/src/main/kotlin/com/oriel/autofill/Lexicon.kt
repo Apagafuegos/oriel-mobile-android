@@ -147,18 +147,15 @@ class Lexicon private constructor(json: JSONObject) {
             length += word.length
             edges[length] = true
         }
-        val found = mutableListOf<Span<T>>()
-        for (start in text.indices) {
-            if (!edges[start] && !hasCjk) continue
-            for (end in start + 1..minOf(text.length, start + longest)) {
-                val isWord = edges[start] && edges[end]
-                if (!isWord && !hasCjk) continue
-                val key = text.substring(start, end)
-                val it = find(key) ?: continue
-                if (isWord || Words.hasCjk(key)) found += Span(start, end, it)
-            }
+        fun at(start: Int, end: Int): Span<T>? {
+            val isWord = edges[start] && edges[end]
+            if (!isWord && !hasCjk) return null
+            val key = text.substring(start, end)
+            return find(key)?.takeIf { isWord || Words.hasCjk(key) }?.let { Span(start, end, it) }
         }
-        return found
+        return text.indices.filter { edges[it] || hasCjk }.flatMap { start ->
+            (start + 1..minOf(text.length, start + longest)).mapNotNull { end -> at(start, end) }
+        }
     }
 
     /**

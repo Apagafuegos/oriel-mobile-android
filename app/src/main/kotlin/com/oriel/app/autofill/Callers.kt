@@ -3,6 +3,7 @@ package com.oriel.app.autofill
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.pm.Signature
+import androidx.annotation.VisibleForTesting
 import com.oriel.autofill.App
 import com.oriel.autofill.AssetLinks
 import com.oriel.autofill.Browsers
@@ -29,8 +30,10 @@ class Callers @Inject constructor(
     /** Those that are believed about the website they show. `scripts/browsers.sh` updates the list. */
     val browserList: String by lazy { context.assets.open("browsers.json").bufferedReader().readText() }
     private val browsers by lazy { Browsers(browserList) }
-    private val website = Website()
-    private val assetLinks = AssetLinks(website::read, System::currentTimeMillis)
+
+    @VisibleForTesting
+    var readWebsite: suspend (address: String) -> String? = Website()::read
+    private val assetLinks = AssetLinks({ readWebsite(it) }, System::currentTimeMillis)
 
     /** `null` if the system does not show it to us. */
     fun appOf(packageName: String): App? = try {
@@ -55,15 +58,22 @@ class Callers @Inject constructor(
         is Target.Native -> nameOf(target.app)
     }
 
-    private fun nameOf(app: App): String = try {
+    private fun nameOf(app: App) = nameOfPackage(app.packageName)
+
+    /** Of a target, as [LinkedApps.keyOf] writes it. */
+    fun nameOfKey(key: String) =
+        if (key.startsWith(APP)) nameOfPackage(key.removePrefix(APP)) else key.removePrefix("www.")
+
+    private fun nameOfPackage(name: String): String = try {
         val manager = context.packageManager
-        manager.getApplicationLabel(manager.getApplicationInfo(app.packageName, 0)).toString()
+        manager.getApplicationLabel(manager.getApplicationInfo(name, 0)).toString()
     } catch (_: PackageManager.NameNotFoundException) {
-        app.packageName
+        name
     }
 
     /** Whether the website says that this app may use its logins. */
-    suspend fun connects(host: String, app: App) = withContext(Dispatchers.IO) { assetLinks.connects(host, app) }
+    suspend fun connects(host: String, app: App) =
+        withContext(Dispatchers.IO) { assetLinks.connects(host, app) }
 
     /** The logins that can be offered to the target without a warning. */
     suspend fun loginsOf(target: Target): List<ListedItem> = when (target) {
@@ -90,7 +100,11 @@ class Callers @Inject constructor(
         is Target.Site -> vault.matches(target.origin)
 
         is Target.Native ->
-            (hostsNamedBy(target.app).map { "https://$it" } + addressOf(target.app)).flatMap { vault.matches(it) }
+            (
+                hostsNamedBy(target.app).map {
+                    "https://$it"
+                } + addressOf(target.app)
+                ).flatMap { vault.matches(it) }
     }.map { it.item }.distinctBy { it.id }
 
     private fun hostsNamedBy(app: App): List<String> {
@@ -113,6 +127,8 @@ class Callers @Inject constructor(
     companion object {
         private const val MAX_HOSTS = 6
 
-        fun addressOf(app: App) = "androidapp://${app.packageName}"
+        private const val APP = "androidapp://"
+
+        fun addressOf(app: App) = APP + app.packageName
     }
 }

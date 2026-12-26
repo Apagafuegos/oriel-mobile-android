@@ -18,7 +18,8 @@ class LinkedApps(private val directory: File, private val sealer: Sealer) {
     private val file get() = File(directory, "apps")
 
     @Synchronized
-    fun itemsOf(app: App): Set<String> = read().optJSONObject(LINKS)?.optJSONArray(app.identity).strings().toSet()
+    fun itemsOf(app: App): Set<String> =
+        read().optJSONObject(LINKS)?.optJSONArray(app.identity).strings().toSet()
 
     @Synchronized
     fun link(app: App, itemId: String) = change { all ->

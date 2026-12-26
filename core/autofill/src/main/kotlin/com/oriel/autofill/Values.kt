@@ -42,7 +42,13 @@ object Values {
         // Names of months, with or without a first line that says "Month".
         val first = options.size - MONTHS.last
         val hasNumbers = options.any { it.any(Char::isDigit) }
-        return if (part == FieldKind.CardExpMonth && !hasNumbers && first in 0..1) first + number - 1 else null
+        return if (part == FieldKind.CardExpMonth && !hasNumbers &&
+            first in 0..1
+        ) {
+            first + number - 1
+        } else {
+            null
+        }
     }
 
     private fun twoDigits(number: Int) = number.toString().padStart(2, '0')

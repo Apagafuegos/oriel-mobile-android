@@ -15,6 +15,7 @@ import android.service.autofill.SaveInfo
 import android.service.autofill.SaveRequest
 import android.util.Log
 import android.view.autofill.AutofillId
+import androidx.annotation.RequiresApi
 import com.oriel.app.AutoLock
 import com.oriel.app.R
 import com.oriel.autofill.Classifier
@@ -49,7 +50,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 @Singleton
 class Forms @Inject constructor(@param:ApplicationContext private val context: Context) {
     private val reader by lazy {
-        val words = context.resources.openRawResource(D.raw.oriel_lexicon).bufferedReader().use { it.readText() }
+        val words = context.resources.openRawResource(D.raw.oriel_lexicon).bufferedReader().use {
+            it.readText()
+        }
         FormReader(Classifier(Lexicon.read(words)))
     }
 
@@ -79,7 +82,11 @@ class OrielAutofillService : AutofillService() {
 
     // Filling
 
-    override fun onFillRequest(request: FillRequest, cancellation: CancellationSignal, callback: FillCallback) {
+    override fun onFillRequest(
+        request: FillRequest,
+        cancellation: CancellationSignal,
+        callback: FillCallback
+    ) {
         val work = scope.launch {
             val answer = safely { withTimeoutOrNull(LIMIT_MS) { answer(request) } }
             if (!cancellation.isCanceled) callback.onSuccess(answer)
@@ -104,8 +111,8 @@ class OrielAutofillService : AutofillService() {
                 null
             }
             val drawn = Suggestions(this, inline)
-            offers(ask, target, drawn.room).forEachIndexed { position, it ->
-                response.addDataset(drawn.toDataset(ask, it, position))
+            offers(ask, target, drawn.room).forEachIndexed { position, offer ->
+                response.addDataset(drawn.toDataset(ask, offer, position))
             }
         }
         val isCompatible = request.flags and FillRequest.FLAG_COMPATIBILITY_MODE_REQUEST != 0
@@ -124,8 +131,12 @@ class OrielAutofillService : AutofillService() {
             return listOf(open(ask, null, getString(R.string.generator_new), marks))
         }
         val items = when (ask.purpose) {
-            Purpose.Card -> vault.items.value.filter { it.kind == ItemKind.PAYMENT_CARD }.sortedBy { !it.isFavorite }
+            Purpose.Card -> vault.items.value.filter {
+                it.kind == ItemKind.PAYMENT_CARD
+            }.sortedBy { !it.isFavorite }
+
             Purpose.Identity -> vault.items.value.filter { it.kind == ItemKind.IDENTITY }
+
             else -> callers.loginsOf(target)
         }
         // Nothing to look for.
@@ -155,38 +166,41 @@ class OrielAutofillService : AutofillService() {
     private fun savingOf(form: Form, target: Target, isCompatible: Boolean): SaveInfo? {
         if (LinkedApps.keyOf(target) in linked.refused) return null
         val fields = form.fields.filter { it.kind != null && !it.isAmbiguous }
-        fun idsOf(vararg kinds: FieldKind) =
+        fun idsOf(kinds: List<FieldKind>) =
             fields.filter { it.kind in kinds }.map { it.node.key as AutofillId }.toTypedArray()
 
-        val passwords = idsOf(FieldKind.NewPassword, FieldKind.ConfirmPassword)
-            .ifEmpty { idsOf(FieldKind.CurrentPassword) }
-        val names = if (form.purpose == Purpose.Login || form.purpose == Purpose.NewPassword || passwords.isNotEmpty()) {
-            idsOf(*Classifier.IDENTIFIERS.toTypedArray())
-        } else {
-            emptyArray()
-        }
-        if (passwords.isEmpty() && names.isEmpty()) return null
-        val builder = if (passwords.isEmpty()) {
-            SaveInfo.Builder(SaveInfo.SAVE_DATA_TYPE_USERNAME, names.copyOf(1).requireNoNulls())
-        } else {
-            val type = SaveInfo.SAVE_DATA_TYPE_USERNAME or SaveInfo.SAVE_DATA_TYPE_PASSWORD
-            SaveInfo.Builder(type, passwords.copyOf(1).requireNoNulls())
-                .also { if (names.isNotEmpty()) it.setOptionalIds(names) }
-        }
-        var flags = if (passwords.isEmpty()) SaveInfo.FLAG_DELAY_SAVE else 0
+        val passwords = idsOf(NEW_PASSWORDS).ifEmpty { idsOf(listOf(FieldKind.CurrentPassword)) }
+        val names = idsOf(Classifier.IDENTIFIERS)
         // In the other mode, nobody says reliably what is visible.
-        if (!isCompatible) flags = flags or SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE
-        builder.setFlags(flags).setDescription(callers.nameOf(target))
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val never = PendingIntent.getBroadcast(
-                this,
-                requests.incrementAndGet(),
-                NeverReceiver.intent(this, LinkedApps.keyOf(target)),
-                ONE_USE
-            )
-            builder.setNegativeAction(SaveInfo.NEGATIVE_BUTTON_STYLE_NEVER, never.intentSender)
+        val flags = if (isCompatible) 0 else SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE
+        val builder = when {
+            passwords.isNotEmpty() -> {
+                val type = SaveInfo.SAVE_DATA_TYPE_USERNAME or SaveInfo.SAVE_DATA_TYPE_PASSWORD
+                SaveInfo.Builder(type, passwords.sliceArray(0..0)).setFlags(flags)
+                    .also { if (names.isNotEmpty()) it.setOptionalIds(names) }
+            }
+
+            // The password is on the next screen.
+            names.isNotEmpty() && form.purpose == Purpose.Login ->
+                SaveInfo.Builder(SaveInfo.SAVE_DATA_TYPE_USERNAME, names.sliceArray(0..0))
+                    .setFlags(flags or SaveInfo.FLAG_DELAY_SAVE)
+
+            else -> return null
         }
+        builder.setDescription(callers.nameOf(target))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) letRefuse(builder, target)
         return builder.build()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun letRefuse(builder: SaveInfo.Builder, target: Target) {
+        val never = PendingIntent.getBroadcast(
+            this,
+            requests.incrementAndGet(),
+            NeverReceiver.intent(this, LinkedApps.keyOf(target)),
+            ONE_USE
+        )
+        builder.setNegativeAction(SaveInfo.NEGATIVE_BUTTON_STYLE_NEVER, never.intentSender)
     }
 
     override fun onSaveRequest(request: SaveRequest, callback: SaveCallback) {
@@ -232,6 +246,7 @@ class OrielAutofillService : AutofillService() {
         /** After five seconds, Android gives up. */
         const val LIMIT_MS = 4000L
         const val MOST = 5
+        val NEW_PASSWORDS = listOf(FieldKind.NewPassword, FieldKind.ConfirmPassword)
 
         /** Two that differ only in their extras would be the same. A new process does not start again. */
         val requests = AtomicInteger(SecureRandom().nextInt())

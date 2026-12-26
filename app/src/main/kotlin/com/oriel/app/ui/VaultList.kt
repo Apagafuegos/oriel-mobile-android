@@ -144,6 +144,7 @@ fun VaultList(model: VaultViewModel, sharing: Sharing, onOpen: OnOpen) {
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(top = Space.x2, bottom = bottomSpace() + BUTTON_ROOM)
                 ) {
+                    item(key = "setup") { SetupCard(Modifier.animateItem()) }
                     if (it.filters.size > 2 ||
                         it.filters.any { (filter) -> filter == Filter.Trash }
                     ) {

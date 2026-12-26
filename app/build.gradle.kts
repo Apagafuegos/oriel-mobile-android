@@ -66,6 +66,8 @@ android {
         disable += listOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
         // `targetSdk` goes up after testing what changes with it.
         disable += "OldTargetApi"
+        // That library is for apps that ask for passkeys. This one has them, since Android 14.
+        disable += "CredentialDependency"
     }
 }
 
@@ -87,6 +89,7 @@ dependencies {
     implementation(libs.lifecycle.process)
     implementation(libs.core.ktx)
     implementation(libs.autofill)
+    implementation(libs.biometric)
     implementation(libs.credentials)
     implementation(libs.okhttp)
 

@@ -161,4 +161,35 @@
     <string name="generator_symbols">Semboller</string>
     <string name="generator_again">Yeniden oluştur</string>
     <string name="generator_use">Bu parolayı kullan</string>
+
+    <string name="search_vault">Oriel’de ara</string>
+    <string name="suggestions">Öneriler</string>
+    <string name="all_logins">Tüm girişler</string>
+    <string name="generator_new">Parola oluştur</string>
+    <string name="new_password_for">%1$s için yeni parola</string>
+    <string name="save_in">%1$s içine kaydet</string>
+    <string name="fill_new_app">%1$s, %2$s uygulamasına doldurulsun mu? Oriel bundan sonra orada önerecek.</string>
+    <string name="fill_new_site">%1$s, %2$s sitesine doldurulsun mu?</string>
+    <string name="nothing_to_fill">%1$s bu form için bir şey içermiyor.</string>
+    <string name="login_saved">Oriel’e kaydedildi</string>
+    <string name="password_updated">Parola Oriel’de güncellendi</string>
+    <string name="already_saved">Zaten Oriel’de</string>
+    <string name="autofill">Otomatik doldurma</string>
+    <string name="fill_logins">Uygulamalar ve web siteleri</string>
+    <string name="fill_logins_in">%1$s içindeki web siteleri</string>
+    <string name="passkeys">Geçiş anahtarları</string>
+    <string name="is_on">Açık</string>
+    <string name="is_off">Kapalı</string>
+    <string name="never_saved">Girişlerin hiç kaydedilmeyeceği yerler</string>
+    <string name="setup_autofill">Uygulamalarda ve web sitelerinde girişlerinizi Oriel doldursun</string>
+    <string name="setup_chrome">%1$s içinde de girişlerinizi Oriel doldursun</string>
+    <string name="setup_passkeys">Geçiş anahtarlarınızı Oriel’de saklayın</string>
+    <string name="turn_on">Aç</string>
+    <string name="open_settings">Ayarları aç</string>
+    <string name="not_now">Şimdi değil</string>
+    <string name="done">Bitti</string>
+    <string name="is_favorite">Favori</string>
+    <string name="tags">Etiketler</string>
+    <string name="new_tag">Yeni etiket</string>
+    <string name="add_tag">Etiket ekle</string>
 </resources>

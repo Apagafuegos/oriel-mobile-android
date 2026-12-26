@@ -26,9 +26,10 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -112,64 +113,67 @@ class FillActivity : QuickActivity() {
         private const val ITEM = "item"
 
         fun intent(context: Context, code: Int, ask: Ask, itemId: String?): PendingIntent {
-            val intent = Intent(context, FillActivity::class.java).putExtra(ASK, ask.toBundle()).putExtra(ITEM, itemId)
+            val intent = Intent(
+                context,
+                FillActivity::class.java
+            ).putExtra(ASK, ask.toBundle()).putExtra(ITEM, itemId)
             return PendingIntent.getActivity(context, code, intent, ONE_USE)
         }
     }
 }
 
 @Composable
-private fun Picker(
-    choices: FillViewModel.Choices,
-    note: String?,
-    model: FillViewModel,
-    onClose: () -> Unit
-) = Sheet(top = {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(start = Space.x1, end = Space.x4, top = Space.x1)
-    ) {
-        IconAction(D.drawable.oriel_ic_action_close, stringResource(D.string.oriel_action_cancel), onClose)
-        Text(
-            text = choices.target,
-            style = OrielTokens.Typography.heading.toTextStyle(),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+private fun Picker(choices: FillViewModel.Choices, note: String?, model: FillViewModel, onClose: () -> Unit) =
+    Sheet(top = {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = Space.x1, end = Space.x4, top = Space.x1)
+        ) {
+            IconAction(
+                D.drawable.oriel_ic_action_close,
+                stringResource(D.string.oriel_action_cancel),
+                onClose
+            )
+            Text(
+                text = choices.target,
+                style = OrielTokens.Typography.heading.toTextStyle(),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .padding(start = Space.x2)
+                    .semantics { heading() }
+            )
+        }
+        SearchBar(choices.query, model::search)
+    }) {
+        LazyColumn(
             modifier = Modifier
-                .padding(start = Space.x2)
-                .semantics { heading() }
-        )
-    }
-    SearchBar(choices.query, model::search)
-}) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding(),
-        contentPadding = PaddingValues(bottom = bottomSpace())
-    ) {
-        if (note != null) item(key = "note") { Note(note) }
-        if (choices.query.isEmpty()) {
-            if (choices.likely.isNotEmpty()) {
-                item(key = "likely") { ListTitle(stringResource(R.string.suggestions)) }
+                .fillMaxSize()
+                .imePadding(),
+            contentPadding = PaddingValues(bottom = bottomSpace())
+        ) {
+            if (note != null) item(key = "note") { Note(note) }
+            if (choices.query.isEmpty()) {
+                if (choices.likely.isNotEmpty()) {
+                    item(key = "likely") { ListTitle(stringResource(R.string.suggestions)) }
+                }
+                items(choices.likely, key = { it.id }) { Choice(it, model::choose) }
+                if (choices.others.isNotEmpty()) {
+                    item(key = "others") { ListTitle(stringResource(R.string.all_logins)) }
+                }
+                items(choices.others, key = { it.id }) { Choice(it, model::choose) }
+            } else {
+                val found = choices.found
+                if (found.isEmpty()) {
+                    item(key = "nothing") { Note(stringResource(R.string.nothing_found, choices.query)) }
+                }
+                items(found, key = { it.id }) { Choice(it, model::choose) }
             }
-            items(choices.likely, key = { it.id }) { Choice(it, model::choose) }
-            if (choices.others.isNotEmpty()) {
-                item(key = "others") { ListTitle(stringResource(R.string.all_logins)) }
+            if (choices.likely.isEmpty() && choices.others.isEmpty()) {
+                item(key = "empty") { Note(stringResource(R.string.empty_vault)) }
             }
-            items(choices.others, key = { it.id }) { Choice(it, model::choose) }
-        } else {
-            val found = choices.found
-            if (found.isEmpty()) {
-                item(key = "nothing") { Note(stringResource(R.string.nothing_found, choices.query)) }
-            }
-            items(found, key = { it.id }) { Choice(it, model::choose) }
-        }
-        if (choices.likely.isEmpty() && choices.others.isEmpty()) {
-            item(key = "empty") { Note(stringResource(R.string.empty_vault)) }
         }
     }
-}
 
 @Composable
 private fun Note(text: String) = Text(
@@ -216,7 +220,10 @@ private fun Choice(item: ListedItem, onChoose: (ListedItem) -> Unit) = Row(
 private fun NewPassword(making: FillViewModel.Making, model: FillViewModel, onClose: () -> Unit) =
     ModalBottomSheet(
         onDismissRequest = onClose,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberBottomSheetState(
+            SheetValue.Hidden,
+            setOf(SheetValue.Hidden, SheetValue.Expanded)
+        ),
         containerColor = Oriel.colors.surfaceBase
     ) {
         var isReplacing by remember { mutableStateOf(making.replaces != null) }

@@ -165,4 +165,35 @@
     <string name="generator_symbols">Símbolos</string>
     <string name="generator_again">Gerar outra</string>
     <string name="generator_use">Usar esta senha</string>
+
+    <string name="search_vault">Buscar no Oriel</string>
+    <string name="suggestions">Sugestões</string>
+    <string name="all_logins">Todos os logins</string>
+    <string name="generator_new">Gerar uma senha</string>
+    <string name="new_password_for">Nova senha para %1$s</string>
+    <string name="save_in">Salvar em %1$s</string>
+    <string name="fill_new_app">Preencher %1$s no app %2$s? O Oriel vai sugeri-lo lá a partir de agora.</string>
+    <string name="fill_new_site">Preencher %1$s em %2$s?</string>
+    <string name="nothing_to_fill">%1$s não tem nada para este formulário.</string>
+    <string name="login_saved">Salvo no Oriel</string>
+    <string name="password_updated">Senha atualizada no Oriel</string>
+    <string name="already_saved">Já está no Oriel</string>
+    <string name="autofill">Preenchimento automático</string>
+    <string name="fill_logins">Apps e sites</string>
+    <string name="fill_logins_in">Sites no %1$s</string>
+    <string name="passkeys">Chaves de acesso</string>
+    <string name="is_on">Ativado</string>
+    <string name="is_off">Desativado</string>
+    <string name="never_saved">Nunca salvar logins para</string>
+    <string name="setup_autofill">Deixe o Oriel preencher seus logins em apps e sites</string>
+    <string name="setup_chrome">Deixe o Oriel preencher seus logins também no %1$s</string>
+    <string name="setup_passkeys">Guarde suas chaves de acesso no Oriel</string>
+    <string name="turn_on">Ativar</string>
+    <string name="open_settings">Abrir configurações</string>
+    <string name="not_now">Agora não</string>
+    <string name="done">Concluído</string>
+    <string name="is_favorite">Favorito</string>
+    <string name="tags">Tags</string>
+    <string name="new_tag">Nova tag</string>
+    <string name="add_tag">Adicionar tag</string>
 </resources>

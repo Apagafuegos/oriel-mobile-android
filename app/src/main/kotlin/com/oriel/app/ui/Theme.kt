@@ -62,7 +62,10 @@ fun OrielTheme(
     }
     CompositionLocalProvider(LocalColors provides colors) {
         MaterialTheme(colorScheme = colors.toScheme(), shapes = shapes, typography = typography) {
-            Surface(color = if (hasGround) colors.surfaceBase else Color.Transparent, contentColor = colors.textDefault) {
+            Surface(
+                color = if (hasGround) colors.surfaceBase else Color.Transparent,
+                contentColor = colors.textDefault
+            ) {
                 WithoutLearning(content)
             }
         }

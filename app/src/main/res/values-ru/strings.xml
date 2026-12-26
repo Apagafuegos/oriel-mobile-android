@@ -169,4 +169,35 @@
     <string name="generator_symbols">Символы</string>
     <string name="generator_again">Создать ещё</string>
     <string name="generator_use">Использовать этот пароль</string>
+
+    <string name="search_vault">Искать в Oriel</string>
+    <string name="suggestions">Подходящие</string>
+    <string name="all_logins">Все логины</string>
+    <string name="generator_new">Создать пароль</string>
+    <string name="new_password_for">Новый пароль для %1$s</string>
+    <string name="save_in">Сохранить в «%1$s»</string>
+    <string name="fill_new_app">Вставить «%1$s» в приложение «%2$s»? Дальше Oriel будет предлагать это там.</string>
+    <string name="fill_new_site">Вставить «%1$s» на %2$s?</string>
+    <string name="nothing_to_fill">В «%1$s» нет ничего для этой формы.</string>
+    <string name="login_saved">Сохранено в Oriel</string>
+    <string name="password_updated">Пароль в Oriel обновлён</string>
+    <string name="already_saved">Уже есть в Oriel</string>
+    <string name="autofill">Автозаполнение</string>
+    <string name="fill_logins">Приложения и сайты</string>
+    <string name="fill_logins_in">Сайты в %1$s</string>
+    <string name="passkeys">Ключи доступа</string>
+    <string name="is_on">Включено</string>
+    <string name="is_off">Выключено</string>
+    <string name="never_saved">Никогда не сохранять для</string>
+    <string name="setup_autofill">Разрешите Oriel заполнять логины в приложениях и на сайтах</string>
+    <string name="setup_chrome">Разрешите Oriel заполнять логины и в %1$s</string>
+    <string name="setup_passkeys">Храните ключи доступа в Oriel</string>
+    <string name="turn_on">Включить</string>
+    <string name="open_settings">Открыть настройки</string>
+    <string name="not_now">Не сейчас</string>
+    <string name="done">Готово</string>
+    <string name="is_favorite">В избранном</string>
+    <string name="tags">Теги</string>
+    <string name="new_tag">Новый тег</string>
+    <string name="add_tag">Добавить тег</string>
 </resources>

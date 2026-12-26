@@ -41,12 +41,11 @@ internal object Words {
 
     private fun isCjk(char: Char) = CJK.any { char.code in it }
 
-    fun of(text: String): List<String> =
-        WORD.findAll(Normalizer.normalize(text, Normalizer.Form.NFKC))
-            .flatMap { split(it.value) }
-            .map(::fold)
-            .filter(String::isNotEmpty)
-            .toList()
+    fun of(text: String): List<String> = WORD.findAll(Normalizer.normalize(text, Normalizer.Form.NFKC))
+        .flatMap { split(it.value) }
+        .map(::fold)
+        .filter(String::isNotEmpty)
+        .toList()
 
     private fun kindOf(code: Int) = when {
         CJK.any { code in it } -> Kind.Cjk
