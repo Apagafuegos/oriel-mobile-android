@@ -197,9 +197,9 @@
     <string name="add_tag">Ajouter l’étiquette</string>
     <string name="import_title">Importer des mots de passe</string>
     <string name="import_choose">Choisir un fichier</string>
-    <string name="import_sources">Depuis Bitwarden, Chrome, Firefox, Safari, 1Password et d’autres</string>
+    <string name="import_sources">Exportez vos mots de passe depuis Chrome, Bitwarden, 1Password ou une autre application dans un fichier CSV ou JSON. Choisissez-le ensuite ici.</string>
     <string name="import_password">Mot de passe du fichier</string>
-    <string name="import_wrong">Ce n’est pas le mot de passe du fichier.</string>
+    <string name="import_wrong">Mot de passe incorrect. Utilisez celui que vous avez défini lors de l’export du fichier.</string>
     <string name="import_other">Seul le compte Bitwarden qui a créé ce fichier peut l’ouvrir. Exportez à nouveau dans Bitwarden et choisissez « Protégé par mot de passe ».</string>
     <string name="import_unknown">Oriel ne peut pas lire ce fichier. Choisissez un export au format JSON ou CSV.</string>
     <string name="import_action">Importer</string>
@@ -207,5 +207,7 @@
     <string name="import_lost">Impossible à importer</string>
     <string name="import_nothing">Tout ce que contient ce fichier est déjà dans Oriel.</string>
     <string name="import_delete">Supprimer le fichier</string>
-    <string name="import_deleted">Fichier supprimé. Les copies dans les sauvegardes ou les dossiers synchronisés existent toujours.</string>
+    <string name="import_deleted">Fichier supprimé. S’il se trouve aussi dans une sauvegarde ou un dossier synchronisé, supprimez-le là aussi.</string>
+    <string name="import_rescue">Enregistrez ces éléments ailleurs avant de supprimer le fichier. Il contient vos mots de passe en clair.</string>
+    <string name="import_manual">Oriel ne peut pas supprimer « %1$s ». Supprimez-le dans votre application de fichiers, car il contient vos mots de passe en clair.</string>
 </resources>

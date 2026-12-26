@@ -1,6 +1,7 @@
 package com.oriel.app.ui
 
 import android.content.Context
+import android.database.Cursor
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
@@ -77,13 +78,25 @@ class ImportViewModel @Inject constructor(
 
         data class Preview(val found: Found) : Step
 
-        /** Everybody can read the file, unless it has a password. */
-        data class Done(val count: Int, val isReadable: Boolean, val canDelete: Boolean) : Step
+        data class Done(
+            val count: Int,
+            /** Everybody can read the file, unless it has a password. */
+            val isReadable: Boolean,
+            val canDelete: Boolean,
+            /** What is only in the file. */
+            val lost: List<String>
+        ) : Step
 
         data class Deleted(val count: Int) : Step
     }
 
-    data class State(val step: Step = Step.Choose, val isBusy: Boolean = false, val error: String? = null)
+    data class State(
+        val step: Step = Step.Choose,
+        /** The name of the file. */
+        val name: String = "",
+        val isBusy: Boolean = false,
+        val error: String? = null
+    )
 
     private val mutable = MutableStateFlow(State())
     val state = mutable.asStateFlow()
@@ -120,6 +133,11 @@ class ImportViewModel @Inject constructor(
 
     fun open() {
         mutableHasFile.value = false
+        viewModelScope.launch {
+            val uri = file ?: return@launch
+            val name = column(uri, Document.COLUMN_DISPLAY_NAME) { getString(it) }.orEmpty()
+            mutable.update { if (file == uri) it.copy(name = name) else it }
+        }
         read(null)
     }
 
@@ -139,25 +157,26 @@ class ImportViewModel @Inject constructor(
 
     fun import() = run {
         val uri = file ?: return@run
+        val lost = (mutable.value.step as? Step.Preview)?.found?.lost.orEmpty()
         val count = try {
             vault.importRead()
         } catch (error: VaultException) {
             mutable.update { it.copy(step = Step.Choose) }
             throw error
         }
-        mutable.update { it.copy(step = Step.Done(count, !hasPassword, canDelete(uri))) }
+        mutable.update { it.copy(step = Step.Done(count, !hasPassword, canDelete(uri), lost)) }
         // Goes on after the user has left.
         scope.launch { vault.sync() }
     }
 
-    fun delete(count: Int) = run {
+    fun delete(done: Step.Done) = run {
         val uri = file ?: return@run
         val isDeleted = withContext(Dispatchers.IO) {
             failing(false) { DocumentsContract.deleteDocument(context.contentResolver, uri) }
         }
-        // The user has to do it then.
-        val failed = Step.Done(count, isReadable = true, canDelete = false)
-        mutable.update { it.copy(step = if (isDeleted) Step.Deleted(count) else failed) }
+        // Otherwise the user is asked to do it.
+        val next = if (isDeleted) Step.Deleted(done.count) else done.copy(canDelete = false)
+        mutable.update { it.copy(step = next) }
     }
 
     fun leave() {
@@ -185,13 +204,19 @@ class ImportViewModel @Inject constructor(
             ?: throw VaultException(Problem.UnknownFile)
     }
 
-    private suspend fun canDelete(uri: Uri) = withContext(Dispatchers.IO) {
-        failing(false) {
-            context.contentResolver.query(uri, arrayOf(Document.COLUMN_FLAGS), null, null, null)?.use {
-                it.moveToFirst() && it.getInt(0) and Document.FLAG_SUPPORTS_DELETE != 0
-            } == true
-        }
+    private suspend fun canDelete(uri: Uri): Boolean {
+        val flags = column(uri, Document.COLUMN_FLAGS) { getInt(it) } ?: 0
+        return flags and Document.FLAG_SUPPORTS_DELETE != 0
     }
+
+    private suspend fun <T> column(uri: Uri, name: String, read: Cursor.(Int) -> T) =
+        withContext(Dispatchers.IO) {
+            failing(null) {
+                context.contentResolver.query(uri, arrayOf(name), null, null, null)?.use {
+                    if (it.moveToFirst()) it.read(0) else null
+                }
+            }
+        }
 
     /** The app that has the file may be gone, may no longer allow it, or may do it wrong. */
     @Suppress("TooGenericExceptionCaught", "SwallowedException")
@@ -331,6 +356,7 @@ private fun ColumnScope.Preview(
         MainButton(stringResource(R.string.import_choose), state.isBusy, onClick = onChooseFile)
         return
     }
+    FileName(state.name)
     Group {
         for ((kind, count) in found.kinds) CountRow(kind.icon, stringResource(kind.pluralName), count)
         if (found.known > 0) {
@@ -341,16 +367,7 @@ private fun ColumnScope.Preview(
                 false
             )
         }
-        if (found.lost.isNotEmpty()) {
-            val names = found.lost.filter(String::isNotEmpty).joinToString()
-            CountRow(
-                D.drawable.oriel_ic_action_close,
-                stringResource(R.string.import_lost),
-                found.lost.size,
-                isNew = false,
-                note = names
-            )
-        }
+        LostRow(found.lost)
     }
     if (found.kinds.isEmpty()) {
         MainButton(stringResource(R.string.import_choose), state.isBusy, onClick = onChooseFile)
@@ -405,16 +422,48 @@ private fun ColumnScope.Done(
     onDone: () -> Unit
 ) {
     Imported(step.count)
-    if (step.isReadable) Text(stringResource(D.string.oriel_import_delete_file))
-    if (!step.isReadable || !step.canDelete) {
+    if (step.lost.isNotEmpty()) Group { LostRow(step.lost) }
+    val asksToDelete = step.isReadable && step.canDelete
+    if (step.isReadable) {
+        if (step.lost.isNotEmpty()) {
+            Text(stringResource(R.string.import_rescue))
+        } else if (asksToDelete) {
+            Text(stringResource(D.string.oriel_import_delete_file))
+        }
+        if (asksToDelete) {
+            FileName(state.name)
+        } else {
+            Text(stringResource(R.string.import_manual, state.name))
+        }
+    }
+    if (!asksToDelete) {
         MainButton(stringResource(R.string.done), isBusy = false, onClick = onDone)
         return
     }
-    MainButton(stringResource(R.string.import_delete), state.isBusy) { model.delete(step.count) }
+    MainButton(stringResource(R.string.import_delete), state.isBusy) { model.delete(step) }
     LinkButton(
         stringResource(R.string.done),
         Modifier.align(Alignment.CenterHorizontally),
         onDone
+    )
+}
+
+@Composable
+private fun FileName(name: String) {
+    if (name.isEmpty()) return
+    Text(name, color = Oriel.colors.textMuted, style = OrielTokens.Typography.caption.toTextStyle())
+}
+
+/** How much cannot be imported, and its names. */
+@Composable
+private fun LostRow(lost: List<String>) {
+    if (lost.isEmpty()) return
+    CountRow(
+        D.drawable.oriel_ic_action_close,
+        stringResource(R.string.import_lost),
+        lost.size,
+        isNew = false,
+        note = lost.filter(String::isNotEmpty).joinToString()
     )
 }
 

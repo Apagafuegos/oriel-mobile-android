@@ -185,19 +185,14 @@ class AppTest {
 
     @Test
     fun importsAFileOfAnotherManager() {
-        val name = "passwords-${UUID.randomUUID().toString().take(6)}.csv"
+        val name = "passwords-${UUID.randomUUID().toString().take(6)}.json"
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, name)
-            put(MediaStore.Downloads.MIME_TYPE, "text/csv")
+            put(MediaStore.Downloads.MIME_TYPE, "application/json")
         }
         val files = context.contentResolver
         val file = checkNotNull(files.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))
-        checkNotNull(files.openOutputStream(file)).use {
-            it.write(
-                "name,url,username,password,note\nBakery,https://bakery.example,jane,x1,\n".toByteArray()
-            )
-            it.write("Library,https://library.example,jane,x2,\n".toByteArray())
-        }
+        checkNotNull(files.openOutputStream(file)).use { it.write(EXPORT.toByteArray()) }
         runBlocking { vault.register(SERVER, email, PASSWORD.toByteArray()) }
         // The vault closes while the user looks for the file, which must not get lost.
         parts.settings().update(Preferences(lockAfterMinutes = 0, hidesSetup = true))
@@ -214,10 +209,13 @@ class AppTest {
         type("Master password", PASSWORD)
         press("Unlock")
         waitFor("Logins")
+        waitFor(name)
+        waitFor("Strange thing")
         allowPictures()
         picture("import-found")
         press("Import")
         waitFor("2 items imported")
+        waitFor("Save these items elsewhere")
         picture("import-done")
         press("Delete file")
         waitFor("File deleted.")
@@ -518,6 +516,14 @@ class AppTest {
         const val AWAY_MS = 2_000L
         const val PICTURE_DELAY_MS = 1_500L
         val CODE = Regex("\\d{3} \\d{3}")
+
+        /** Of Bitwarden, with something that this app does not know. */
+        const val EXPORT = """{"encrypted": false, "items": [
+            {"type": 1, "name": "Bakery", "login": {"username": "jane", "password": "x1",
+                "uris": [{"uri": "https://bakery.example"}]}},
+            {"type": 1, "name": "Library", "login": {"username": "jane", "password": "x2",
+                "uris": [{"uri": "https://library.example"}]}},
+            {"type": 9, "name": "Strange thing"}]}"""
 
         fun item(name: String, data: String, more: String = "") = """
             {"schema_version": 1, "item_version": 1, "created_at": 1, "updated_at": 1,

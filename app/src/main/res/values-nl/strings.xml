@@ -193,9 +193,9 @@
     <string name="add_tag">Tag toevoegen</string>
     <string name="import_title">Wachtwoorden importeren</string>
     <string name="import_choose">Bestand kiezen</string>
-    <string name="import_sources">Uit Bitwarden, Chrome, Firefox, Safari, 1Password en andere</string>
+    <string name="import_sources">Exporteer je wachtwoorden uit Chrome, Bitwarden, 1Password of een andere app als CSV- of JSON-bestand. Kies het daarna hier.</string>
     <string name="import_password">Wachtwoord van het bestand</string>
-    <string name="import_wrong">Dit is niet het wachtwoord van het bestand.</string>
+    <string name="import_wrong">Onjuist wachtwoord. Gebruik het wachtwoord dat je bij het exporteren hebt ingesteld.</string>
     <string name="import_other">Alleen het Bitwarden-account dat dit bestand heeft gemaakt, kan het openen. Exporteer opnieuw in Bitwarden en kies ‘Beveiligd met wachtwoord’.</string>
     <string name="import_unknown">Oriel kan dit bestand niet lezen. Kies een export in JSON- of CSV-formaat.</string>
     <string name="import_action">Importeren</string>
@@ -203,5 +203,7 @@
     <string name="import_lost">Niet te importeren</string>
     <string name="import_nothing">Alles in dit bestand staat al in Oriel.</string>
     <string name="import_delete">Bestand verwijderen</string>
-    <string name="import_deleted">Bestand verwijderd. Kopieën in back-ups of gesynchroniseerde mappen bestaan nog.</string>
+    <string name="import_deleted">Bestand verwijderd. Staat het ook in een back-up of gesynchroniseerde map, verwijder het daar dan ook.</string>
+    <string name="import_rescue">Bewaar deze items ergens anders voordat je het bestand verwijdert. Het bevat je wachtwoorden in leesbare vorm.</string>
+    <string name="import_manual">Oriel kan ‘%1$s’ niet verwijderen. Verwijder het in je bestandenapp, want het bevat je wachtwoorden in leesbare vorm.</string>
 </resources>

@@ -201,9 +201,9 @@
     <string name="add_tag">Добавить тег</string>
     <string name="import_title">Импорт паролей</string>
     <string name="import_choose">Выбрать файл</string>
-    <string name="import_sources">Из Bitwarden, Chrome, Firefox, Safari, 1Password и других</string>
+    <string name="import_sources">Экспортируйте пароли из Chrome, Bitwarden, 1Password или другого приложения в файл CSV или JSON. Затем выберите его здесь.</string>
     <string name="import_password">Пароль файла</string>
-    <string name="import_wrong">Это не пароль этого файла.</string>
+    <string name="import_wrong">Неверный пароль. Введите тот, который вы задали при экспорте файла.</string>
     <string name="import_other">Этот файл может открыть только создавшая его учётная запись Bitwarden. Экспортируйте данные из Bitwarden ещё раз и выберите «Защищено паролем».</string>
     <string name="import_unknown">Oriel не может прочитать этот файл. Выберите экспорт в формате JSON или CSV.</string>
     <string name="import_action">Импортировать</string>
@@ -211,5 +211,7 @@
     <string name="import_lost">Нельзя импортировать</string>
     <string name="import_nothing">Всё из этого файла уже есть в Oriel.</string>
     <string name="import_delete">Удалить файл</string>
-    <string name="import_deleted">Файл удалён. Копии в резервных копиях и синхронизируемых папках остались.</string>
+    <string name="import_deleted">Файл удалён. Если он есть и в резервной копии или синхронизируемой папке, удалите его и там.</string>
+    <string name="import_rescue">Сохраните эти записи в другом месте, прежде чем удалить файл. Он содержит ваши пароли в открытом виде.</string>
+    <string name="import_manual">Oriel не может удалить «%1$s». Удалите его в приложении «Файлы», потому что он содержит ваши пароли в открытом виде.</string>
 </resources>
