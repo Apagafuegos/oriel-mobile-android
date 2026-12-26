@@ -1,0 +1,639 @@
+{
+  "schemaVersion": 1,
+  "locale": "tr",
+  "vectors": [
+    {
+      "id": "tr-001",
+      "input": {
+        "tag": "input",
+        "label": "Kullanıcı adı",
+        "type": "text",
+        "name": "f1",
+        "form": {
+          "precedesPassword": true,
+          "submit": "Giriş yap",
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["kullanici", "adi"],
+          "name": ["f", "1"]
+        },
+        "kind": "username",
+        "score": 85,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-002",
+      "description": "Capital I and İ",
+      "input": {
+        "tag": "input",
+        "label": "KULLANICI ADI",
+        "type": "text",
+        "name": "f1",
+        "form": {
+          "precedesPassword": true,
+          "submit": "GİRİŞ YAP",
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["kullanici", "adi"],
+          "name": ["f", "1"]
+        },
+        "kind": "username",
+        "score": 85,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-003",
+      "description": "Written with ASCII letters",
+      "input": {
+        "tag": "input",
+        "type": "text",
+        "name": "kullaniciAdi",
+        "id": "KullaniciAdi",
+        "ariaLabel": "kullanici adi"
+      },
+      "expected": {
+        "tokens": {
+          "ariaLabel": ["kullanici", "adi"],
+          "name": ["kullanici", "adi"],
+          "id": ["kullanici", "adi"]
+        },
+        "kind": "username",
+        "score": 65,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-004",
+      "description": "İ equals i",
+      "input": {
+        "tag": "input",
+        "label": "ŞİFRE",
+        "type": "password",
+        "name": "sifre",
+        "form": {
+          "passwordFieldCount": 1,
+          "submit": "Oturum aç"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["sifre"],
+          "name": ["sifre"]
+        },
+        "kind": "currentPassword",
+        "score": 150,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-005",
+      "input": {
+        "tag": "input",
+        "label": "Parolanız",
+        "type": "password",
+        "name": "f2",
+        "form": {
+          "passwordFieldCount": 1,
+          "submit": "Giriş"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["parolaniz"],
+          "name": ["f", "2"]
+        },
+        "kind": "currentPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-006",
+      "input": {
+        "tag": "input",
+        "label": "E-posta adresi",
+        "type": "email",
+        "name": "eposta"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["e", "posta", "adresi"],
+          "name": ["eposta"]
+        },
+        "kind": "email",
+        "score": 110,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-007",
+      "description": "The possessive form is not the existing password",
+      "input": {
+        "tag": "input",
+        "label": "Şifreniz",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 0,
+          "submit": "Kaydol"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["sifreniz"]
+        },
+        "kind": "newPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-008",
+      "input": {
+        "tag": "input",
+        "label": "Şifre (tekrar)",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 1,
+          "submit": "Kaydol"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["sifre", "tekrar"]
+        },
+        "kind": "confirmPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-009",
+      "input": {
+        "tag": "input",
+        "label": "Mevcut şifre",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 0,
+          "submit": "Şifreyi değiştir"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["mevcut", "sifre"]
+        },
+        "kind": "currentPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-010",
+      "input": {
+        "tag": "input",
+        "label": "YENİ ŞİFRE",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 1,
+          "submit": "ŞİFREYİ DEĞİŞTİR"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["yeni", "sifre"]
+        },
+        "kind": "newPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-011",
+      "input": {
+        "tag": "input",
+        "label": "Doğrulama kodu",
+        "type": "text",
+        "inputmode": "numeric",
+        "maxlength": 6
+      },
+      "expected": {
+        "tokens": {
+          "label": ["dogrulama", "kodu"]
+        },
+        "kind": "totp",
+        "score": 65,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-012",
+      "description": "Contains \"şifre\" but asks for a code",
+      "input": {
+        "tag": "input",
+        "label": "Tek kullanımlık şifre",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["tek", "kullanimlik", "sifre"]
+        },
+        "kind": "totp",
+        "score": 105,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-013",
+      "input": {
+        "tag": "input",
+        "label": "Cep telefonu",
+        "type": "tel",
+        "name": "cepTelefonu"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["cep", "telefonu"],
+          "name": ["cep", "telefonu"]
+        },
+        "kind": "phone",
+        "score": 110,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-014",
+      "input": {
+        "tag": "input",
+        "label": "Kart sahibinin adı soyadı",
+        "type": "text",
+        "name": "kartSahibi"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["kart", "sahibinin", "adi", "soyadi"],
+          "name": ["kart", "sahibi"]
+        },
+        "kind": "cardholder",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-015",
+      "input": {
+        "tag": "input",
+        "label": "Kart numarası",
+        "type": "text",
+        "name": "kartNo"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["kart", "numarasi"],
+          "name": ["kart", "no"]
+        },
+        "kind": "cardNumber",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-016",
+      "input": {
+        "tag": "input",
+        "label": "Son kullanma tarihi",
+        "type": "text",
+        "placeholder": "AA/YY"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["son", "kullanma", "tarihi"],
+          "placeholder": ["aa", "yy"]
+        },
+        "kind": "cardExpCombined",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-017",
+      "input": {
+        "tag": "input",
+        "label": "Güvenlik kodu",
+        "type": "text",
+        "name": "cvv"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["guvenlik", "kodu"],
+          "name": ["cvv"]
+        },
+        "kind": "cardCvv",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-018",
+      "description": "İ, i and I",
+      "input": {
+        "tag": "input",
+        "label": "İsim",
+        "type": "text",
+        "name": "isim"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["isim"],
+          "name": ["isim"]
+        },
+        "kind": "givenName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-019",
+      "input": {
+        "tag": "input",
+        "label": "SOYADI",
+        "type": "text",
+        "name": "soyadi"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["soyadi"],
+          "name": ["soyadi"]
+        },
+        "kind": "familyName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-020",
+      "input": {
+        "tag": "input",
+        "label": "Ad Soyad",
+        "type": "text",
+        "name": "adSoyad"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ad", "soyad"],
+          "name": ["ad", "soyad"]
+        },
+        "kind": "fullName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-021",
+      "input": {
+        "tag": "input",
+        "label": "Açık adres",
+        "type": "text",
+        "name": "adres"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["acik", "adres"],
+          "name": ["adres"]
+        },
+        "kind": "addressLine1",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-022",
+      "input": {
+        "tag": "input",
+        "label": "ŞEHİR",
+        "type": "text",
+        "name": "sehir"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["sehir"],
+          "name": ["sehir"]
+        },
+        "kind": "city",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-023",
+      "input": {
+        "tag": "select",
+        "label": "İlçe",
+        "name": "ilce"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ilce"],
+          "name": ["ilce"]
+        },
+        "kind": "region",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-024",
+      "input": {
+        "tag": "input",
+        "label": "Posta kodu",
+        "type": "text",
+        "name": "postaKodu"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["posta", "kodu"],
+          "name": ["posta", "kodu"]
+        },
+        "kind": "postalCode",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-025",
+      "input": {
+        "tag": "input",
+        "label": "T.C. Kimlik No",
+        "type": "text",
+        "name": "tcKimlikNo"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["t", "c", "kimlik", "no"],
+          "name": ["tc", "kimlik", "no"]
+        },
+        "kind": "nationalId",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-026",
+      "input": {
+        "tag": "input",
+        "label": "Ad",
+        "type": "text",
+        "name": "ad"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ad"],
+          "name": ["ad"]
+        },
+        "kind": null,
+        "score": 24,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-027",
+      "input": {
+        "tag": "input",
+        "label": "Müşteri numarası",
+        "type": "text",
+        "name": "musteriNo"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["musteri", "numarasi"],
+          "name": ["musteri", "no"]
+        },
+        "kind": null,
+        "score": 12,
+        "veto": null
+      }
+    },
+    {
+      "id": "tr-028",
+      "input": {
+        "tag": "input",
+        "label": "Ürün ara",
+        "type": "text",
+        "name": "f3"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["urun", "ara"],
+          "name": ["f", "3"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "search"
+      }
+    },
+    {
+      "id": "tr-029",
+      "input": {
+        "tag": "input",
+        "label": "İndirim kodu",
+        "type": "text",
+        "name": "kod"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["indirim", "kodu"],
+          "name": ["kod"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "coupon"
+      }
+    },
+    {
+      "id": "tr-030",
+      "input": {
+        "tag": "input",
+        "label": "E-posta",
+        "type": "email",
+        "form": {
+          "text": "Bültenimize abone ol",
+          "passwordFieldCount": 0
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["e", "posta"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "newsletter"
+      }
+    },
+    {
+      "id": "tr-031",
+      "input": {
+        "tag": "input",
+        "label": "Adet",
+        "type": "number",
+        "name": "adet"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["adet"],
+          "name": ["adet"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "quantity"
+      }
+    },
+    {
+      "id": "tr-032",
+      "input": {
+        "tag": "input",
+        "label": "Tutar",
+        "type": "text",
+        "name": "tutar"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["tutar"],
+          "name": ["tutar"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "amount"
+      }
+    },
+    {
+      "id": "tr-033",
+      "input": {
+        "tag": "textarea",
+        "label": "Mesajınız",
+        "name": "mesaj"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["mesajiniz"],
+          "name": ["mesaj"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "comment"
+      }
+    }
+  ]
+}

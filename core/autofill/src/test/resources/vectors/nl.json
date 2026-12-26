@@ -1,0 +1,573 @@
+{
+  "schemaVersion": 1,
+  "locale": "nl",
+  "vectors": [
+    {
+      "id": "nl-001",
+      "input": {
+        "tag": "input",
+        "label": "Gebruikersnaam",
+        "type": "text",
+        "name": "f1",
+        "form": {
+          "precedesPassword": true,
+          "submit": "Inloggen",
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["gebruikersnaam"],
+          "name": ["f", "1"]
+        },
+        "kind": "username",
+        "score": 85,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-002",
+      "input": {
+        "tag": "input",
+        "label": "Wachtwoord",
+        "type": "password",
+        "name": "f2",
+        "form": {
+          "passwordFieldCount": 1,
+          "submit": "Inloggen"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["wachtwoord"],
+          "name": ["f", "2"]
+        },
+        "kind": "currentPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-003",
+      "input": {
+        "tag": "input",
+        "label": "E-mailadres of gebruikersnaam",
+        "type": "text",
+        "name": "gebruiker",
+        "form": {
+          "precedesPassword": true,
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["e", "mailadres", "of", "gebruikersnaam"],
+          "name": ["gebruiker"]
+        },
+        "kind": "username",
+        "score": 100,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-004",
+      "input": {
+        "tag": "input",
+        "label": "E-mailadres",
+        "type": "email",
+        "name": "f3"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["e", "mailadres"],
+          "name": ["f", "3"]
+        },
+        "kind": "email",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-005",
+      "input": {
+        "tag": "input",
+        "label": "Kies een wachtwoord",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 0,
+          "submit": "Account aanmaken"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["kies", "een", "wachtwoord"]
+        },
+        "kind": "newPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-006",
+      "input": {
+        "tag": "input",
+        "label": "Herhaal wachtwoord",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 1,
+          "submit": "Account aanmaken"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["herhaal", "wachtwoord"]
+        },
+        "kind": "confirmPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-007",
+      "input": {
+        "tag": "input",
+        "label": "Huidig wachtwoord",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 0,
+          "submit": "Wachtwoord wijzigen"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["huidig", "wachtwoord"]
+        },
+        "kind": "currentPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-008",
+      "input": {
+        "tag": "input",
+        "label": "Bevestig nieuw wachtwoord",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 2,
+          "submit": "Wachtwoord wijzigen"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["bevestig", "nieuw", "wachtwoord"]
+        },
+        "kind": "confirmPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-009",
+      "input": {
+        "tag": "input",
+        "label": "Verificatiecode",
+        "type": "text",
+        "inputmode": "numeric",
+        "maxlength": 6
+      },
+      "expected": {
+        "tokens": {
+          "label": ["verificatiecode"]
+        },
+        "kind": "totp",
+        "score": 65,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-010",
+      "input": {
+        "tag": "input",
+        "label": "Mobiele nummer",
+        "type": "tel",
+        "name": "telefoon"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["mobiele", "nummer"],
+          "name": ["telefoon"]
+        },
+        "kind": "phone",
+        "score": 110,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-011",
+      "input": {
+        "tag": "input",
+        "label": "Naam op de kaart",
+        "type": "text",
+        "name": "kaarthouder"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["naam", "op", "de", "kaart"],
+          "name": ["kaarthouder"]
+        },
+        "kind": "cardholder",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-012",
+      "input": {
+        "tag": "input",
+        "label": "Kaartnummer",
+        "type": "text",
+        "name": "kaartnummer"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["kaartnummer"],
+          "name": ["kaartnummer"]
+        },
+        "kind": "cardNumber",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-013",
+      "input": {
+        "tag": "input",
+        "label": "Vervaldatum",
+        "type": "text",
+        "placeholder": "MM/JJ"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["vervaldatum"],
+          "placeholder": ["mm", "jj"]
+        },
+        "kind": "cardExpCombined",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-014",
+      "input": {
+        "tag": "input",
+        "label": "Beveiligingscode",
+        "type": "text",
+        "name": "cvc"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["beveiligingscode"],
+          "name": ["cvc"]
+        },
+        "kind": "cardCvv",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-015",
+      "input": {
+        "tag": "input",
+        "label": "Voornaam",
+        "type": "text",
+        "name": "voornaam"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["voornaam"],
+          "name": ["voornaam"]
+        },
+        "kind": "givenName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-016",
+      "input": {
+        "tag": "input",
+        "label": "Achternaam",
+        "type": "text",
+        "name": "achternaam"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["achternaam"],
+          "name": ["achternaam"]
+        },
+        "kind": "familyName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-017",
+      "input": {
+        "tag": "input",
+        "label": "Straat en huisnummer",
+        "type": "text",
+        "name": "straat"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["straat", "en", "huisnummer"],
+          "name": ["straat"]
+        },
+        "kind": "addressLine1",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-018",
+      "input": {
+        "tag": "input",
+        "label": "Toevoeging",
+        "type": "text",
+        "name": "toevoeging"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["toevoeging"],
+          "name": ["toevoeging"]
+        },
+        "kind": "addressLine2",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-019",
+      "input": {
+        "tag": "input",
+        "label": "Woonplaats",
+        "type": "text",
+        "name": "plaats"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["woonplaats"],
+          "name": ["plaats"]
+        },
+        "kind": "city",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-020",
+      "input": {
+        "tag": "input",
+        "label": "Postcode",
+        "type": "text",
+        "name": "postcode"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["postcode"],
+          "name": ["postcode"]
+        },
+        "kind": "postalCode",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-021",
+      "input": {
+        "tag": "select",
+        "label": "Land",
+        "name": "land"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["land"],
+          "name": ["land"]
+        },
+        "kind": "country",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-022",
+      "input": {
+        "tag": "input",
+        "label": "BSN",
+        "type": "text",
+        "name": "bsn"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["bsn"],
+          "name": ["bsn"]
+        },
+        "kind": "nationalId",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-023",
+      "input": {
+        "tag": "input",
+        "label": "Naam",
+        "type": "text",
+        "name": "naam"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["naam"],
+          "name": ["naam"]
+        },
+        "kind": null,
+        "score": 24,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-024",
+      "input": {
+        "tag": "input",
+        "label": "Klantnummer",
+        "type": "text",
+        "name": "klantnummer"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["klantnummer"],
+          "name": ["klantnummer"]
+        },
+        "kind": null,
+        "score": 24,
+        "veto": null
+      }
+    },
+    {
+      "id": "nl-025",
+      "input": {
+        "tag": "input",
+        "label": "Waar ben je naar op zoek?",
+        "placeholder": "Zoeken",
+        "type": "text",
+        "name": "f4"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["waar", "ben", "je", "naar", "op", "zoek"],
+          "placeholder": ["zoeken"],
+          "name": ["f", "4"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "search"
+      }
+    },
+    {
+      "id": "nl-026",
+      "input": {
+        "tag": "input",
+        "label": "Kortingscode",
+        "type": "text",
+        "name": "kortingscode"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["kortingscode"],
+          "name": ["kortingscode"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "coupon"
+      }
+    },
+    {
+      "id": "nl-027",
+      "input": {
+        "tag": "input",
+        "label": "E-mailadres",
+        "type": "email",
+        "form": {
+          "text": "Meld je aan voor de nieuwsbrief",
+          "passwordFieldCount": 0
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["e", "mailadres"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "newsletter"
+      }
+    },
+    {
+      "id": "nl-028",
+      "input": {
+        "tag": "input",
+        "label": "Aantal",
+        "type": "number",
+        "name": "aantal"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["aantal"],
+          "name": ["aantal"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "quantity"
+      }
+    },
+    {
+      "id": "nl-029",
+      "input": {
+        "tag": "input",
+        "label": "Bedrag",
+        "type": "text",
+        "name": "bedrag"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["bedrag"],
+          "name": ["bedrag"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "amount"
+      }
+    },
+    {
+      "id": "nl-030",
+      "input": {
+        "tag": "textarea",
+        "label": "Opmerkingen",
+        "name": "opmerkingen"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["opmerkingen"],
+          "name": ["opmerkingen"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "comment"
+      }
+    }
+  ]
+}

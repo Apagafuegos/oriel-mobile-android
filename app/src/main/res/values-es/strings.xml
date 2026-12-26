@@ -165,4 +165,35 @@
     <string name="generator_symbols">Símbolos</string>
     <string name="generator_again">Generar otra</string>
     <string name="generator_use">Usar esta contraseña</string>
+
+    <string name="search_vault">Buscar en Oriel</string>
+    <string name="suggestions">Sugerencias</string>
+    <string name="all_logins">Todos los inicios de sesión</string>
+    <string name="generator_new">Generar una contraseña</string>
+    <string name="new_password_for">Contraseña nueva para %1$s</string>
+    <string name="save_in">Guardarla en %1$s</string>
+    <string name="fill_new_app">¿Rellenar %1$s en la app %2$s? Oriel lo sugerirá allí a partir de ahora.</string>
+    <string name="fill_new_site">¿Rellenar %1$s en %2$s?</string>
+    <string name="nothing_to_fill">%1$s no tiene nada para este formulario.</string>
+    <string name="login_saved">Guardado en Oriel</string>
+    <string name="password_updated">Contraseña actualizada en Oriel</string>
+    <string name="already_saved">Ya está en Oriel</string>
+    <string name="autofill">Autocompletar</string>
+    <string name="fill_logins">Apps y sitios web</string>
+    <string name="fill_logins_in">Sitios web en %1$s</string>
+    <string name="passkeys">Llaves de acceso</string>
+    <string name="is_on">Activado</string>
+    <string name="is_off">Desactivado</string>
+    <string name="never_saved">No guardar nunca para</string>
+    <string name="setup_autofill">Deja que Oriel rellene tus inicios de sesión en apps y sitios web</string>
+    <string name="setup_chrome">Deja que Oriel rellene tus inicios de sesión también en %1$s</string>
+    <string name="setup_passkeys">Guarda tus llaves de acceso en Oriel</string>
+    <string name="turn_on">Activar</string>
+    <string name="open_settings">Abrir ajustes</string>
+    <string name="not_now">Ahora no</string>
+    <string name="done">Listo</string>
+    <string name="is_favorite">Favorito</string>
+    <string name="tags">Etiquetas</string>
+    <string name="new_tag">Etiqueta nueva</string>
+    <string name="add_tag">Añadir etiqueta</string>
 </resources>

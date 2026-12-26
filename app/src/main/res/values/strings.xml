@@ -170,4 +170,36 @@
     <string name="generator_symbols">Symbols</string>
     <string name="generator_again">Generate another one</string>
     <string name="generator_use">Use this password</string>
+
+    <!-- Autofill -->
+    <string name="search_vault">Search in Oriel</string>
+    <string name="suggestions">Suggestions</string>
+    <string name="all_logins">All logins</string>
+    <string name="generator_new">Generate a password</string>
+    <string name="new_password_for">New password for %1$s</string>
+    <string name="save_in">Save it in %1$s</string>
+    <string name="fill_new_app">Fill %1$s into the app %2$s? Oriel suggests it there from now on.</string>
+    <string name="fill_new_site">Fill %1$s into %2$s?</string>
+    <string name="nothing_to_fill">%1$s has nothing for this form.</string>
+    <string name="login_saved">Saved in Oriel</string>
+    <string name="password_updated">Password updated in Oriel</string>
+    <string name="already_saved">Already in Oriel</string>
+    <string name="autofill">Autofill</string>
+    <string name="fill_logins">Apps and websites</string>
+    <string name="fill_logins_in">Websites in %1$s</string>
+    <string name="passkeys">Passkeys</string>
+    <string name="is_on">On</string>
+    <string name="is_off">Off</string>
+    <string name="never_saved">Never save logins for</string>
+    <string name="setup_autofill">Let Oriel fill in your logins in apps and websites</string>
+    <string name="setup_chrome">Let Oriel fill in your logins in %1$s too</string>
+    <string name="setup_passkeys">Keep your passkeys in Oriel</string>
+    <string name="turn_on">Turn on</string>
+    <string name="open_settings">Open settings</string>
+    <string name="not_now">Not now</string>
+    <string name="done">Done</string>
+    <string name="is_favorite">Favorite</string>
+    <string name="tags">Tags</string>
+    <string name="new_tag">New tag</string>
+    <string name="add_tag">Add tag</string>
 </resources>

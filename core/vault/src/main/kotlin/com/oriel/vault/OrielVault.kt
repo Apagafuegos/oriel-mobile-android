@@ -356,6 +356,10 @@ class OrielVault(
         }
     }
 
+    override suspend fun createPasskey(itemId: String?, origin: String, request: String) = wiping {
+        changing { it.createPasskey(itemId, origin, request, now()) }
+    }
+
     override suspend fun moveToTrash(id: String) = wiping {
         changing { it.trash(id, now()) }
     }
@@ -389,6 +393,14 @@ class OrielVault(
 
     override suspend fun totp(id: String, isConfirmed: Boolean) =
         withVault { it.totp(id, nowSecs(), isConfirmed) }
+
+    override suspend fun matches(address: String) = withVault { it.matches(address) }
+
+    override suspend fun passkeys(rpId: String, allowed: List<String>) =
+        withVault { it.passkeys(rpId, allowed) }
+
+    override suspend fun usePasskey(itemId: String, credentialId: String, request: String) =
+        withVault { it.usePasskey(itemId, credentialId, request) }
 
     private suspend fun <R> withVault(run: (Vault) -> R): R = wiping {
         val it = synchronized(guard) { opened } ?: throw VaultException(Problem.Locked)

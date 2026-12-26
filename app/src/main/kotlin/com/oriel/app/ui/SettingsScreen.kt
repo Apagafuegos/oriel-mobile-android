@@ -225,6 +225,7 @@ fun SettingsScreen(
                     .padding(horizontal = Space.x4)
                     .padding(bottom = bottomSpace())
             ) {
+                SetupRows()
                 ListTitle(stringResource(R.string.unlocking))
                 Group {
                     SwitchRow(
@@ -332,8 +333,18 @@ private fun SettingIcon(@DrawableRes icon: Int) =
     Icon(painterResource(icon), null, Modifier.size(22.dp), tint = Oriel.colors.textBrand)
 
 @Composable
-private fun ActionRow(@DrawableRes icon: Int, label: String, onClick: () -> Unit) =
+fun ActionRow(@DrawableRes icon: Int, label: String, onClick: () -> Unit) =
     SettingRow(icon, label, Modifier.clickable(onClick = onClick)) {}
+
+/** Something that is turned on and off in the settings of the phone. */
+@Composable
+fun OnOffRow(@DrawableRes icon: Int, label: String, isOn: Boolean, onClick: () -> Unit) =
+    SettingRow(icon, label, Modifier.clickable(onClick = onClick)) {
+        Text(
+            text = stringResource(if (isOn) R.string.is_on else R.string.is_off),
+            color = if (isOn) Oriel.colors.textBrand else Oriel.colors.textMuted
+        )
+    }
 
 @Composable
 private fun SwitchRow(

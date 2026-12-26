@@ -161,4 +161,35 @@
     <string name="generator_symbols">Symbolen</string>
     <string name="generator_again">Nog een genereren</string>
     <string name="generator_use">Dit wachtwoord gebruiken</string>
+
+    <string name="search_vault">Zoeken in Oriel</string>
+    <string name="suggestions">Suggesties</string>
+    <string name="all_logins">Alle logins</string>
+    <string name="generator_new">Wachtwoord genereren</string>
+    <string name="new_password_for">Nieuw wachtwoord voor %1$s</string>
+    <string name="save_in">Bewaren in %1$s</string>
+    <string name="fill_new_app">%1$s invullen in de app %2$s? Oriel stelt het daar voortaan voor.</string>
+    <string name="fill_new_site">%1$s invullen in %2$s?</string>
+    <string name="nothing_to_fill">%1$s heeft niets voor dit formulier.</string>
+    <string name="login_saved">Bewaard in Oriel</string>
+    <string name="password_updated">Wachtwoord bijgewerkt in Oriel</string>
+    <string name="already_saved">Staat al in Oriel</string>
+    <string name="autofill">Automatisch invullen</string>
+    <string name="fill_logins">Apps en websites</string>
+    <string name="fill_logins_in">Websites in %1$s</string>
+    <string name="passkeys">Passkeys</string>
+    <string name="is_on">Aan</string>
+    <string name="is_off">Uit</string>
+    <string name="never_saved">Logins nooit bewaren voor</string>
+    <string name="setup_autofill">Laat Oriel je logins invullen in apps en op websites</string>
+    <string name="setup_chrome">Laat Oriel je logins ook in %1$s invullen</string>
+    <string name="setup_passkeys">Bewaar je passkeys in Oriel</string>
+    <string name="turn_on">Inschakelen</string>
+    <string name="open_settings">Instellingen openen</string>
+    <string name="not_now">Niet nu</string>
+    <string name="done">Klaar</string>
+    <string name="is_favorite">Favoriet</string>
+    <string name="tags">Tags</string>
+    <string name="new_tag">Nieuwe tag</string>
+    <string name="add_tag">Tag toevoegen</string>
 </resources>

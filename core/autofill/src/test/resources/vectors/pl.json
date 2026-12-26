@@ -1,0 +1,595 @@
+{
+  "schemaVersion": 1,
+  "locale": "pl",
+  "vectors": [
+    {
+      "id": "pl-001",
+      "input": {
+        "tag": "input",
+        "label": "Nazwa użytkownika",
+        "type": "text",
+        "name": "f1",
+        "form": {
+          "precedesPassword": true,
+          "submit": "Zaloguj się",
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["nazwa", "uzytkownika"],
+          "name": ["f", "1"]
+        },
+        "kind": "username",
+        "score": 85,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-002",
+      "input": {
+        "tag": "input",
+        "label": "Login",
+        "type": "text",
+        "name": "login",
+        "form": {
+          "precedesPassword": true,
+          "submit": "Zaloguj",
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["login"],
+          "name": ["login"]
+        },
+        "kind": "username",
+        "score": 115,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-003",
+      "description": "ł equals l",
+      "input": {
+        "tag": "input",
+        "label": "Hasło",
+        "type": "password",
+        "name": "haslo",
+        "form": {
+          "passwordFieldCount": 1,
+          "submit": "Zaloguj się"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["haslo"],
+          "name": ["haslo"]
+        },
+        "kind": "currentPassword",
+        "score": 150,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-004",
+      "input": {
+        "tag": "input",
+        "label": "Adres e-mail",
+        "type": "email",
+        "name": "f2"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["adres", "e", "mail"],
+          "name": ["f", "2"]
+        },
+        "kind": "email",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-005",
+      "input": {
+        "tag": "input",
+        "label": "Utwórz hasło",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 0,
+          "submit": "Załóż konto"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["utworz", "haslo"]
+        },
+        "kind": "newPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-006",
+      "input": {
+        "tag": "input",
+        "label": "Powtórz hasło",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 1,
+          "submit": "Załóż konto"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["powtorz", "haslo"]
+        },
+        "kind": "confirmPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-007",
+      "input": {
+        "tag": "input",
+        "label": "Obecne hasło",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 0,
+          "submit": "Zmień hasło"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["obecne", "haslo"]
+        },
+        "kind": "currentPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-008",
+      "input": {
+        "tag": "input",
+        "label": "Nowe hasło",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 1,
+          "submit": "Zmień hasło"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["nowe", "haslo"]
+        },
+        "kind": "newPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-009",
+      "input": {
+        "tag": "input",
+        "label": "Kod weryfikacyjny",
+        "type": "text",
+        "inputmode": "numeric",
+        "maxlength": 6
+      },
+      "expected": {
+        "tokens": {
+          "label": ["kod", "weryfikacyjny"]
+        },
+        "kind": "totp",
+        "score": 65,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-010",
+      "description": "Contains \"hasło\" but asks for a code",
+      "input": {
+        "tag": "input",
+        "label": "Hasło jednorazowe",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["haslo", "jednorazowe"]
+        },
+        "kind": "totp",
+        "score": 105,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-011",
+      "input": {
+        "tag": "input",
+        "label": "Numer telefonu",
+        "type": "tel",
+        "name": "telefon"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["numer", "telefonu"],
+          "name": ["telefon"]
+        },
+        "kind": "phone",
+        "score": 110,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-012",
+      "input": {
+        "tag": "input",
+        "label": "Imię i nazwisko na karcie",
+        "type": "text",
+        "name": "posiadaczKarty"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["imie", "i", "nazwisko", "na", "karcie"],
+          "name": ["posiadacz", "karty"]
+        },
+        "kind": "cardholder",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-013",
+      "input": {
+        "tag": "input",
+        "label": "Numer karty",
+        "type": "text",
+        "name": "numerKarty"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["numer", "karty"],
+          "name": ["numer", "karty"]
+        },
+        "kind": "cardNumber",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-014",
+      "input": {
+        "tag": "input",
+        "label": "Data ważności",
+        "type": "text",
+        "placeholder": "MM/RR"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["data", "waznosci"],
+          "placeholder": ["mm", "rr"]
+        },
+        "kind": "cardExpCombined",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-015",
+      "input": {
+        "tag": "input",
+        "label": "Kod bezpieczeństwa",
+        "type": "text",
+        "name": "cvv"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["kod", "bezpieczenstwa"],
+          "name": ["cvv"]
+        },
+        "kind": "cardCvv",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-016",
+      "input": {
+        "tag": "input",
+        "label": "Imię",
+        "type": "text",
+        "name": "imie"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["imie"],
+          "name": ["imie"]
+        },
+        "kind": "givenName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-017",
+      "input": {
+        "tag": "input",
+        "label": "Nazwisko",
+        "type": "text",
+        "name": "nazwisko"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["nazwisko"],
+          "name": ["nazwisko"]
+        },
+        "kind": "familyName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-018",
+      "input": {
+        "tag": "input",
+        "label": "Imię i nazwisko",
+        "type": "text",
+        "name": "imieNazwisko",
+        "ariaLabel": "Imię i nazwisko"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["imie", "i", "nazwisko"],
+          "ariaLabel": ["imie", "i", "nazwisko"],
+          "name": ["imie", "nazwisko"]
+        },
+        "kind": "fullName",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-019",
+      "input": {
+        "tag": "input",
+        "label": "Ulica i numer domu",
+        "type": "text",
+        "name": "ulica"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ulica", "i", "numer", "domu"],
+          "name": ["ulica"]
+        },
+        "kind": "addressLine1",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-020",
+      "input": {
+        "tag": "input",
+        "label": "Miejscowość",
+        "type": "text",
+        "name": "miasto"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["miejscowosc"],
+          "name": ["miasto"]
+        },
+        "kind": "city",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-021",
+      "input": {
+        "tag": "select",
+        "label": "Województwo",
+        "name": "wojewodztwo"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["wojewodztwo"],
+          "name": ["wojewodztwo"]
+        },
+        "kind": "region",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-022",
+      "input": {
+        "tag": "input",
+        "label": "Kod pocztowy",
+        "type": "text",
+        "name": "kodPocztowy"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["kod", "pocztowy"],
+          "name": ["kod", "pocztowy"]
+        },
+        "kind": "postalCode",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-023",
+      "input": {
+        "tag": "input",
+        "label": "PESEL",
+        "type": "text",
+        "name": "pesel"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["pesel"],
+          "name": ["pesel"]
+        },
+        "kind": "nationalId",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-024",
+      "input": {
+        "tag": "input",
+        "label": "Kod",
+        "type": "text",
+        "name": "kod"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["kod"],
+          "name": ["kod"]
+        },
+        "kind": null,
+        "score": 24,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-025",
+      "input": {
+        "tag": "input",
+        "label": "Numer klienta",
+        "type": "text",
+        "name": "numer"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["numer", "klienta"],
+          "name": ["numer"]
+        },
+        "kind": null,
+        "score": 12,
+        "veto": null
+      }
+    },
+    {
+      "id": "pl-026",
+      "input": {
+        "tag": "input",
+        "label": "Szukaj",
+        "type": "text",
+        "name": "szukaj"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["szukaj"],
+          "name": ["szukaj"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "search"
+      }
+    },
+    {
+      "id": "pl-027",
+      "input": {
+        "tag": "input",
+        "label": "Kod rabatowy",
+        "type": "text",
+        "name": "kod"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["kod", "rabatowy"],
+          "name": ["kod"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "coupon"
+      }
+    },
+    {
+      "id": "pl-028",
+      "input": {
+        "tag": "input",
+        "label": "Adres e-mail",
+        "type": "email",
+        "form": {
+          "text": "Zapisz się do newslettera",
+          "passwordFieldCount": 0
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["adres", "e", "mail"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "newsletter"
+      }
+    },
+    {
+      "id": "pl-029",
+      "input": {
+        "tag": "input",
+        "label": "Ilość",
+        "type": "number",
+        "name": "ilosc"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ilosc"],
+          "name": ["ilosc"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "quantity"
+      }
+    },
+    {
+      "id": "pl-030",
+      "input": {
+        "tag": "input",
+        "label": "Kwota",
+        "type": "text",
+        "name": "kwota"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["kwota"],
+          "name": ["kwota"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "amount"
+      }
+    },
+    {
+      "id": "pl-031",
+      "input": {
+        "tag": "textarea",
+        "label": "Treść wiadomości",
+        "name": "wiadomosc"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["tresc", "wiadomosci"],
+          "name": ["wiadomosc"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "comment"
+      }
+    }
+  ]
+}

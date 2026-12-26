@@ -13,7 +13,9 @@ data class Preferences(
     val lockAfterMinutes: Int = 5,
     val lockWithScreen: Boolean = false,
     /** 0 is never. */
-    val clearClipboardSeconds: Int = 30
+    val clearClipboardSeconds: Int = 30,
+    /** The user does not want to be asked about autofill any more. */
+    val hidesSetup: Boolean = false
 ) {
     val lockAfter: Duration get() = Duration.ofMinutes(lockAfterMinutes.toLong())
     val clearClipboard: Duration?
@@ -34,7 +36,8 @@ class Settings @Inject constructor(@ApplicationContext context: Context) {
             Preferences(
                 lockAfterMinutes = stored.getInt("lockAfterMinutes", it.lockAfterMinutes),
                 lockWithScreen = stored.getBoolean("lockWithScreen", it.lockWithScreen),
-                clearClipboardSeconds = stored.getInt("clearClipboardSeconds", it.clearClipboardSeconds)
+                clearClipboardSeconds = stored.getInt("clearClipboardSeconds", it.clearClipboardSeconds),
+                hidesSetup = stored.getBoolean("hidesSetup", it.hidesSetup)
             )
         }
     )
@@ -46,6 +49,7 @@ class Settings @Inject constructor(@ApplicationContext context: Context) {
             putInt("lockAfterMinutes", next.lockAfterMinutes)
             putBoolean("lockWithScreen", next.lockWithScreen)
             putInt("clearClipboardSeconds", next.clearClipboardSeconds)
+            putBoolean("hidesSetup", next.hidesSetup)
         }
     }
 }

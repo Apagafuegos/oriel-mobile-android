@@ -157,4 +157,35 @@
     <string name="generator_symbols">符号</string>
     <string name="generator_again">再生成一个</string>
     <string name="generator_use">使用此密码</string>
+
+    <string name="search_vault">在 Oriel 中搜索</string>
+    <string name="suggestions">建议</string>
+    <string name="all_logins">所有登录信息</string>
+    <string name="generator_new">生成密码</string>
+    <string name="new_password_for">%1$s 的新密码</string>
+    <string name="save_in">保存到 %1$s</string>
+    <string name="fill_new_app">将 %1$s 填入应用“%2$s”？Oriel 今后会在那里建议它。</string>
+    <string name="fill_new_site">将 %1$s 填入 %2$s？</string>
+    <string name="nothing_to_fill">%1$s 中没有适合此表单的内容。</string>
+    <string name="login_saved">已保存到 Oriel</string>
+    <string name="password_updated">已在 Oriel 中更新密码</string>
+    <string name="already_saved">Oriel 中已有</string>
+    <string name="autofill">自动填充</string>
+    <string name="fill_logins">应用和网站</string>
+    <string name="fill_logins_in">%1$s 中的网站</string>
+    <string name="passkeys">通行密钥</string>
+    <string name="is_on">已开启</string>
+    <string name="is_off">已关闭</string>
+    <string name="never_saved">从不保存以下登录信息</string>
+    <string name="setup_autofill">让 Oriel 在应用和网站中填写您的登录信息</string>
+    <string name="setup_chrome">让 Oriel 在 %1$s 中也填写您的登录信息</string>
+    <string name="setup_passkeys">将通行密钥保存在 Oriel 中</string>
+    <string name="turn_on">开启</string>
+    <string name="open_settings">打开设置</string>
+    <string name="not_now">暂不</string>
+    <string name="done">完成</string>
+    <string name="is_favorite">收藏</string>
+    <string name="tags">标签</string>
+    <string name="new_tag">新标签</string>
+    <string name="add_tag">添加标签</string>
 </resources>

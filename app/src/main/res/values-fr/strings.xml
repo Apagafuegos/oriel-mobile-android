@@ -165,4 +165,35 @@
     <string name="generator_symbols">Symboles</string>
     <string name="generator_again">En générer un autre</string>
     <string name="generator_use">Utiliser ce mot de passe</string>
+
+    <string name="search_vault">Rechercher dans Oriel</string>
+    <string name="suggestions">Suggestions</string>
+    <string name="all_logins">Tous les identifiants</string>
+    <string name="generator_new">Générer un mot de passe</string>
+    <string name="new_password_for">Nouveau mot de passe pour %1$s</string>
+    <string name="save_in">L’enregistrer dans %1$s</string>
+    <string name="fill_new_app">Remplir %1$s dans l’application %2$s ? Oriel l’y proposera désormais.</string>
+    <string name="fill_new_site">Remplir %1$s dans %2$s ?</string>
+    <string name="nothing_to_fill">%1$s ne contient rien pour ce formulaire.</string>
+    <string name="login_saved">Enregistré dans Oriel</string>
+    <string name="password_updated">Mot de passe mis à jour dans Oriel</string>
+    <string name="already_saved">Déjà dans Oriel</string>
+    <string name="autofill">Saisie automatique</string>
+    <string name="fill_logins">Applications et sites web</string>
+    <string name="fill_logins_in">Sites web dans %1$s</string>
+    <string name="passkeys">Clés d’accès</string>
+    <string name="is_on">Activé</string>
+    <string name="is_off">Désactivé</string>
+    <string name="never_saved">Ne jamais enregistrer pour</string>
+    <string name="setup_autofill">Laissez Oriel remplir vos identifiants dans les applications et sur les sites web</string>
+    <string name="setup_chrome">Laissez Oriel remplir vos identifiants dans %1$s aussi</string>
+    <string name="setup_passkeys">Gardez vos clés d’accès dans Oriel</string>
+    <string name="turn_on">Activer</string>
+    <string name="open_settings">Ouvrir les paramètres</string>
+    <string name="not_now">Pas maintenant</string>
+    <string name="done">Terminé</string>
+    <string name="is_favorite">Favori</string>
+    <string name="tags">Étiquettes</string>
+    <string name="new_tag">Nouvelle étiquette</string>
+    <string name="add_tag">Ajouter l’étiquette</string>
 </resources>

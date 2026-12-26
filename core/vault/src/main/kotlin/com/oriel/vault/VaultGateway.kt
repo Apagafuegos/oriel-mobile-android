@@ -11,6 +11,8 @@ typealias DetailField = com.oriel.core.DetailField
 typealias FieldKind = com.oriel.core.FieldKind
 typealias TotpCode = com.oriel.core.TotpCode
 typealias Folder = com.oriel.core.Folder
+typealias SiteMatch = com.oriel.core.SiteMatch
+typealias ListedPasskey = com.oriel.core.ListedPasskey
 
 sealed interface VaultState {
     /** With the last account, if there was one. */
@@ -89,6 +91,18 @@ interface VaultGateway : KeyVault {
     suspend fun <R> withSecret(id: String, path: String, isConfirmed: Boolean, block: (ByteArray) -> R): R
 
     suspend fun totp(id: String, isConfirmed: Boolean): TotpCode
+
+    /** Logins for an address such as `https://mail.example` or `androidapp://com.example`, best first. */
+    suspend fun matches(address: String): List<SiteMatch>
+
+    /** Those that a site accepts. If it names none in `allowed`, all that it has. */
+    suspend fun passkeys(rpId: String, allowed: List<String>): List<ListedPasskey>
+
+    /** Makes a passkey in a login, or in a new one, and returns the answer for the site. */
+    suspend fun createPasskey(itemId: String?, origin: String, request: String): String
+
+    /** The answer for the site. */
+    suspend fun usePasskey(itemId: String, credentialId: String, request: String): String
 
     /** Stores a new item and returns its ID. */
     suspend fun create(json: ByteArray): String

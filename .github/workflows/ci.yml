@@ -35,7 +35,7 @@ jobs:
       - name: Build
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          rustup toolchain install 1.99.1 --profile minimal
+          rustup toolchain install 1.99.1 --profile minimal --target aarch64-linux-android,x86_64-linux-android
           scripts/fetch.sh --tests
           scripts/test-server.sh --build
 

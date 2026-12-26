@@ -1,0 +1,615 @@
+{
+  "schemaVersion": 1,
+  "locale": "ko",
+  "vectors": [
+    {
+      "id": "ko-001",
+      "input": {
+        "tag": "input",
+        "label": "아이디",
+        "type": "text",
+        "name": "f1",
+        "form": {
+          "precedesPassword": true,
+          "submit": "로그인",
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["아이디"],
+          "name": ["f", "1"]
+        },
+        "kind": "username",
+        "score": 85,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-002",
+      "input": {
+        "tag": "input",
+        "label": "이메일 또는 사용자 이름",
+        "type": "text",
+        "name": "f1",
+        "form": {
+          "precedesPassword": true,
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["이메일", "또는", "사용자", "이름"],
+          "name": ["f", "1"]
+        },
+        "kind": "username",
+        "score": 70,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-003",
+      "description": "A particle follows the keyword",
+      "input": {
+        "tag": "input",
+        "label": "비밀번호를 입력하세요",
+        "type": "password",
+        "name": "f2",
+        "form": {
+          "passwordFieldCount": 1,
+          "submit": "로그인"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["비밀번호를", "입력하세요"],
+          "name": ["f", "2"]
+        },
+        "kind": "currentPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-004",
+      "input": {
+        "tag": "input",
+        "label": "이메일 주소",
+        "type": "email",
+        "name": "f3"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["이메일", "주소"],
+          "name": ["f", "3"]
+        },
+        "kind": "email",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-005",
+      "input": {
+        "tag": "input",
+        "label": "비밀번호",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 0,
+          "submit": "회원가입"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["비밀번호"]
+        },
+        "kind": "newPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-006",
+      "input": {
+        "tag": "input",
+        "label": "비밀번호 확인",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 1,
+          "submit": "회원가입"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["비밀번호", "확인"]
+        },
+        "kind": "confirmPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-007",
+      "description": "Written without the space",
+      "input": {
+        "tag": "input",
+        "label": "비밀번호확인",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 1,
+          "submit": "회원가입"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["비밀번호확인"]
+        },
+        "kind": "confirmPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-008",
+      "input": {
+        "tag": "input",
+        "label": "현재 비밀번호",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 0,
+          "submit": "비밀번호 변경"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["현재", "비밀번호"]
+        },
+        "kind": "currentPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-009",
+      "input": {
+        "tag": "input",
+        "label": "새 비밀번호",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 1,
+          "submit": "비밀번호 변경"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["새", "비밀번호"]
+        },
+        "kind": "newPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-010",
+      "input": {
+        "tag": "input",
+        "label": "인증번호",
+        "type": "text",
+        "inputmode": "numeric",
+        "maxlength": 6
+      },
+      "expected": {
+        "tokens": {
+          "label": ["인증번호"]
+        },
+        "kind": "totp",
+        "score": 65,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-011",
+      "description": "Contains \"비밀번호\" but asks for a code",
+      "input": {
+        "tag": "input",
+        "label": "일회용 비밀번호",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["일회용", "비밀번호"]
+        },
+        "kind": "totp",
+        "score": 105,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-012",
+      "input": {
+        "tag": "input",
+        "label": "휴대폰 번호",
+        "type": "tel",
+        "name": "f4"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["휴대폰", "번호"],
+          "name": ["f", "4"]
+        },
+        "kind": "phone",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-013",
+      "input": {
+        "tag": "input",
+        "label": "카드 소유자 이름",
+        "type": "text",
+        "name": "cardHolder"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["카드", "소유자", "이름"],
+          "name": ["card", "holder"]
+        },
+        "kind": "cardholder",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-014",
+      "input": {
+        "tag": "input",
+        "label": "카드번호",
+        "type": "text",
+        "name": "cardNumber"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["카드번호"],
+          "name": ["card", "number"]
+        },
+        "kind": "cardNumber",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-015",
+      "input": {
+        "tag": "input",
+        "label": "유효기간",
+        "type": "text",
+        "placeholder": "MM/YY"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["유효기간"],
+          "placeholder": ["mm", "yy"]
+        },
+        "kind": "cardExpCombined",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-016",
+      "input": {
+        "tag": "input",
+        "label": "보안 코드",
+        "type": "text",
+        "name": "cvc"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["보안", "코드"],
+          "name": ["cvc"]
+        },
+        "kind": "cardCvv",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-017",
+      "input": {
+        "tag": "input",
+        "label": "이름",
+        "type": "text",
+        "ariaLabel": "성명"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["이름"],
+          "ariaLabel": ["성명"]
+        },
+        "kind": "fullName",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-018",
+      "input": {
+        "tag": "input",
+        "label": "회사명",
+        "type": "text",
+        "name": "company"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["회사명"],
+          "name": ["company"]
+        },
+        "kind": "company",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-019",
+      "input": {
+        "tag": "input",
+        "label": "도로명 주소",
+        "type": "text",
+        "name": "address1"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["도로명", "주소"],
+          "name": ["address", "1"]
+        },
+        "kind": "addressLine1",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-020",
+      "input": {
+        "tag": "input",
+        "label": "상세 주소",
+        "type": "text",
+        "name": "address2"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["상세", "주소"],
+          "name": ["address", "2"]
+        },
+        "kind": "addressLine2",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-021",
+      "input": {
+        "tag": "input",
+        "label": "우편번호",
+        "type": "text",
+        "name": "zip"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["우편번호"],
+          "name": ["zip"]
+        },
+        "kind": "postalCode",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-022",
+      "input": {
+        "tag": "select",
+        "label": "국가",
+        "name": "country"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["국가"],
+          "name": ["country"]
+        },
+        "kind": "country",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-023",
+      "input": {
+        "tag": "input",
+        "label": "여권번호",
+        "type": "text",
+        "name": "passport_number"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["여권번호"],
+          "name": ["passport", "number"]
+        },
+        "kind": "nationalId",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-024",
+      "description": "\"성\" is only part of the word",
+      "input": {
+        "tag": "input",
+        "label": "성별",
+        "type": "text",
+        "name": "gender"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["성별"],
+          "name": ["gender"]
+        },
+        "kind": null,
+        "score": 12,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-025",
+      "input": {
+        "tag": "input",
+        "label": "닉네임",
+        "type": "text",
+        "name": "f5"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["닉네임"],
+          "name": ["f", "5"]
+        },
+        "kind": null,
+        "score": 12,
+        "veto": null
+      }
+    },
+    {
+      "id": "ko-026",
+      "input": {
+        "tag": "input",
+        "label": "검색어를 입력하세요",
+        "type": "text",
+        "name": "f6"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["검색어를", "입력하세요"],
+          "name": ["f", "6"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "search"
+      }
+    },
+    {
+      "id": "ko-027",
+      "input": {
+        "tag": "input",
+        "label": "쿠폰 번호",
+        "type": "text",
+        "name": "code"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["쿠폰", "번호"],
+          "name": ["code"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "coupon"
+      }
+    },
+    {
+      "id": "ko-028",
+      "input": {
+        "tag": "input",
+        "label": "이메일",
+        "type": "email",
+        "form": {
+          "text": "뉴스레터 구독",
+          "passwordFieldCount": 0
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["이메일"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "newsletter"
+      }
+    },
+    {
+      "id": "ko-029",
+      "input": {
+        "tag": "input",
+        "label": "수량",
+        "type": "number",
+        "name": "f7"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["수량"],
+          "name": ["f", "7"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "quantity"
+      }
+    },
+    {
+      "id": "ko-030",
+      "input": {
+        "tag": "input",
+        "label": "금액",
+        "type": "text",
+        "name": "f8"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["금액"],
+          "name": ["f", "8"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "amount"
+      }
+    },
+    {
+      "id": "ko-031",
+      "input": {
+        "tag": "textarea",
+        "label": "문의 내용",
+        "name": "f9"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["문의", "내용"],
+          "name": ["f", "9"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "comment"
+      }
+    },
+    {
+      "id": "ko-032",
+      "input": {
+        "tag": "input",
+        "label": "자동입력 방지 문자",
+        "type": "text",
+        "name": "f10"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["자동입력", "방지", "문자"],
+          "name": ["f", "10"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "captcha"
+      }
+    }
+  ]
+}
