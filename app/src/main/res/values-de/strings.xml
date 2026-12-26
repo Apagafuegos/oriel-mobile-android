@@ -191,4 +191,19 @@
     <string name="tags">Tags</string>
     <string name="new_tag">Neuer Tag</string>
     <string name="add_tag">Tag hinzufügen</string>
+    <string name="import_title">Passwörter importieren</string>
+    <string name="import_choose">Datei auswählen</string>
+    <string name="import_sources">Exportieren Sie Ihre Passwörter aus Chrome, Bitwarden, 1Password oder einer anderen App als CSV- oder JSON-Datei. Wählen Sie sie dann hier aus.</string>
+    <string name="import_password">Passwort der Datei</string>
+    <string name="import_wrong">Falsches Passwort. Nehmen Sie das, das Sie beim Exportieren der Datei festgelegt haben.</string>
+    <string name="import_other">Nur das Bitwarden-Konto, das diese Datei erstellt hat, kann sie öffnen. Exportieren Sie in Bitwarden noch einmal und wählen Sie „Passwortgeschützt“.</string>
+    <string name="import_unknown">Oriel kann diese Datei nicht lesen. Wählen Sie einen Export im Format JSON oder CSV.</string>
+    <string name="import_action">Importieren</string>
+    <string name="import_known">Schon in Oriel</string>
+    <string name="import_lost">Nicht importierbar</string>
+    <string name="import_nothing">Alles aus dieser Datei ist schon in Oriel.</string>
+    <string name="import_delete">Datei löschen</string>
+    <string name="import_deleted">Datei gelöscht. Falls sie auch in einem Backup oder synchronisierten Ordner liegt, löschen Sie sie dort ebenfalls.</string>
+    <string name="import_rescue">Sichern Sie diese Einträge woanders, bevor Sie die Datei löschen. Sie enthält Ihre Passwörter in lesbarer Form.</string>
+    <string name="import_manual">Oriel kann „%1$s“ nicht löschen. Löschen Sie die Datei in Ihrer Dateien-App, denn sie enthält Ihre Passwörter in lesbarer Form.</string>
 </resources>

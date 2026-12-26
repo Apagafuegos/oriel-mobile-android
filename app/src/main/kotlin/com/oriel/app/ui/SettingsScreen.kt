@@ -192,7 +192,8 @@ class SettingsViewModel @Inject constructor(
 fun SettingsScreen(
     vault: VaultState.Unlocked,
     onBack: () -> Unit,
-    model: SettingsViewModel = hiltViewModel()
+    model: SettingsViewModel = hiltViewModel(),
+    onImport: () -> Unit
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     val preferences by model.preferences.collectAsStateWithLifecycle()
@@ -278,6 +279,11 @@ fun SettingsScreen(
                     }
                 }
                 Group(Modifier.padding(top = Space.x3)) {
+                    ActionRow(
+                        D.drawable.oriel_ic_action_import,
+                        stringResource(R.string.import_title),
+                        onImport
+                    )
                     ActionRow(
                         D.drawable.oriel_ic_action_lock,
                         stringResource(D.string.oriel_action_lock),

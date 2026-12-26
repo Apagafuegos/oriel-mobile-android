@@ -195,4 +195,19 @@
     <string name="tags">Etiquetas</string>
     <string name="new_tag">Etiqueta nueva</string>
     <string name="add_tag">Añadir etiqueta</string>
+    <string name="import_title">Importar contraseñas</string>
+    <string name="import_choose">Elegir archivo</string>
+    <string name="import_sources">Exporta tus contraseñas de Chrome, Bitwarden, 1Password u otra aplicación como archivo CSV o JSON. Después, elígelo aquí.</string>
+    <string name="import_password">Contraseña del archivo</string>
+    <string name="import_wrong">Contraseña incorrecta. Usa la que pusiste al exportar el archivo.</string>
+    <string name="import_other">Solo la cuenta de Bitwarden que creó este archivo puede abrirlo. Vuelve a exportar en Bitwarden y elige «Protegido con contraseña».</string>
+    <string name="import_unknown">Oriel no puede leer este archivo. Elige una exportación en formato JSON o CSV.</string>
+    <string name="import_action">Importar</string>
+    <string name="import_known">Ya en Oriel</string>
+    <string name="import_lost">No se pueden importar</string>
+    <string name="import_nothing">Todo lo de este archivo ya está en Oriel.</string>
+    <string name="import_delete">Eliminar archivo</string>
+    <string name="import_deleted">Archivo eliminado. Si también está en una copia de seguridad o una carpeta sincronizada, elimínalo allí también.</string>
+    <string name="import_rescue">Guarda estos elementos en otro sitio antes de eliminar el archivo. Contiene tus contraseñas en texto legible.</string>
+    <string name="import_manual">Oriel no puede eliminar «%1$s». Elimínalo en tu aplicación de archivos, porque contiene tus contraseñas en texto legible.</string>
 </resources>

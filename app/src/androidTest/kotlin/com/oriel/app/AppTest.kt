@@ -1,9 +1,11 @@
 package com.oriel.app
 
+import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.provider.MediaStore
 import android.view.View
 import android.view.WindowManager
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -28,6 +30,9 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import com.oriel.vault.Input
 import com.oriel.vault.VaultState
 import dagger.hilt.android.EntryPointAccessors
@@ -150,6 +155,11 @@ class AppTest {
         waitFor("This password is easy to guess.")
         type("Master password", PASSWORD)
         type("Repeat master password", PASSWORD)
+        // Android makes the screen anew when the phone turns or gets dark.
+        screen.activityRule.scenario.recreate()
+        allowPictures()
+        waitFor("Repeat master password")
+        waitFor(hasText(email) and hasSetTextAction())
         picture("create-account")
         press("Create account")
         waitFor("What you save in Oriel appears here.")
@@ -171,6 +181,49 @@ class AppTest {
         type("Master password", PASSWORD)
         press("Sign in")
         waitFor("What you save in Oriel appears here.")
+    }
+
+    @Test
+    fun importsAFileOfAnotherManager() {
+        val name = "passwords-${UUID.randomUUID().toString().take(6)}.json"
+        val values = ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, name)
+            put(MediaStore.Downloads.MIME_TYPE, "application/json")
+        }
+        val files = context.contentResolver
+        val file = checkNotNull(files.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))
+        checkNotNull(files.openOutputStream(file)).use { it.write(EXPORT.toByteArray()) }
+        runBlocking { vault.register(SERVER, email, PASSWORD.toByteArray()) }
+        // The vault closes while the user looks for the file, which must not get lost.
+        parts.settings().update(Preferences(lockAfterMinutes = 0, hidesSetup = true))
+        press("Import passwords")
+        waitFor("Choose file")
+        picture("import")
+        press("Choose file")
+        val phone = UiDevice.getInstance(instrumentation)
+        val row = checkNotNull(phone.wait(Until.findObject(By.text(name)), TIMEOUT_MS)) { "no $name" }
+        // Out of the way of the picker, which moves in.
+        Thread.sleep(PICTURE_DELAY_MS)
+        row.click()
+        waitFor("Unlock Oriel")
+        type("Master password", PASSWORD)
+        press("Unlock")
+        waitFor("Logins")
+        waitFor(name)
+        waitFor("Strange thing")
+        allowPictures()
+        picture("import-found")
+        press("Import")
+        waitFor("2 items imported")
+        waitFor("Save these items elsewhere")
+        picture("import-done")
+        press("Delete file")
+        waitFor("File deleted.")
+        picture("import-deleted")
+        press("Done")
+        waitFor("Bakery")
+        waitFor("Library")
+        checkNotNull(files.query(file, null, null, null, null)).use { assertEquals(0, it.count) }
     }
 
     @Test
@@ -463,6 +516,14 @@ class AppTest {
         const val AWAY_MS = 2_000L
         const val PICTURE_DELAY_MS = 1_500L
         val CODE = Regex("\\d{3} \\d{3}")
+
+        /** Of Bitwarden, with something that this app does not know. */
+        const val EXPORT = """{"encrypted": false, "items": [
+            {"type": 1, "name": "Bakery", "login": {"username": "jane", "password": "x1",
+                "uris": [{"uri": "https://bakery.example"}]}},
+            {"type": 1, "name": "Library", "login": {"username": "jane", "password": "x2",
+                "uris": [{"uri": "https://library.example"}]}},
+            {"type": 9, "name": "Strange thing"}]}"""
 
         fun item(name: String, data: String, more: String = "") = """
             {"schema_version": 1, "item_version": 1, "created_at": 1, "updated_at": 1,

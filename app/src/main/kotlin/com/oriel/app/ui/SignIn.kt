@@ -1,10 +1,14 @@
 package com.oriel.app.ui
 
 import android.content.Context
+import android.os.Bundle
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -38,8 +43,23 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class SignInViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private val vault: VaultGateway
+    private val vault: VaultGateway,
+    handle: SavedStateHandle
 ) : ViewModel() {
+    /** What was typed. Outlives the screen, which Android makes anew when the phone turns or gets dark. */
+    class Form(server: String, email: String, isNew: Boolean) {
+        var isNew by mutableStateOf(isNew)
+        val server = TextFieldState(server)
+        val email = TextFieldState(email)
+        val password = TextFieldState()
+        val repeated = TextFieldState()
+
+        fun clearPasswords() {
+            password.clearText()
+            repeated.clearText()
+        }
+    }
+
     data class State(
         val isBusy: Boolean = false,
         val needsCode: Boolean = false,
@@ -53,10 +73,44 @@ class SignInViewModel @Inject constructor(
     private val mutable = MutableStateFlow(State())
     val state = mutable.asStateFlow()
     private var work: Job? = null
+    private var form: Form? = null
+
+    /** From before Android has ended the app. */
+    private var saved: Bundle? = handle[FORM]
+
+    init {
+        // Never the passwords. Android would keep them outside of the app.
+        handle.setSavedStateProvider(FORM) {
+            Bundle().apply {
+                val form = form ?: return@apply
+                putString(SERVER, form.server.text.toString())
+                putString(EMAIL, form.email.text.toString())
+                putBoolean(IS_NEW, form.isNew)
+            }
+        }
+    }
+
+    /** `server` and `email` are only for an empty form. */
+    fun form(server: String?, email: String?) = form ?: Form(
+        server = saved?.getString(SERVER) ?: server.orEmpty(),
+        email = saved?.getString(EMAIL) ?: email.orEmpty(),
+        isNew = saved?.getBoolean(IS_NEW) == true
+    ).also {
+        form = it
+        saved = null
+    }
+
+    /** When the user leaves. */
+    fun forget() {
+        form?.clearPasswords()
+        form = null
+    }
 
     fun signIn(server: String, email: String, password: ByteArray) = run {
         val result = vault.signIn(server, email, password)
-        mutable.update { it.copy(needsCode = result == SignInResult.SecondFactor) }
+        val needsCode = result == SignInResult.SecondFactor
+        if (needsCode) form?.clearPasswords()
+        mutable.update { it.copy(needsCode = needsCode) }
     }
 
     fun register(server: String, email: String, password: ByteArray) =
@@ -93,6 +147,13 @@ class SignInViewModel @Inject constructor(
             }
         }
     }
+
+    private companion object {
+        const val FORM = "form"
+        const val SERVER = "server"
+        const val EMAIL = "email"
+        const val IS_NEW = "isNew"
+    }
 }
 
 /** `server` and `email` are those of the last account. */
@@ -104,47 +165,47 @@ fun SignInScreen(
     model: SignInViewModel = hiltViewModel()
 ) {
     val state by model.state.collectAsStateWithLifecycle()
-    // Only in memory. What Android saves for later would reach the storage of the phone.
-    val serverField = remember { TextFieldState(server.orEmpty()) }
-    val emailField = remember { TextFieldState(email.orEmpty()) }
+    val form = remember(model) { model.form(server, email) }
+    val activity = LocalActivity.current
+    DisposableEffect(model) {
+        onDispose { if (activity?.isChangingConfigurations != true) model.forget() }
+    }
     if (state.needsCode) {
         SecondFactor(state, model)
         return
     }
-    var isNew by remember { mutableStateOf(false) }
-    val password = remember { TextFieldState() }
-    val repeated = remember { TextFieldState() }
+    val isNew = form.isNew
     BackHandler(enabled = isNew || onBack != null) {
-        if (isNew) isNew = false else onBack?.invoke()
+        if (isNew) form.isNew = false else onBack?.invoke()
     }
 
     val keyboard = LocalSoftwareKeyboardController.current
-    OnTyping(serverField, emailField, password, repeated, action = model::clearError)
+    OnTyping(form.server, form.email, form.password, form.repeated, action = model::clearError)
 
     fun submit() {
         // The new account needs the whole screen for what may be wrong.
         if (isNew) keyboard?.hide()
-        val address = serverField.text.toString()
-        val name = emailField.text.toString()
+        val address = form.server.text.toString()
+        val name = form.email.text.toString()
         when {
-            !isNew -> model.signIn(address, name, password.toBytes())
-            !password.text.contentEquals(repeated.text) -> model.failRepeated()
-            else -> model.register(address, name, password.toBytes())
+            !isNew -> model.signIn(address, name, form.password.toBytes())
+            !form.password.text.contentEquals(form.repeated.text) -> model.failRepeated()
+            else -> model.register(address, name, form.password.toBytes())
         }
     }
 
     val isComplete =
-        serverField.text.isNotBlank() && emailField.text.isNotBlank() && password.text.isNotEmpty()
+        form.server.text.isNotBlank() && form.email.text.isNotBlank() && form.password.text.isNotEmpty()
     FrontPage(stringResource(if (isNew) R.string.create_account else R.string.sign_in)) {
         PlainField(
-            state = serverField,
+            state = form.server,
             label = stringResource(R.string.server_address),
             keyboard = KeyboardType.Uri,
             placeholder = "https://vault.example.com"
         )
-        PlainField(emailField, stringResource(R.string.email), KeyboardType.Email)
+        PlainField(form.email, stringResource(R.string.email), KeyboardType.Email)
         SecretField(
-            state = password,
+            state = form.password,
             label = stringResource(D.string.oriel_unlock_master_password),
             imeAction = if (isNew) ImeAction.Next else ImeAction.Go,
             isError = state.error != null && state.place == Place.Password,
@@ -153,7 +214,7 @@ fun SignInScreen(
         if (state.place == Place.Password) ErrorText(state.error)
         if (isNew) {
             SecretField(
-                state = repeated,
+                state = form.repeated,
                 label = stringResource(R.string.repeat_master_password),
                 imeAction = ImeAction.Go,
                 isError = state.error != null && state.place == Place.Repeated,
@@ -173,7 +234,7 @@ fun SignInScreen(
             text = stringResource(if (isNew) R.string.sign_in else R.string.create_account),
             modifier = Modifier.align(Alignment.CenterHorizontally)
         ) {
-            isNew = !isNew
+            form.isNew = !isNew
             model.startOver()
         }
     }

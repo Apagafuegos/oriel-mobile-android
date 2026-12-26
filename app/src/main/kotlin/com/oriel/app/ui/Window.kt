@@ -1,5 +1,7 @@
 package com.oriel.app.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -32,6 +34,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.oriel.vault.VaultState
 
 /** Where the middle pane of the logo is, which opens onto the vault. */
@@ -98,11 +101,19 @@ private fun DrawScope.sides(pane: Rect, unit: Float, color: Color) {
 @Composable
 fun OrielApp(state: VaultState) {
     Logos.Load()
+    val import: ImportViewModel = hiltViewModel()
+    // Out here, because the vault may lock while the user is looking for the file.
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
+        if (it != null) import.pick(it)
+    }
+
+    // Every file, because phones do not agree on what a CSV file is.
+    fun chooseFile() = picker.launch(arrayOf("*/*"))
     Opening(state) {
         when (it) {
             is VaultState.SignedOut -> SignInScreen(it.server, it.email)
             is VaultState.Locked -> UnlockScreen(it)
-            is VaultState.Unlocked -> VaultScreens(it)
+            is VaultState.Unlocked -> VaultScreens(it, import, ::chooseFile)
         }
     }
 }

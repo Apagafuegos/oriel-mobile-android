@@ -201,4 +201,19 @@
     <string name="tags">Tags</string>
     <string name="new_tag">New tag</string>
     <string name="add_tag">Add tag</string>
+    <string name="import_title">Import passwords</string>
+    <string name="import_choose">Choose file</string>
+    <string name="import_sources">Export your passwords from Chrome, Bitwarden, 1Password or another app as a CSV or JSON file. Then choose it here.</string>
+    <string name="import_password">Password of the file</string>
+    <string name="import_wrong">Wrong password. Use the one you set when you exported the file.</string>
+    <string name="import_other">Only the Bitwarden account that made this file can open it. Export again in Bitwarden and choose “Password protected”.</string>
+    <string name="import_unknown">Oriel can’t read this file. Choose an export in JSON or CSV format.</string>
+    <string name="import_action">Import</string>
+    <string name="import_known">Already in Oriel</string>
+    <string name="import_lost">Can’t be imported</string>
+    <string name="import_nothing">Everything in this file is already in Oriel.</string>
+    <string name="import_delete">Delete file</string>
+    <string name="import_deleted">File deleted. If it is also in a backup or a synced folder, delete it there too.</string>
+    <string name="import_rescue">Save these items elsewhere before you delete the file. It contains your passwords in readable form.</string>
+    <string name="import_manual">Oriel can’t delete “%1$s”. Delete it in your Files app, because it contains your passwords in readable form.</string>
 </resources>

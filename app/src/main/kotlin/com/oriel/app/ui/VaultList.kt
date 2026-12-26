@@ -43,6 +43,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -151,7 +152,7 @@ fun VaultList(model: VaultViewModel, sharing: Sharing, onOpen: OnOpen) {
                         item(key = "filters") { Filters(it.filters, filter, model::narrow) }
                     }
                     if (it.items.isEmpty() && (query.isNotEmpty() || sync != SyncState.Syncing)) {
-                        item(key = "nothing") { Nothing(query) }
+                        item(key = "nothing") { Nothing(query) { model.go(Place.Import) } }
                     }
                     val favorites = it.items.filter(ListedItem::isFavorite)
                     if (filter == Filter.All && query.isEmpty() && favorites.isNotEmpty()) {
@@ -431,7 +432,7 @@ private fun Filter.label() = when (this) {
     is Filter.Tagged -> tag
 }
 
-private val ItemKind.pluralName
+val ItemKind.pluralName
     get() = when (this) {
         ItemKind.LOGIN -> R.string.kind_logins
         ItemKind.API_KEY -> R.string.kind_api_keys
@@ -443,7 +444,7 @@ private val ItemKind.pluralName
     }
 
 @Composable
-private fun Nothing(query: String) = Column(
+private fun Nothing(query: String, onImport: () -> Unit) = Column(
     verticalArrangement = Arrangement.spacedBy(Space.x5),
     horizontalAlignment = Alignment.CenterHorizontally,
     modifier = Modifier
@@ -467,6 +468,11 @@ private fun Nothing(query: String) = Column(
         color = Oriel.colors.textMuted,
         textAlign = TextAlign.Center
     )
+    if (query.isEmpty()) {
+        OutlinedButton(onClick = onImport, shape = RoundedCornerShape(OrielTokens.Radius.md)) {
+            Text(stringResource(R.string.import_title))
+        }
+    }
 }
 
 @Composable

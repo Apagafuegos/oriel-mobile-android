@@ -187,4 +187,19 @@
     <string name="tags">タグ</string>
     <string name="new_tag">新しいタグ</string>
     <string name="add_tag">タグを追加</string>
+    <string name="import_title">パスワードを読み込む</string>
+    <string name="import_choose">ファイルを選択</string>
+    <string name="import_sources">Chrome、Bitwarden、1Password などのアプリから、パスワードを CSV または JSON ファイルとして書き出し、ここで選択してください。</string>
+    <string name="import_password">ファイルのパスワード</string>
+    <string name="import_wrong">パスワードが違います。ファイルを書き出したときに設定したものを入力してください。</string>
+    <string name="import_other">このファイルは、書き出した Bitwarden アカウントでしか開けません。Bitwarden で「パスワード保護」を選んで、もう一度書き出してください。</string>
+    <string name="import_unknown">Oriel はこのファイルを読み取れません。JSON または CSV 形式で書き出したファイルを選んでください。</string>
+    <string name="import_action">読み込む</string>
+    <string name="import_known">すでに Oriel にある</string>
+    <string name="import_lost">読み込めないもの</string>
+    <string name="import_nothing">このファイルの内容はすべて Oriel にあります。</string>
+    <string name="import_delete">ファイルを削除</string>
+    <string name="import_deleted">ファイルを削除しました。バックアップや同期フォルダーにもある場合は、そちらも削除してください。</string>
+    <string name="import_rescue">ファイルを削除する前に、これらの項目を別の場所に保存してください。ファイルには、パスワードが読み取れる状態で含まれています。</string>
+    <string name="import_manual">Oriel では「%1$s」を削除できません。パスワードが読み取れる状態で含まれているため、ファイルアプリで削除してください。</string>
 </resources>

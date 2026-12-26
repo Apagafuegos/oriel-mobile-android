@@ -191,4 +191,19 @@
     <string name="tags">Etiketler</string>
     <string name="new_tag">Yeni etiket</string>
     <string name="add_tag">Etiket ekle</string>
+    <string name="import_title">Parolaları içe aktar</string>
+    <string name="import_choose">Dosya seç</string>
+    <string name="import_sources">Parolalarınızı Chrome, Bitwarden, 1Password veya başka bir uygulamadan CSV ya da JSON dosyası olarak dışa aktarın. Ardından dosyayı burada seçin.</string>
+    <string name="import_password">Dosyanın parolası</string>
+    <string name="import_wrong">Yanlış parola. Dosyayı dışa aktarırken belirlediğiniz parolayı kullanın.</string>
+    <string name="import_other">Bu dosyayı yalnızca onu oluşturan Bitwarden hesabı açabilir. Bitwarden’da yeniden dışa aktarın ve “Parola korumalı” seçeneğini seçin.</string>
+    <string name="import_unknown">Oriel bu dosyayı okuyamıyor. JSON veya CSV biçiminde dışa aktarılmış bir dosya seçin.</string>
+    <string name="import_action">İçe aktar</string>
+    <string name="import_known">Zaten Oriel’de</string>
+    <string name="import_lost">İçe aktarılamayanlar</string>
+    <string name="import_nothing">Bu dosyadaki her şey zaten Oriel’de.</string>
+    <string name="import_delete">Dosyayı sil</string>
+    <string name="import_deleted">Dosya silindi. Bir yedekte veya eşitlenen klasörde de varsa oradan da silin.</string>
+    <string name="import_rescue">Dosyayı silmeden önce bu öğeleri başka bir yere kaydedin. Dosya parolalarınızı okunabilir biçimde içeriyor.</string>
+    <string name="import_manual">Oriel “%1$s” dosyasını silemiyor. Parolalarınızı okunabilir biçimde içerdiği için dosyayı Dosyalar uygulamasında silin.</string>
 </resources>

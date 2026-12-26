@@ -199,4 +199,19 @@
     <string name="tags">Tagi</string>
     <string name="new_tag">Nowy tag</string>
     <string name="add_tag">Dodaj tag</string>
+    <string name="import_title">Importuj hasła</string>
+    <string name="import_choose">Wybierz plik</string>
+    <string name="import_sources">Wyeksportuj hasła z Chrome, Bitwarden, 1Password lub innej aplikacji do pliku CSV lub JSON. Potem wybierz go tutaj.</string>
+    <string name="import_password">Hasło pliku</string>
+    <string name="import_wrong">Nieprawidłowe hasło. Użyj hasła ustawionego podczas eksportu pliku.</string>
+    <string name="import_other">Ten plik może otworzyć tylko konto Bitwarden, które go utworzyło. Wyeksportuj ponownie w Bitwarden i wybierz „Chronione hasłem”.</string>
+    <string name="import_unknown">Oriel nie może odczytać tego pliku. Wybierz eksport w formacie JSON lub CSV.</string>
+    <string name="import_action">Importuj</string>
+    <string name="import_known">Już w Oriel</string>
+    <string name="import_lost">Nie można zaimportować</string>
+    <string name="import_nothing">Wszystko z tego pliku jest już w Oriel.</string>
+    <string name="import_delete">Usuń plik</string>
+    <string name="import_deleted">Plik usunięty. Jeśli jest też w kopii zapasowej lub synchronizowanym folderze, usuń go również tam.</string>
+    <string name="import_rescue">Zapisz te elementy w innym miejscu, zanim usuniesz plik. Zawiera on Twoje hasła w czytelnej postaci.</string>
+    <string name="import_manual">Oriel nie może usunąć pliku „%1$s”. Usuń go w aplikacji do plików, ponieważ zawiera Twoje hasła w czytelnej postaci.</string>
 </resources>
