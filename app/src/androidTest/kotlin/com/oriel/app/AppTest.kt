@@ -11,6 +11,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -79,7 +80,10 @@ class AppTest {
         button.performClick()
     }
 
-    private fun pressIcon(label: String) = screen.onNodeWithContentDescription(label).performClick()
+    private fun pressIcon(label: String) {
+        waitFor(hasContentDescription(label))
+        screen.onNodeWithContentDescription(label).performClick()
+    }
 
     private fun type(label: String, text: String) {
         val field = hasText(label) and hasSetTextAction()

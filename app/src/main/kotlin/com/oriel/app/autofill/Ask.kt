@@ -77,9 +77,8 @@ class Ask(
     }
 
     companion object {
-        /** `null` if the form needs nothing from the vault. */
-        fun of(form: Form, packageName: String): Ask? {
-            val purpose = form.purpose ?: return null
+        /** `null` if the form has no field for it. */
+        fun of(form: Form, purpose: Purpose, packageName: String): Ask? {
             val slots = form.slots(purpose).map {
                 Slot(
                     id = it.field.node.key as AutofillId,

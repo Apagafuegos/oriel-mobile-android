@@ -204,7 +204,7 @@ class AutofillTest {
     @Test
     fun makesAPasswordForANewAccount() {
         openShop(isNew = true)
-        // Typing closes the list of Android, so the password comes last.
+        // As people do it. Android asks once, so the answer for this field must have the password, too.
         find(By.hint("Email")).click()
         Thread.sleep(PICTURE_DELAY_MS)
         find(By.hint("Email")).text = "jane@tidepool.example"

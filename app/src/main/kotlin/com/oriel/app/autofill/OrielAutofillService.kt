@@ -103,17 +103,17 @@ class OrielAutofillService : AutofillService() {
         autoLock.lockIfLate()
 
         val response = FillResponse.Builder()
-        val ask = Ask.of(form, asking)
-        if (ask != null) {
-            val drawn = Suggestions(this, request)
+        val asks = form.purposes.mapNotNull { Ask.of(form, it, asking) }
+        // Such as in a search. Android asks again in the next field, but only without an answer here.
+        if (asks.isEmpty()) return null
+        val drawn = Suggestions(this, request)
+        for (ask in asks) {
             offers(ask, target, drawn.room).forEachIndexed { position, offer ->
                 response.addDataset(drawn.toDataset(ask, offer, position))
             }
         }
         val isCompatible = request.flags and FillRequest.FLAG_COMPATIBILITY_MODE_REQUEST != 0
-        val saving = savingOf(form, target, isCompatible)
-        if (ask == null && saving == null) return null
-        saving?.let(response::setSaveInfo)
+        savingOf(form, target, isCompatible)?.let(response::setSaveInfo)
         return response.build()
     }
 

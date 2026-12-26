@@ -50,6 +50,23 @@ class Form(
         else -> if (has(FieldKind.CardNumber)) Purpose.Card else Purpose.Identity
     }
 
+    /**
+     * What there is to offer in all fields, first for the one that the user is in. Android asks only once
+     * for the fields that an answer names, also if it only names them for saving.
+     */
+    val purposes: List<Purpose> = when (purpose) {
+        null -> emptyList()
+
+        Purpose.Card -> listOf(purpose)
+
+        else -> buildList {
+            add(purpose)
+            val isSignIn = purpose == Purpose.Login || has(FieldKind.CurrentPassword)
+            add(if (isSignIn) Purpose.Login else Purpose.Identity)
+            if (has(FieldKind.NewPassword)) add(Purpose.NewPassword)
+        }.distinct()
+    }
+
     /** Which field gets which part. Uncertain fields stay empty, unless the user is in them. */
     fun slots(purpose: Purpose): List<Slot> {
         val known = fields.filter { it.kind != null && (!it.isAmbiguous || it === focused) }

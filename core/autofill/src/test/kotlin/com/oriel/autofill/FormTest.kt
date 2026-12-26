@@ -112,6 +112,24 @@ class FormTest {
     }
 
     @Test
+    fun offersSomethingInEveryField() {
+        fun purposes(focused: String, isChange: Boolean) = read(
+            text(if (isChange) "Change password" else "Create account"),
+            field("email", "Email", isFocused = focused == "email"),
+            if (isChange) {
+                field("old", "Current password", PASSWORD_INPUT, isFocused = focused == "old")
+            } else {
+                text("")
+            },
+            field("new", "New password", PASSWORD_INPUT, isFocused = focused == "new"),
+            button(if (isChange) "Change" else "Sign up")
+        )?.purposes
+        assertEquals(listOf(Purpose.Identity, Purpose.NewPassword), purposes("email", isChange = false))
+        assertEquals(listOf(Purpose.NewPassword, Purpose.Identity), purposes("new", isChange = false))
+        assertEquals(listOf(Purpose.Login, Purpose.NewPassword), purposes("old", isChange = true))
+    }
+
+    @Test
     fun keepsFormsAndSitesApart() {
         fun form(name: String, domain: String, isFocused: Boolean) = ScreenNode(
             tag = "form",
