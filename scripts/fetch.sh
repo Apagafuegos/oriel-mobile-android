@@ -8,10 +8,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-core=0.6.0
-core_sha256=61b25f73e21b461a5b209403d462e64ed6211932985fb8a48f3f6d0c708acfee
-# Passkeys need more than 0.6.0 has. Empty again once there is a release with it.
-core_commit=f18b7e541a3ed028d802a0c0072334517bd995f6
+core=0.7.0
+core_sha256=03a2ac55d37eb7f151db0a60913da07fa9c2e56851d0bdd9d72e1f585dc34320
+core_commit=
 design=1.0.0
 design_sha256=46ce65ef91a8c36c2785571db63b531c15ac73f173de2d96f9bb99e2fa0b9fc3
 mkdir -p libs/host
