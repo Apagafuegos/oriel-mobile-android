@@ -267,7 +267,7 @@ class AutofillTest {
                 }
                 Thread.sleep(PICTURE_DELAY_MS)
                 picture("passkey-locked")
-                find(By.text(Pattern.compile("Unlock.*"))).click()
+                named("Unlock Oriel").click()
                 unlock()
                 find(By.textContains("jane@tidepool.example"))
                 picture("passkey-use")

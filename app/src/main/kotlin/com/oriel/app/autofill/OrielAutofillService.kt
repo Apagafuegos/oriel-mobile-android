@@ -105,12 +105,7 @@ class OrielAutofillService : AutofillService() {
         val response = FillResponse.Builder()
         val ask = Ask.of(form, asking)
         if (ask != null) {
-            val inline = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                request.inlineSuggestionsRequest
-            } else {
-                null
-            }
-            val drawn = Suggestions(this, inline)
+            val drawn = Suggestions(this, request)
             offers(ask, target, drawn.room).forEachIndexed { position, offer ->
                 response.addDataset(drawn.toDataset(ask, offer, position))
             }
