@@ -1,0 +1,608 @@
+{
+  "schemaVersion": 1,
+  "locale": "fr",
+  "vectors": [
+    {
+      "id": "fr-001",
+      "input": {
+        "tag": "input",
+        "label": "Identifiant",
+        "type": "text",
+        "name": "f1",
+        "form": {
+          "precedesPassword": true,
+          "submit": "Se connecter",
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["identifiant"],
+          "name": ["f", "1"]
+        },
+        "kind": "username",
+        "score": 85,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-002",
+      "input": {
+        "tag": "input",
+        "label": "Nom d'utilisateur",
+        "type": "text",
+        "id": "nomUtilisateur"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["nom", "d", "utilisateur"],
+          "id": ["nom", "utilisateur"]
+        },
+        "kind": "username",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-003",
+      "input": {
+        "tag": "input",
+        "label": "Mot de passe",
+        "type": "password",
+        "name": "f2",
+        "form": {
+          "passwordFieldCount": 1,
+          "submit": "Connexion"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["mot", "de", "passe"],
+          "name": ["f", "2"]
+        },
+        "kind": "currentPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-004",
+      "input": {
+        "tag": "input",
+        "label": "Adresse e-mail",
+        "type": "email",
+        "name": "courriel"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["adresse", "e", "mail"],
+          "name": ["courriel"]
+        },
+        "kind": "email",
+        "score": 110,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-005",
+      "input": {
+        "tag": "input",
+        "label": "Choisissez un mot de passe",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 0,
+          "submit": "Créer un compte"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["choisissez", "un", "mot", "de", "passe"]
+        },
+        "kind": "newPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-006",
+      "input": {
+        "tag": "input",
+        "label": "Confirmez votre mot de passe",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 1,
+          "submit": "Créer un compte"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["confirmez", "votre", "mot", "de", "passe"]
+        },
+        "kind": "confirmPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-007",
+      "input": {
+        "tag": "input",
+        "label": "Ancien mot de passe",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 0,
+          "submit": "Modifier le mot de passe"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ancien", "mot", "de", "passe"]
+        },
+        "kind": "currentPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-008",
+      "input": {
+        "tag": "input",
+        "label": "Nouveau mot de passe",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 1,
+          "submit": "Modifier le mot de passe"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["nouveau", "mot", "de", "passe"]
+        },
+        "kind": "newPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-009",
+      "input": {
+        "tag": "input",
+        "label": "Code reçu par SMS",
+        "type": "text",
+        "inputmode": "numeric",
+        "maxlength": 6
+      },
+      "expected": {
+        "tokens": {
+          "label": ["code", "recu", "par", "sms"]
+        },
+        "kind": "totp",
+        "score": 65,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-010",
+      "description": "Contains \"mot de passe\" but asks for a code",
+      "input": {
+        "tag": "input",
+        "label": "Mot de passe à usage unique",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["mot", "de", "passe", "a", "usage", "unique"]
+        },
+        "kind": "totp",
+        "score": 105,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-011",
+      "input": {
+        "tag": "input",
+        "label": "Numéro de téléphone",
+        "type": "tel",
+        "name": "telephone"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["numero", "de", "telephone"],
+          "name": ["telephone"]
+        },
+        "kind": "phone",
+        "score": 110,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-012",
+      "input": {
+        "tag": "input",
+        "label": "Titulaire de la carte",
+        "type": "text",
+        "name": "titulaire"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["titulaire", "de", "la", "carte"],
+          "name": ["titulaire"]
+        },
+        "kind": "cardholder",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-013",
+      "input": {
+        "tag": "input",
+        "label": "Numéro de carte bancaire",
+        "type": "text",
+        "name": "numero_carte"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["numero", "de", "carte", "bancaire"],
+          "name": ["numero", "carte"]
+        },
+        "kind": "cardNumber",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-014",
+      "input": {
+        "tag": "input",
+        "label": "Date d’expiration",
+        "type": "text",
+        "placeholder": "MM/AA"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["date", "d", "expiration"],
+          "placeholder": ["mm", "aa"]
+        },
+        "kind": "cardExpCombined",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-015",
+      "input": {
+        "tag": "input",
+        "label": "Cryptogramme visuel",
+        "type": "text",
+        "name": "cryptogramme"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["cryptogramme", "visuel"],
+          "name": ["cryptogramme"]
+        },
+        "kind": "cardCvv",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-016",
+      "input": {
+        "tag": "input",
+        "label": "Prénom",
+        "type": "text",
+        "name": "prenom"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["prenom"],
+          "name": ["prenom"]
+        },
+        "kind": "givenName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-017",
+      "input": {
+        "tag": "input",
+        "label": "Nom",
+        "type": "text",
+        "name": "nom"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["nom"],
+          "name": ["nom"]
+        },
+        "kind": "familyName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-018",
+      "description": "The longer phrase wins over \"nom\" and \"prénom\"",
+      "input": {
+        "tag": "input",
+        "label": "Nom et prénom",
+        "type": "text",
+        "name": "nomPrenom"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["nom", "et", "prenom"],
+          "name": ["nom", "prenom"]
+        },
+        "kind": "fullName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-019",
+      "input": {
+        "tag": "input",
+        "label": "Nom de l’entreprise",
+        "type": "text",
+        "name": "societe"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["nom", "de", "l", "entreprise"],
+          "name": ["societe"]
+        },
+        "kind": "company",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-020",
+      "input": {
+        "tag": "input",
+        "label": "Adresse",
+        "type": "text",
+        "name": "adresse"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["adresse"],
+          "name": ["adresse"]
+        },
+        "kind": "addressLine1",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-021",
+      "input": {
+        "tag": "input",
+        "label": "Complément d'adresse",
+        "type": "text",
+        "name": "complementAdresse"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["complement", "d", "adresse"],
+          "name": ["complement", "adresse"]
+        },
+        "kind": "addressLine2",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-022",
+      "input": {
+        "tag": "input",
+        "label": "Ville",
+        "type": "text",
+        "name": "ville"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ville"],
+          "name": ["ville"]
+        },
+        "kind": "city",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-023",
+      "input": {
+        "tag": "input",
+        "label": "Code postal",
+        "type": "text",
+        "name": "code_postal"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["code", "postal"],
+          "name": ["code", "postal"]
+        },
+        "kind": "postalCode",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-024",
+      "description": "Not a payment card",
+      "input": {
+        "tag": "input",
+        "label": "Numéro de carte d’identité",
+        "type": "text",
+        "name": "numeroCarteIdentite"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["numero", "de", "carte", "d", "identite"],
+          "name": ["numero", "carte", "identite"]
+        },
+        "kind": "nationalId",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-025",
+      "input": {
+        "tag": "input",
+        "label": "Compte",
+        "type": "text",
+        "name": "compte"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["compte"],
+          "name": ["compte"]
+        },
+        "kind": null,
+        "score": 24,
+        "veto": null
+      }
+    },
+    {
+      "id": "fr-026",
+      "input": {
+        "tag": "input",
+        "label": "Rechercher un article",
+        "type": "text",
+        "name": "f3"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["rechercher", "un", "article"],
+          "name": ["f", "3"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "search"
+      }
+    },
+    {
+      "id": "fr-027",
+      "input": {
+        "tag": "input",
+        "label": "Code promo",
+        "type": "text",
+        "name": "code"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["code", "promo"],
+          "name": ["code"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "coupon"
+      }
+    },
+    {
+      "id": "fr-028",
+      "input": {
+        "tag": "input",
+        "label": "Votre e-mail",
+        "type": "email",
+        "form": {
+          "text": "Abonnez-vous à notre newsletter",
+          "passwordFieldCount": 0
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["votre", "e", "mail"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "newsletter"
+      }
+    },
+    {
+      "id": "fr-029",
+      "input": {
+        "tag": "input",
+        "label": "Quantité",
+        "type": "number",
+        "name": "quantite"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["quantite"],
+          "name": ["quantite"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "quantity"
+      }
+    },
+    {
+      "id": "fr-030",
+      "input": {
+        "tag": "input",
+        "label": "Montant",
+        "type": "text",
+        "name": "montant"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["montant"],
+          "name": ["montant"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "amount"
+      }
+    },
+    {
+      "id": "fr-031",
+      "input": {
+        "tag": "textarea",
+        "label": "Votre commentaire",
+        "name": "commentaire"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["votre", "commentaire"],
+          "name": ["commentaire"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "comment"
+      }
+    },
+    {
+      "id": "fr-032",
+      "input": {
+        "tag": "input",
+        "label": "Ne pas remplir",
+        "type": "text",
+        "name": "email"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ne", "pas", "remplir"],
+          "name": ["email"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "decoy"
+      }
+    }
+  ]
+}

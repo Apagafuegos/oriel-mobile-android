@@ -20,4 +20,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "oriel-mobile-android"
-include(":app", ":core:security", ":core:vault")
+include(":app", ":core:autofill", ":core:security", ":core:vault")

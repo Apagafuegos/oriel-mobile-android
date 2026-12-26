@@ -1,0 +1,1175 @@
+{
+  "schemaVersion": 1,
+  "locale": "en",
+  "vectors": [
+    {
+      "id": "en-001",
+      "input": {
+        "tag": "input",
+        "name": "userName",
+        "id": "user_name",
+        "autocomplete": "username",
+        "type": "text"
+      },
+      "expected": {
+        "tokens": {
+          "name": ["user", "name"],
+          "id": ["user", "name"]
+        },
+        "kind": "username",
+        "score": 130,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-002",
+      "description": "Autofill detail tokens around the field name",
+      "input": {
+        "tag": "input",
+        "autocomplete": "section-login username webauthn",
+        "type": "text"
+      },
+      "expected": {
+        "tokens": {},
+        "kind": "username",
+        "score": 100,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-003",
+      "input": {
+        "tag": "input",
+        "label": "Username",
+        "type": "text",
+        "form": {
+          "precedesPassword": true,
+          "submit": "Sign in",
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["username"]
+        },
+        "kind": "username",
+        "score": 85,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-004",
+      "input": {
+        "tag": "input",
+        "label": "Email address",
+        "type": "email",
+        "name": "email",
+        "form": {
+          "precedesPassword": true,
+          "passwordFieldCount": 1,
+          "submit": "Log in"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["email", "address"],
+          "name": ["email"]
+        },
+        "kind": "email",
+        "score": 150,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-005",
+      "input": {
+        "tag": "input",
+        "label": "Email or username",
+        "type": "text",
+        "name": "login",
+        "form": {
+          "precedesPassword": true,
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["email", "or", "username"],
+          "name": ["login"]
+        },
+        "kind": "username",
+        "score": 100,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-006",
+      "input": {
+        "tag": "input",
+        "label": "Password",
+        "type": "password",
+        "name": "password",
+        "form": {
+          "passwordFieldCount": 1,
+          "submit": "Sign in"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["password"],
+          "name": ["password"]
+        },
+        "kind": "currentPassword",
+        "score": 150,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-007",
+      "description": "A plain \"Password\" label means the password that the form asks for",
+      "input": {
+        "tag": "input",
+        "label": "Password",
+        "type": "password",
+        "name": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 0,
+          "submit": "Create account"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["password"],
+          "name": ["password"]
+        },
+        "kind": "newPassword",
+        "score": 150,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-008",
+      "input": {
+        "tag": "input",
+        "label": "Confirm password",
+        "type": "password",
+        "name": "password2",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 1,
+          "submit": "Create account"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["confirm", "password"],
+          "name": ["password", "2"]
+        },
+        "kind": "confirmPassword",
+        "score": 150,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-009",
+      "input": {
+        "tag": "input",
+        "label": "Current password",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 0,
+          "submit": "Change password"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["current", "password"]
+        },
+        "kind": "currentPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-010",
+      "input": {
+        "tag": "input",
+        "label": "New password",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 1,
+          "submit": "Change password"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["new", "password"]
+        },
+        "kind": "newPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-011",
+      "input": {
+        "tag": "input",
+        "label": "Repeat new password",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 2,
+          "submit": "Change password"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["repeat", "new", "password"]
+        },
+        "kind": "confirmPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-012",
+      "description": "The heading decides when the button does not",
+      "input": {
+        "tag": "input",
+        "type": "password",
+        "name": "field_a",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 0,
+          "text": "Change your password",
+          "submit": "Continue"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "name": ["field", "a"]
+        },
+        "kind": "currentPassword",
+        "score": 60,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-013",
+      "input": {
+        "tag": "input",
+        "type": "password",
+        "autocomplete": "new-password",
+        "form": {
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {},
+        "kind": "newPassword",
+        "score": 160,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-014",
+      "description": "Password shown as text",
+      "input": {
+        "tag": "input",
+        "label": "Password",
+        "type": "text",
+        "name": "password",
+        "form": {
+          "passwordFieldCount": 0
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["password"],
+          "name": ["password"]
+        },
+        "kind": "currentPassword",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-015",
+      "input": {
+        "tag": "input",
+        "label": "Verification code",
+        "type": "text",
+        "inputmode": "numeric",
+        "maxlength": 6
+      },
+      "expected": {
+        "tokens": {
+          "label": ["verification", "code"]
+        },
+        "kind": "totp",
+        "score": 65,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-016",
+      "input": {
+        "tag": "input",
+        "autocomplete": "one-time-code",
+        "type": "text",
+        "inputmode": "numeric",
+        "maxlength": 6
+      },
+      "expected": {
+        "tokens": {},
+        "kind": "totp",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-017",
+      "description": "Concealed code, not a password",
+      "input": {
+        "tag": "input",
+        "label": "One-time password",
+        "type": "password",
+        "name": "otp",
+        "form": {
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["one", "time", "password"],
+          "name": ["otp"]
+        },
+        "kind": "totp",
+        "score": 135,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-018",
+      "input": {
+        "tag": "input",
+        "label": "Mobile number",
+        "type": "tel",
+        "name": "mobile"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["mobile", "number"],
+          "name": ["mobile"]
+        },
+        "kind": "phone",
+        "score": 110,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-019",
+      "input": {
+        "tag": "input",
+        "label": "Name on card",
+        "type": "text",
+        "name": "cardName"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["name", "on", "card"],
+          "name": ["card", "name"]
+        },
+        "kind": "cardholder",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-020",
+      "input": {
+        "tag": "input",
+        "label": "Card number",
+        "type": "text",
+        "name": "cardnumber",
+        "inputmode": "numeric"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["card", "number"],
+          "name": ["cardnumber"]
+        },
+        "kind": "cardNumber",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-021",
+      "input": {
+        "tag": "select",
+        "label": "Expiration month",
+        "name": "exp_month"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["expiration", "month"],
+          "name": ["exp", "month"]
+        },
+        "kind": "cardExpMonth",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-022",
+      "input": {
+        "tag": "select",
+        "label": "Expiration year",
+        "name": "exp-year"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["expiration", "year"],
+          "name": ["exp", "year"]
+        },
+        "kind": "cardExpYear",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-023",
+      "input": {
+        "tag": "input",
+        "placeholder": "MM / YY",
+        "type": "text",
+        "name": "exp-date"
+      },
+      "expected": {
+        "tokens": {
+          "placeholder": ["mm", "yy"],
+          "name": ["exp", "date"]
+        },
+        "kind": "cardExpCombined",
+        "score": 65,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-024",
+      "input": {
+        "tag": "input",
+        "label": "Security code",
+        "type": "password",
+        "name": "cvc",
+        "form": {
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["security", "code"],
+          "name": ["cvc"]
+        },
+        "kind": "cardCvv",
+        "score": 135,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-025",
+      "input": {
+        "tag": "input",
+        "autocomplete": "billing cc-number",
+        "type": "text"
+      },
+      "expected": {
+        "tokens": {},
+        "kind": "cardNumber",
+        "score": 100,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-026",
+      "input": {
+        "tag": "input",
+        "label": "First name",
+        "type": "text",
+        "name": "firstName"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["first", "name"],
+          "name": ["first", "name"]
+        },
+        "kind": "givenName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-027",
+      "input": {
+        "tag": "input",
+        "label": "Last name",
+        "type": "text",
+        "name": "lastName"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["last", "name"],
+          "name": ["last", "name"]
+        },
+        "kind": "familyName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-028",
+      "input": {
+        "tag": "input",
+        "label": "Full name",
+        "type": "text",
+        "name": "full_name"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["full", "name"],
+          "name": ["full", "name"]
+        },
+        "kind": "fullName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-029",
+      "input": {
+        "tag": "input",
+        "label": "Company",
+        "type": "text",
+        "name": "organization"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["company"],
+          "name": ["organization"]
+        },
+        "kind": "company",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-030",
+      "input": {
+        "tag": "input",
+        "label": "Street address",
+        "type": "text",
+        "name": "address1"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["street", "address"],
+          "name": ["address", "1"]
+        },
+        "kind": "addressLine1",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-031",
+      "input": {
+        "tag": "input",
+        "label": "Apartment, suite, unit",
+        "type": "text",
+        "name": "address2"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["apartment", "suite", "unit"],
+          "name": ["address", "2"]
+        },
+        "kind": "addressLine2",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-032",
+      "input": {
+        "tag": "input",
+        "label": "City",
+        "type": "text",
+        "name": "city"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["city"],
+          "name": ["city"]
+        },
+        "kind": "city",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-033",
+      "input": {
+        "tag": "select",
+        "label": "State",
+        "name": "state"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["state"],
+          "name": ["state"]
+        },
+        "kind": "region",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-034",
+      "input": {
+        "tag": "input",
+        "label": "ZIP code",
+        "type": "text",
+        "name": "zipCode"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["zip", "code"],
+          "name": ["zip", "code"]
+        },
+        "kind": "postalCode",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-035",
+      "input": {
+        "tag": "select",
+        "label": "Country",
+        "name": "country"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["country"],
+          "name": ["country"]
+        },
+        "kind": "country",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-036",
+      "input": {
+        "tag": "input",
+        "label": "Social Security number",
+        "type": "text",
+        "name": "ssn"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["social", "security", "number"],
+          "name": ["ssn"]
+        },
+        "kind": "nationalId",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-037",
+      "input": {
+        "tag": "input",
+        "label": "API key",
+        "type": "text",
+        "name": "apiKey"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["api", "key"],
+          "name": ["api", "key"]
+        },
+        "kind": "apiKey",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-038",
+      "input": {
+        "tag": "input",
+        "label": "Client secret",
+        "type": "password",
+        "name": "clientSecret",
+        "form": {
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["client", "secret"],
+          "name": ["client", "secret"]
+        },
+        "kind": "apiSecret",
+        "score": 135,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-039",
+      "description": "Assigned by a site quirk",
+      "input": {
+        "tag": "input",
+        "type": "text",
+        "name": "x1",
+        "quirkKind": "username"
+      },
+      "expected": {
+        "tokens": {
+          "name": ["x", "1"]
+        },
+        "kind": "username",
+        "score": 100,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-040",
+      "description": "An explicit credential token overrides a lexical veto",
+      "input": {
+        "tag": "input",
+        "label": "Search users",
+        "autocomplete": "username",
+        "type": "text"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["search", "users"]
+        },
+        "kind": "username",
+        "score": 100,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-041",
+      "description": "Two kinds with a small lead: offered on request only",
+      "input": {
+        "tag": "input",
+        "label": "Email",
+        "nearbyText": "Email",
+        "placeholder": "Username",
+        "name": "username",
+        "type": "text"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["email"],
+          "placeholder": ["username"],
+          "name": ["username"],
+          "nearbyText": ["email"]
+        },
+        "kind": "username",
+        "score": 65,
+        "veto": null,
+        "ambiguous": true
+      }
+    },
+    {
+      "id": "en-042",
+      "description": "Nearby text adds to a label",
+      "input": {
+        "tag": "input",
+        "nearbyText": "Contact email",
+        "label": "Email",
+        "type": "text"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["email"],
+          "nearbyText": ["contact", "email"]
+        },
+        "kind": "email",
+        "score": 60,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-043",
+      "description": "\"pass\" is not a token of \"compass\"",
+      "input": {
+        "tag": "input",
+        "label": "Compass direction",
+        "type": "text",
+        "name": "compass"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["compass", "direction"],
+          "name": ["compass"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-044",
+      "description": "One strong label alone is not enough",
+      "input": {
+        "tag": "input",
+        "label": "Username",
+        "type": "text"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["username"]
+        },
+        "kind": null,
+        "score": 45,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-045",
+      "description": "Too general to identify a person",
+      "input": {
+        "tag": "input",
+        "label": "Name",
+        "type": "text",
+        "name": "name"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["name"],
+          "name": ["name"]
+        },
+        "kind": null,
+        "score": 24,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-046",
+      "description": "Read-only",
+      "input": {
+        "tag": "input",
+        "label": "Email",
+        "type": "email",
+        "readonly": true
+      },
+      "expected": {
+        "tokens": {
+          "label": ["email"]
+        },
+        "kind": null,
+        "score": 40,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-047",
+      "input": {
+        "tag": "input",
+        "label": "Code",
+        "type": "text",
+        "name": "code"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["code"],
+          "name": ["code"]
+        },
+        "kind": null,
+        "score": 24,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-048",
+      "input": {
+        "tag": "input",
+        "label": "Email",
+        "type": "email",
+        "name": "email",
+        "form": {
+          "text": "Subscribe to our newsletter",
+          "submit": "Sign up",
+          "passwordFieldCount": 0
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["email"],
+          "name": ["email"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "newsletter"
+      }
+    },
+    {
+      "id": "en-049",
+      "input": {
+        "tag": "input",
+        "type": "search",
+        "name": "q",
+        "ariaLabel": "Search"
+      },
+      "expected": {
+        "tokens": {
+          "ariaLabel": ["search"],
+          "name": ["q"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "search"
+      }
+    },
+    {
+      "id": "en-050",
+      "input": {
+        "tag": "input",
+        "label": "City",
+        "type": "text",
+        "name": "city",
+        "form": {
+          "submit": "Search"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["city"],
+          "name": ["city"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "search"
+      }
+    },
+    {
+      "id": "en-051",
+      "input": {
+        "tag": "input",
+        "label": "Gift card number",
+        "type": "text",
+        "name": "giftCard"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["gift", "card", "number"],
+          "name": ["gift", "card"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "coupon"
+      }
+    },
+    {
+      "id": "en-052",
+      "input": {
+        "tag": "input",
+        "label": "Enter the characters you see",
+        "type": "text",
+        "name": "captcha_code"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["enter", "the", "characters", "you", "see"],
+          "name": ["captcha", "code"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "captcha"
+      }
+    },
+    {
+      "id": "en-053",
+      "input": {
+        "tag": "input",
+        "label": "Qty",
+        "type": "number",
+        "name": "quantity"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["qty"],
+          "name": ["quantity"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "quantity"
+      }
+    },
+    {
+      "id": "en-054",
+      "input": {
+        "tag": "input",
+        "label": "Amount",
+        "type": "text",
+        "name": "donation"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["amount"],
+          "name": ["donation"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "amount"
+      }
+    },
+    {
+      "id": "en-055",
+      "input": {
+        "tag": "textarea",
+        "label": "Message",
+        "name": "message"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["message"],
+          "name": ["message"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "comment"
+      }
+    },
+    {
+      "id": "en-056",
+      "description": "Off-screen honeypot",
+      "input": {
+        "tag": "input",
+        "label": "Email",
+        "type": "email",
+        "name": "email2",
+        "autocomplete": "email",
+        "visible": false
+      },
+      "expected": {
+        "tokens": {
+          "label": ["email"],
+          "name": ["email", "2"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "decoy"
+      }
+    },
+    {
+      "id": "en-057",
+      "description": "Visibility outranks an explicit token",
+      "input": {
+        "tag": "input",
+        "label": "Username",
+        "autocomplete": "username",
+        "type": "text",
+        "visible": false
+      },
+      "expected": {
+        "tokens": {
+          "label": ["username"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "decoy"
+      }
+    },
+    {
+      "id": "en-058",
+      "input": {
+        "tag": "input",
+        "label": "Leave this field blank",
+        "autocomplete": "username",
+        "type": "text",
+        "name": "username"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["leave", "this", "field", "blank"],
+          "name": ["username"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "decoy"
+      }
+    },
+    {
+      "id": "en-059",
+      "description": "Contains \"new password\"",
+      "input": {
+        "tag": "input",
+        "label": "Confirm new password",
+        "type": "password",
+        "name": "f1",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 2,
+          "submit": "Change password"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["confirm", "new", "password"],
+          "name": ["f", "1"]
+        },
+        "kind": "confirmPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-060",
+      "description": "Contains \"card number\"",
+      "input": {
+        "tag": "input",
+        "label": "ID card number",
+        "type": "text",
+        "ariaLabel": "Identity card number"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["id", "card", "number"],
+          "ariaLabel": ["identity", "card", "number"]
+        },
+        "kind": "nationalId",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "en-061",
+      "description": "Not a payment card",
+      "input": {
+        "tag": "input",
+        "label": "Gift card number",
+        "type": "text",
+        "name": "cardNumber"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["gift", "card", "number"],
+          "name": ["card", "number"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "coupon"
+      }
+    }
+  ]
+}

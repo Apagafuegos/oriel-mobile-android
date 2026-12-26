@@ -1,0 +1,600 @@
+{
+  "schemaVersion": 1,
+  "locale": "es",
+  "vectors": [
+    {
+      "id": "es-001",
+      "input": {
+        "tag": "input",
+        "label": "Nombre de usuario",
+        "type": "text",
+        "name": "f1",
+        "form": {
+          "precedesPassword": true,
+          "submit": "Iniciar sesión",
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["nombre", "de", "usuario"],
+          "name": ["f", "1"]
+        },
+        "kind": "username",
+        "score": 85,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-002",
+      "input": {
+        "tag": "input",
+        "label": "Contraseña",
+        "type": "password",
+        "name": "f2",
+        "form": {
+          "passwordFieldCount": 1,
+          "submit": "Iniciar sesión"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["contrasena"],
+          "name": ["f", "2"]
+        },
+        "kind": "currentPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-003",
+      "input": {
+        "tag": "input",
+        "label": "Correo electrónico o nombre de usuario",
+        "type": "text",
+        "name": "usuario",
+        "form": {
+          "precedesPassword": true,
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["correo", "electronico", "o", "nombre", "de", "usuario"],
+          "name": ["usuario"]
+        },
+        "kind": "username",
+        "score": 100,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-004",
+      "input": {
+        "tag": "input",
+        "label": "Dirección de correo electrónico",
+        "type": "email",
+        "name": "correo"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["direccion", "de", "correo", "electronico"],
+          "name": ["correo"]
+        },
+        "kind": "email",
+        "score": 110,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-005",
+      "input": {
+        "tag": "input",
+        "label": "Crea una contraseña",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 0,
+          "submit": "Crear cuenta"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["crea", "una", "contrasena"]
+        },
+        "kind": "newPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-006",
+      "input": {
+        "tag": "input",
+        "label": "Repite la contraseña",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 1,
+          "submit": "Crear cuenta"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["repite", "la", "contrasena"]
+        },
+        "kind": "confirmPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-007",
+      "description": "\"Clave\" alone is the new password of a sign-up form",
+      "input": {
+        "tag": "input",
+        "label": "Clave",
+        "type": "password",
+        "name": "clave",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 0,
+          "submit": "Regístrate"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["clave"],
+          "name": ["clave"]
+        },
+        "kind": "newPassword",
+        "score": 150,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-008",
+      "input": {
+        "tag": "input",
+        "label": "Contraseña actual",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 0,
+          "submit": "Cambiar contraseña"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["contrasena", "actual"]
+        },
+        "kind": "currentPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-009",
+      "input": {
+        "tag": "input",
+        "label": "Código de verificación",
+        "type": "text",
+        "inputmode": "numeric",
+        "maxlength": 6
+      },
+      "expected": {
+        "tokens": {
+          "label": ["codigo", "de", "verificacion"]
+        },
+        "kind": "totp",
+        "score": 65,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-010",
+      "input": {
+        "tag": "input",
+        "label": "Número de móvil",
+        "type": "tel",
+        "name": "f3"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["numero", "de", "movil"],
+          "name": ["f", "3"]
+        },
+        "kind": "phone",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-011",
+      "input": {
+        "tag": "input",
+        "label": "Titular de la tarjeta",
+        "type": "text",
+        "placeholder": "Nombre en la tarjeta"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["titular", "de", "la", "tarjeta"],
+          "placeholder": ["nombre", "en", "la", "tarjeta"]
+        },
+        "kind": "cardholder",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-012",
+      "input": {
+        "tag": "input",
+        "label": "NÚMERO DE TARJETA",
+        "type": "text",
+        "name": "numero_tarjeta"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["numero", "de", "tarjeta"],
+          "name": ["numero", "tarjeta"]
+        },
+        "kind": "cardNumber",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-013",
+      "input": {
+        "tag": "input",
+        "label": "Fecha de caducidad",
+        "type": "text",
+        "placeholder": "MM/AA"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["fecha", "de", "caducidad"],
+          "placeholder": ["mm", "aa"]
+        },
+        "kind": "cardExpCombined",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-014",
+      "description": "On a card form the wording means the card code",
+      "input": {
+        "tag": "input",
+        "label": "Código de seguridad",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["codigo", "de", "seguridad"]
+        },
+        "kind": "cardCvv",
+        "score": 105,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-015",
+      "input": {
+        "tag": "input",
+        "label": "Nombre",
+        "type": "text",
+        "name": "nombre"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["nombre"],
+          "name": ["nombre"]
+        },
+        "kind": "givenName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-016",
+      "input": {
+        "tag": "input",
+        "label": "Apellidos",
+        "type": "text",
+        "name": "apellidos"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["apellidos"],
+          "name": ["apellidos"]
+        },
+        "kind": "familyName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-017",
+      "input": {
+        "tag": "input",
+        "label": "Dirección",
+        "type": "text",
+        "name": "direccion"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["direccion"],
+          "name": ["direccion"]
+        },
+        "kind": "addressLine1",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-018",
+      "input": {
+        "tag": "input",
+        "label": "Ciudad",
+        "type": "text",
+        "name": "localidad"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ciudad"],
+          "name": ["localidad"]
+        },
+        "kind": "city",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-019",
+      "input": {
+        "tag": "input",
+        "label": "Código postal",
+        "type": "text",
+        "name": "codigoPostal"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["codigo", "postal"],
+          "name": ["codigo", "postal"]
+        },
+        "kind": "postalCode",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-020",
+      "input": {
+        "tag": "select",
+        "label": "País",
+        "name": "pais"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["pais"],
+          "name": ["pais"]
+        },
+        "kind": "country",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-021",
+      "input": {
+        "tag": "input",
+        "label": "DNI",
+        "type": "text",
+        "name": "dni"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["dni"],
+          "name": ["dni"]
+        },
+        "kind": "nationalId",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-022",
+      "input": {
+        "tag": "input",
+        "label": "Clave secreta",
+        "type": "password",
+        "name": "f4",
+        "form": {
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["clave", "secreta"],
+          "name": ["f", "4"]
+        },
+        "kind": "apiSecret",
+        "score": 105,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-023",
+      "input": {
+        "tag": "input",
+        "label": "Palabra",
+        "type": "text",
+        "name": "palabra"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["palabra"],
+          "name": ["palabra"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-024",
+      "input": {
+        "tag": "input",
+        "label": "Código",
+        "type": "text",
+        "name": "codigo"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["codigo"],
+          "name": ["codigo"]
+        },
+        "kind": null,
+        "score": 24,
+        "veto": null
+      }
+    },
+    {
+      "id": "es-025",
+      "input": {
+        "tag": "input",
+        "label": "Buscar productos",
+        "type": "text",
+        "name": "f5"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["buscar", "productos"],
+          "name": ["f", "5"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "search"
+      }
+    },
+    {
+      "id": "es-026",
+      "input": {
+        "tag": "input",
+        "label": "Código promocional",
+        "type": "text",
+        "name": "codigo"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["codigo", "promocional"],
+          "name": ["codigo"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "coupon"
+      }
+    },
+    {
+      "id": "es-027",
+      "input": {
+        "tag": "input",
+        "label": "Correo electrónico",
+        "type": "email",
+        "form": {
+          "text": "Suscríbete a nuestro boletín",
+          "submit": "Suscribirme",
+          "passwordFieldCount": 0
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["correo", "electronico"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "newsletter"
+      }
+    },
+    {
+      "id": "es-028",
+      "input": {
+        "tag": "input",
+        "label": "Cantidad",
+        "type": "number",
+        "name": "cantidad"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["cantidad"],
+          "name": ["cantidad"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "quantity"
+      }
+    },
+    {
+      "id": "es-029",
+      "input": {
+        "tag": "input",
+        "label": "Importe",
+        "type": "text",
+        "name": "importe"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["importe"],
+          "name": ["importe"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "amount"
+      }
+    },
+    {
+      "id": "es-030",
+      "input": {
+        "tag": "textarea",
+        "label": "Comentarios",
+        "name": "comentarios"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["comentarios"],
+          "name": ["comentarios"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "comment"
+      }
+    },
+    {
+      "id": "es-031",
+      "description": "Contains \"contraseña\" but asks for a code",
+      "input": {
+        "tag": "input",
+        "label": "Contraseña de un solo uso",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["contrasena", "de", "un", "solo", "uso"]
+        },
+        "kind": "totp",
+        "score": 105,
+        "veto": null
+      }
+    }
+  ]
+}
