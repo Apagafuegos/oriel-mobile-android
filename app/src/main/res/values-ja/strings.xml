@@ -164,8 +164,7 @@
     <string name="generator_new">パスワードを生成</string>
     <string name="new_password_for">%1$s の新しいパスワード</string>
     <string name="save_in">%1$s に保存</string>
-    <string name="fill_new_app">%1$s をアプリ「%2$s」に入力しますか？</string>
-    <string name="fill_new_site">%1$s を %2$s に入力しますか？</string>
+    <string name="fill_new">%1$s のログインを %2$s で使いますか？</string>
     <string name="nothing_to_fill">%1$s にはこのフォームに入力できるものがありません。</string>
     <string name="login_saved">Oriel に保存しました</string>
     <string name="password_updated">Oriel のパスワードを更新しました</string>

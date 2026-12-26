@@ -33,6 +33,7 @@ class FillViewModel @Inject constructor(
     private val vault: VaultGateway,
     private val callers: Callers,
     private val linked: LinkedApps,
+    private val saver: Saver,
     private val contents: Contents
 ) : ViewModel() {
     /** What to choose from. */
@@ -46,7 +47,7 @@ class FillViewModel @Inject constructor(
     }
 
     /** A question before something goes where it was not saved for. */
-    class Warning(val text: String, val action: String, val item: ListedItem)
+    class Warning(val text: String, val action: String, val item: ListedItem, val isWarning: Boolean = true)
 
     /** A new password. `replaces` is the login that it can be stored in at once. */
     class Making(val target: String, val maker: Maker, val replaces: ListedItem?)
@@ -132,18 +133,14 @@ class FillViewModel @Inject constructor(
             return if (isPlain) Warning(insecure, anyway, item) else null
         }
         if (callers.loginsOf(target).any { it.id == item.id }) return null
-        if (target is Target.Native) {
-            val question = context.getString(R.string.fill_new_app, item.name, name)
-            return Warning(question, context.getString(D.string.oriel_action_fill), item)
-        }
+        val question = context.getString(R.string.fill_new, item.name, name)
+        val new = Warning(question, context.getString(D.string.oriel_action_fill), item, isWarning = false)
+        if (target is Target.Native) return new
         // Saved for this website, but for its encrypted address.
         if (callers.guessesFor(target).any { it.id == item.id }) return Warning(insecure, anyway, item)
         val savedFor = item.addresses.firstOrNull()?.substringAfter("://")?.substringBefore('/')
-        val text = if (savedFor == null) {
-            context.getString(R.string.fill_new_site, item.name, name)
-        } else {
-            context.getString(D.string.oriel_fill_warn_origin_mismatch, savedFor, name)
-        }
+            ?: return new
+        val text = context.getString(D.string.oriel_fill_warn_origin_mismatch, savedFor, name)
         return Warning(text, anyway, item)
     }
 
@@ -190,6 +187,7 @@ class FillViewModel @Inject constructor(
         }
         val item = making.replaces?.takeIf { isReplacing }
         if (item == null) {
+            target?.let { saver.start(password, it) }
             finish()
         } else {
             confirmed(item) { isConfirmed ->

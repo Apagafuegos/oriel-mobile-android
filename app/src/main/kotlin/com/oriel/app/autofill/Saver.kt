@@ -56,6 +56,18 @@ class Saver @Inject constructor(
         synchronized(waiting) { waiting.remove(key) }
     }
 
+    /**
+     * Keeps a password that was just made. Not every form lets Android ask whether to save, and then
+     * nobody would know it. [save] adds the user name.
+     */
+    suspend fun start(password: String, target: Target) {
+        if (LinkedApps.keyOf(target) in linked.refused) return
+        val id = vault.save(draftOf(null, password, target), isConfirmed = false)
+        if (target is Target.Native) linked.link(target.app, id)
+        Toast.makeText(context, R.string.login_saved, Toast.LENGTH_SHORT).show()
+        scope.launch { vault.sync() }
+    }
+
     /** Fails with [Problem.ConfirmationNeeded] if it would have to look into a protected item. */
     suspend fun save(sent: SignIn, target: Target, isConfirmed: Boolean) {
         if (vault.state.value !is VaultState.Unlocked) throw VaultException(Problem.Locked)
@@ -72,9 +84,11 @@ class Saver @Inject constructor(
             }
 
             Saving.New -> {
+                val started = startedOf(own, sent)
                 // The user has just typed it into this app, so it belongs there.
-                val typed = (target as? Target.Native)?.let { typedElsewhere(sent) }
-                val id = typed ?: vault.save(draftOf(sent, target), isConfirmed = false)
+                val typed = if (started == null && target is Target.Native) typedElsewhere(sent) else null
+                val draft = started ?: draftOf(sent.username, sent.password, target)
+                val id = typed ?: vault.save(draft, isConfirmed = false)
                 if (target is Target.Native) linked.link(target.app, id)
                 if (typed == null) R.string.login_saved else R.string.already_saved
             }
@@ -96,6 +110,15 @@ class Saver @Inject constructor(
         }
     )
 
+    /** The login from [start], with the name of its user. */
+    private suspend fun startedOf(own: List<ListedItem>, sent: SignIn): Draft? {
+        val username = sent.username ?: return null
+        return own.filter { it.subtitle.isNullOrEmpty() && !it.needsConfirmation }
+            .find { savedOf(it, isConfirmed = false).password == sent.password }
+            ?.let { vault.draft(it.id, isConfirmed = false) }
+            ?.also { it[Input.Username] = username }
+    }
+
     /** The same login, which nobody has used in this app yet. */
     private suspend fun typedElsewhere(sent: SignIn): String? {
         if (sent.username == null) return null
@@ -104,19 +127,20 @@ class Saver @Inject constructor(
             .find { savedOf(it, isConfirmed = false).password == sent.password }?.id
     }
 
-    private fun draftOf(sent: SignIn, target: Target) = Draft.new(ItemKind.LOGIN).apply {
-        name = callers.nameOf(target)
-        this[Input.Username] = sent.username.orEmpty()
-        this[Input.Password] = sent.password
-        sites = listOf(
-            Site(
-                when (target) {
-                    is Target.Site -> target.origin
-                    is Target.Native -> Callers.addressOf(target.app)
-                }
+    private fun draftOf(username: String?, password: String, target: Target): Draft =
+        Draft.new(ItemKind.LOGIN).apply {
+            name = callers.nameOf(target)
+            this[Input.Username] = username.orEmpty()
+            this[Input.Password] = password
+            sites = listOf(
+                Site(
+                    when (target) {
+                        is Target.Site -> target.origin
+                        is Target.Native -> Callers.addressOf(target.app)
+                    }
+                )
             )
-        )
-    }
+        }
 
     private companion object {
         const val PASSWORD = "/data/login/password"

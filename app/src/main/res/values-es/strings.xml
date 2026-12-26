@@ -172,8 +172,7 @@
     <string name="generator_new">Generar una contraseña</string>
     <string name="new_password_for">Contraseña nueva para %1$s</string>
     <string name="save_in">Guardarla en %1$s</string>
-    <string name="fill_new_app">¿Rellenar %1$s en la app %2$s?</string>
-    <string name="fill_new_site">¿Rellenar %1$s en %2$s?</string>
+    <string name="fill_new">¿Usar tu inicio de sesión de %1$s en %2$s?</string>
     <string name="nothing_to_fill">%1$s no tiene nada para este formulario.</string>
     <string name="login_saved">Guardado en Oriel</string>
     <string name="password_updated">Contraseña actualizada en Oriel</string>

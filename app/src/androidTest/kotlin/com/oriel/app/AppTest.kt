@@ -254,7 +254,7 @@ class AppTest {
         type("Name", "Book Club")
         type("Username", "jane.reads")
         pressIcon("Generator")
-        waitFor("Use this password")
+        waitFor("Done")
         picture("generator")
         press("Passphrase")
         waitFor("Number of words")

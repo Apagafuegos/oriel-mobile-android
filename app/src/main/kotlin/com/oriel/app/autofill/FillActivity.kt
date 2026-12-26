@@ -94,7 +94,8 @@ class FillActivity : QuickActivity() {
             AskDialog(
                 question = it.text,
                 action = it.action,
-                losesSomething = false,
+                detail = it.item.secondLine,
+                isWarning = it.isWarning,
                 onCancel = model::refuse,
                 onConfirm = model::accept
             )

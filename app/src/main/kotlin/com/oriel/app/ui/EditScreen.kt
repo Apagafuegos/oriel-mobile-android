@@ -293,14 +293,17 @@ private fun ColumnScope.Password(form: ItemForm, state: TextFieldState, label: S
         exit = shrinkVertically(Motion.small()) + fadeOut(Motion.leave())
     ) {
         last?.let {
-            Making(it) { form.maker = null }
+            Making(it, stringResource(if (it.isLive) R.string.done else R.string.generator_use)) {
+                it.use()
+                form.maker = null
+            }
         }
     }
 }
 
 /** The generator, with a button that takes what it has made. */
 @Composable
-fun Making(maker: Maker, onUse: () -> Unit) = Group {
+fun Making(maker: Maker, action: String = stringResource(R.string.generator_use), onUse: () -> Unit) = Group {
     val options = maker.options
     val place = remember { BringIntoViewRequester() }
     LaunchedEffect(maker) {
@@ -366,7 +369,7 @@ fun Making(maker: Maker, onUse: () -> Unit) = Group {
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-        ) { Text(stringResource(R.string.generator_use)) }
+        ) { Text(action) }
     }
 }
 
@@ -557,21 +560,25 @@ private val Input.label
         Input.PublicKey -> R.string.field_public_key
     }
 
-/** Before something that cannot be taken back. */
+/** Before something that cannot be taken back, or that goes to somebody new. */
 @Composable
 fun AskDialog(
     question: String,
     action: String,
     onCancel: () -> Unit,
     otherwise: String = stringResource(D.string.oriel_action_cancel),
-    losesSomething: Boolean = true,
+    detail: String? = null,
+    isWarning: Boolean = true,
     onConfirm: () -> Unit
 ) = AlertDialog(
     onDismissRequest = onCancel,
     title = { Text(question) },
+    text = detail?.let { { Text(it) } },
     confirmButton = {
-        TextButton(onClick = onConfirm) {
-            Text(action, color = if (losesSomething) Oriel.colors.statusDangerFg else Color.Unspecified)
+        if (isWarning) {
+            TextButton(onClick = onConfirm) { Text(action, color = Oriel.colors.statusDangerFg) }
+        } else {
+            Button(onClick = onConfirm, shape = RoundedCornerShape(OrielTokens.Radius.md)) { Text(action) }
         }
     },
     dismissButton = {

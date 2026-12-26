@@ -162,7 +162,7 @@ class AutofillTest {
         named("Tidepool")
         picture("autofill-choose")
         named("Tidepool").click()
-        find(By.textStartsWith("Fill Tidepool into the app Tidepool Shop?"))
+        find(By.text("Use your Tidepool login in Tidepool Shop?"))
         picture("autofill-new-app")
         named("Fill").click()
         find(By.text("jane@tidepool.example"))
@@ -204,18 +204,22 @@ class AutofillTest {
     @Test
     fun makesAPasswordForANewAccount() {
         openShop(isNew = true)
-        find(By.hint("Email")).text = "jane@tidepool.example"
         find(By.hint("New password")).click()
+        suggestion("Generate a password")
+        find(By.hint("Email")).text = "jane@tidepool.example"
         suggestion("Generate a password").click()
         named("Use this password")
         picture("autofill-generate")
         named("Use this password").click()
         device.wait(Until.gone(By.text("Use this password")), TIMEOUT_MS)
-        named("Sign up").click()
-        find(By.textStartsWith("Hello jane@tidepool.example "))
-        find(By.res("android:id/autofill_save_yes")).click()
+        // It is already kept, also if Android never asks.
         waitUntil { vault.items.value.size == 1 }
-        assertEquals(20, passwordOf(vault.items.value.single().id).length)
+        val made = vault.items.value.single()
+        assertEquals(20, passwordOf(made.id).length)
+        named("Sign up").click()
+        find(By.res("android:id/autofill_save_yes")).click()
+        waitUntil { vault.items.value.single().subtitle == "jane@tidepool.example" }
+        assertEquals(made.id, vault.items.value.single().id)
     }
 
     @Test

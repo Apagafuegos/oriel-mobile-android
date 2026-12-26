@@ -168,8 +168,7 @@
     <string name="generator_new">Passwort erzeugen</string>
     <string name="new_password_for">Neues Passwort für %1$s</string>
     <string name="save_in">In %1$s speichern</string>
-    <string name="fill_new_app">%1$s in die App %2$s einfügen?</string>
-    <string name="fill_new_site">%1$s in %2$s einfügen?</string>
+    <string name="fill_new">Zugangsdaten für %1$s in %2$s verwenden?</string>
     <string name="nothing_to_fill">%1$s enthält nichts für dieses Formular.</string>
     <string name="login_saved">In Oriel gespeichert</string>
     <string name="password_updated">Passwort in Oriel aktualisiert</string>

@@ -125,7 +125,8 @@ class ItemForm(
 }
 
 /**
- * The generator. The field always has what it shows, so that saving never stores another password.
+ * The generator. A field that was empty has what it shows. A password that is already there stays
+ * until the user takes the new one.
  */
 class Maker(private val field: TextFieldState) {
     data class Options(
@@ -143,9 +144,10 @@ class Maker(private val field: TextFieldState) {
         private set
 
     private val before = field.text.toString()
+    val isLive = before.isEmpty()
 
     init {
-        fill(made)
+        show()
     }
 
     fun change(options: Options) {
@@ -155,11 +157,19 @@ class Maker(private val field: TextFieldState) {
 
     fun again() {
         made = make()
-        fill(made)
+        show()
+    }
+
+    fun use() {
+        if (!isLive) fill(made)
     }
 
     fun undo() {
-        if (field.text.contentEquals(made)) fill(before)
+        if (isLive && field.text.contentEquals(made)) fill(before)
+    }
+
+    private fun show() {
+        if (isLive) fill(made)
     }
 
     private fun fill(text: String) = field.setTextAndPlaceCursorAtEnd(text)

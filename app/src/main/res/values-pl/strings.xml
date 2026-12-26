@@ -176,8 +176,7 @@
     <string name="generator_new">Wygeneruj hasło</string>
     <string name="new_password_for">Nowe hasło do %1$s</string>
     <string name="save_in">Zapisz je w %1$s</string>
-    <string name="fill_new_app">Wypełnić %1$s w aplikacji %2$s?</string>
-    <string name="fill_new_site">Wypełnić %1$s w %2$s?</string>
+    <string name="fill_new">Użyć danych logowania %1$s w %2$s?</string>
     <string name="nothing_to_fill">%1$s nie ma nic do tego formularza.</string>
     <string name="login_saved">Zapisano w Oriel</string>
     <string name="password_updated">Zaktualizowano hasło w Oriel</string>
