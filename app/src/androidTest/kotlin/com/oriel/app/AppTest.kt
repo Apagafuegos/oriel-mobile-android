@@ -417,8 +417,8 @@ class AppTest {
             pressIcon("Generator")
             waitFor("Use this password")
             picture("generator-dark")
+            // Nobody took the new password, so there is nothing to discard.
             pressIcon("Cancel")
-            press("Discard")
             waitFor("Changed on")
             shell("settings put system font_scale 2.0")
             Thread.sleep(AWAY_MS)
@@ -430,7 +430,7 @@ class AppTest {
             pressIcon("New item")
             press("Login")
             pressIcon("Generator")
-            waitFor("Use this password")
+            waitFor("Done")
             picture("generator-large")
             pressIcon("Cancel")
             picture("discard-large")

@@ -47,7 +47,14 @@ class FillViewModel @Inject constructor(
     }
 
     /** A question before something goes where it was not saved for. */
-    class Warning(val text: String, val action: String, val item: ListedItem, val isWarning: Boolean = true)
+    class Warning(
+        val text: String,
+        val action: String,
+        val item: ListedItem,
+        val isWarning: Boolean = true,
+        /** Any app can have any name, but not this. */
+        val appId: String? = null
+    )
 
     /** A new password. `replaces` is the login that it can be stored in at once. */
     class Making(val target: String, val maker: Maker, val replaces: ListedItem?)
@@ -134,7 +141,8 @@ class FillViewModel @Inject constructor(
         }
         if (callers.loginsOf(target).any { it.id == item.id }) return null
         val question = context.getString(R.string.fill_new, item.name, name)
-        val new = Warning(question, context.getString(D.string.oriel_action_fill), item, isWarning = false)
+        val appId = (target as? Target.Native)?.app?.packageName
+        val new = Warning(question, context.getString(D.string.oriel_action_fill), item, false, appId)
         if (target is Target.Native) return new
         // Saved for this website, but for its encrypted address.
         if (callers.guessesFor(target).any { it.id == item.id }) return Warning(insecure, anyway, item)

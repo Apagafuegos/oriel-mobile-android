@@ -204,9 +204,11 @@ class AutofillTest {
     @Test
     fun makesAPasswordForANewAccount() {
         openShop(isNew = true)
-        find(By.hint("New password")).click()
-        suggestion("Generate a password")
+        // Typing closes the list of Android, so the password comes last.
+        find(By.hint("Email")).click()
+        Thread.sleep(PICTURE_DELAY_MS)
         find(By.hint("Email")).text = "jane@tidepool.example"
+        find(By.hint("New password")).click()
         suggestion("Generate a password").click()
         named("Use this password")
         picture("autofill-generate")
