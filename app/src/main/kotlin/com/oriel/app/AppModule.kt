@@ -2,6 +2,7 @@ package com.oriel.app
 
 import android.content.Context
 import android.os.Build
+import com.oriel.app.autofill.LinkedApps
 import com.oriel.security.BiometricUnlock
 import com.oriel.security.DeviceSealer
 import com.oriel.security.PinUnlock
@@ -45,6 +46,10 @@ object AppModule {
     @Provides
     @Singleton
     fun pin(vault: VaultGateway) = PinUnlock(vault, needsHardware)
+
+    @Provides
+    @Singleton
+    fun linkedApps(vault: VaultGateway) = LinkedApps(vault.unlockDirectory, DeviceSealer())
 
     @Provides
     @Singleton

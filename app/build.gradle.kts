@@ -15,8 +15,8 @@ android {
         applicationId = "com.oriel.app"
         minSdk = 29
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
@@ -73,6 +73,7 @@ android {
 configurations.configureEach { resolutionStrategy.force(libs.kotlin.metadata) }
 
 dependencies {
+    implementation(project(":core:autofill"))
     implementation(project(":core:security"))
     implementation(project(":core:vault"))
     implementation(libs.oriel.design)
@@ -85,10 +86,14 @@ dependencies {
     implementation(libs.lifecycle.compose)
     implementation(libs.lifecycle.process)
     implementation(libs.core.ktx)
+    implementation(libs.autofill)
+    implementation(libs.credentials)
+    implementation(libs.okhttp)
 
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.test)
     androidTestImplementation(libs.test.junit)
     androidTestImplementation(libs.test.runner)
+    androidTestImplementation(libs.test.uiautomator)
     debugImplementation(libs.compose.test.manifest)
 }

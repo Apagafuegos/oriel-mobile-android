@@ -17,6 +17,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.PlatformTextInputMethodRequest
@@ -49,7 +50,11 @@ fun OrielTextStyle.toTextStyle() = TextStyle(
 )
 
 @Composable
-fun OrielTheme(content: @Composable () -> Unit) {
+fun OrielTheme(
+    /** Without one, what is behind the window stays visible. */
+    hasGround: Boolean = true,
+    content: @Composable () -> Unit
+) {
     val colors = when {
         hasHighContrast(LocalContext.current) -> OrielTokens.highContrast
         isSystemInDarkTheme() -> OrielTokens.dark
@@ -57,7 +62,7 @@ fun OrielTheme(content: @Composable () -> Unit) {
     }
     CompositionLocalProvider(LocalColors provides colors) {
         MaterialTheme(colorScheme = colors.toScheme(), shapes = shapes, typography = typography) {
-            Surface(color = colors.surfaceBase, contentColor = colors.textDefault) {
+            Surface(color = if (hasGround) colors.surfaceBase else Color.Transparent, contentColor = colors.textDefault) {
                 WithoutLearning(content)
             }
         }

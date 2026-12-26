@@ -105,6 +105,16 @@ class Draft private constructor(
         get() = item.text("folder_id").ifEmpty { null }
         set(value) = item.putText("folder_id", value.orEmpty())
 
+    var isFavorite: Boolean
+        get() = item.optBoolean("favorite")
+        set(value) {
+            item.put("favorite", value)
+        }
+
+    var tags: List<String>
+        get() = item.strings("tags")
+        set(value) = item.putList("tags", value)
+
     /** Asks for the master password before it shows a secret. */
     var isProtected: Boolean
         get() = item.optBoolean("reprompt")
@@ -113,8 +123,7 @@ class Draft private constructor(
         }
 
     operator fun get(input: Input): String = if (input == Input.AllowedSites) {
-        val all = data.optJSONArray(input.key) ?: JSONArray()
-        (0 until all.length()).joinToString("\n") { all.getString(it) }
+        data.strings(input.key).joinToString("\n")
     } else {
         data.text(input.key)
     }
@@ -285,6 +294,11 @@ private fun JSONObject.text(key: String) = if (isNull(key)) "" else getString(ke
 private fun JSONObject.putText(key: String, value: String) {
     if (value == text(key)) return
     if (value.isEmpty()) remove(key) else put(key, value)
+}
+
+private fun JSONObject.strings(key: String): List<String> {
+    val all = optJSONArray(key) ?: return emptyList()
+    return (0 until all.length()).map(all::getString)
 }
 
 private fun JSONObject.objects(key: String): List<JSONObject> {

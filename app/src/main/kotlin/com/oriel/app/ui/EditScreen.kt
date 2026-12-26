@@ -295,8 +295,9 @@ private fun ColumnScope.Password(form: ItemForm, state: TextFieldState, label: S
     }
 }
 
+/** The generator, with a button that takes what it has made. */
 @Composable
-private fun Making(maker: Maker, onUse: () -> Unit) = Group {
+fun Making(maker: Maker, onUse: () -> Unit) = Group {
     val options = maker.options
     val place = remember { BringIntoViewRequester() }
     LaunchedEffect(maker) {

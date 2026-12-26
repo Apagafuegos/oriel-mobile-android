@@ -287,7 +287,7 @@ private fun Syncing() {
 }
 
 @Composable
-private fun SearchBar(query: String, onSearch: (String) -> Unit) = TextField(
+fun SearchBar(query: String, onSearch: (String) -> Unit) = TextField(
     value = query,
     onValueChange = onSearch,
     placeholder = { Text(stringResource(R.string.search)) },
@@ -570,7 +570,7 @@ private fun ItemRow(
 }
 
 /** The user name. The site, if there is none. */
-private val ListedItem.secondLine: String?
+val ListedItem.secondLine: String?
     get() = subtitle?.takeIf { it.isNotEmpty() && it != name }?.replace("*", "•• ")
         ?: addresses.firstNotNullOfOrNull(Logos::hostOf)?.removePrefix("www.")?.takeIf { it != name }
 

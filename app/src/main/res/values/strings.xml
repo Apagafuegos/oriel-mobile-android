@@ -170,4 +170,18 @@
     <string name="generator_symbols">Symbols</string>
     <string name="generator_again">Generate another one</string>
     <string name="generator_use">Use this password</string>
+
+    <!-- Autofill -->
+    <string name="search_vault">Search in Oriel</string>
+    <string name="suggestions">Suggestions</string>
+    <string name="all_logins">All logins</string>
+    <string name="generator_new">Generate a password</string>
+    <string name="new_password_for">New password for %1$s</string>
+    <string name="save_in">Save it in %1$s</string>
+    <string name="fill_new_app">Fill %1$s into the app %2$s? Oriel suggests it there from now on.</string>
+    <string name="fill_new_site">Fill %1$s into %2$s?</string>
+    <string name="nothing_to_fill">%1$s has nothing for this form.</string>
+    <string name="login_saved">Saved in Oriel</string>
+    <string name="password_updated">Password updated in Oriel</string>
+    <string name="already_saved">Already in Oriel</string>
 </resources>

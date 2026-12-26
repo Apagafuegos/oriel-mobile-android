@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The panes of the logo, without room around them. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="23"
+    android:viewportHeight="23">
+    <group android:translateX="-4.5" android:translateY="-4.5">
+        <path
+            android:fillAlpha="0.6"
+            android:fillColor="#FFFFFF"
+            android:pathData="M4.5 11.3 11 7.4v17.2l-6.5-3.9z" />
+        <path
+            android:fillAlpha="0.6"
+            android:fillColor="#FFFFFF"
+            android:pathData="M27.5 11.3 21 7.4v17.2l6.5-3.9z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M12.5 6.8h7v18.4h-7z" />
+    </group>
+</vector>

@@ -128,7 +128,9 @@ fun VaultScreens(vault: VaultState.Unlocked, model: VaultViewModel = hiltViewMod
                 .navigationBarsPadding()
         )
     }
-    confirmation?.let { ConfirmDialog(it, model) }
+    confirmation?.let {
+        ConfirmDialog(it, model::confirm, model::clearError, model::cancelConfirmation)
+    }
 }
 
 /** An item grows out of its place in the list. The other screens come from the side. */

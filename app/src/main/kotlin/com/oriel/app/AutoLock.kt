@@ -58,14 +58,16 @@ class AutoLock @Inject constructor(
 
     override fun onStart(owner: LifecycleOwner) {
         timer?.cancel()
-        val left = leftAt ?: return
+        if (leftAt == null) return
+        if (!lockIfLate()) scope.launch { vault.sync() }
         leftAt = null
-        // The system may have stopped the timer together with the app.
-        val lockAfter = settings.current.value.lockAfter.toMillis()
-        if (SystemClock.elapsedRealtime() - left >= lockAfter) {
-            vault.lock()
-        } else {
-            scope.launch { vault.sync() }
-        }
+    }
+
+    /** The system may have stopped the timer together with the app. */
+    fun lockIfLate(): Boolean {
+        val left = leftAt ?: return false
+        val isLate = SystemClock.elapsedRealtime() - left >= settings.current.value.lockAfter.toMillis()
+        if (isLate) vault.lock()
+        return isLate
     }
 }

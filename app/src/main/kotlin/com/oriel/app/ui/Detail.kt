@@ -511,15 +511,20 @@ private const val EXPIRY_MONTH = "exp_month"
 private const val EXPIRY = "expiry"
 
 @Composable
-fun ConfirmDialog(asked: VaultViewModel.Confirmation, model: VaultViewModel) {
+fun ConfirmDialog(
+    asked: VaultViewModel.Confirmation,
+    onConfirm: (password: ByteArray) -> Unit,
+    onTyping: () -> Unit,
+    onCancel: () -> Unit
+) {
     val password = remember { TextFieldState() }
-    OnTyping(password, action = model::clearError)
+    OnTyping(password, action = onTyping)
 
     fun submit() {
-        if (password.text.isNotEmpty()) model.confirm(password.toBytes())
+        if (password.text.isNotEmpty()) onConfirm(password.toBytes())
     }
     AlertDialog(
-        onDismissRequest = model::cancelConfirmation,
+        onDismissRequest = onCancel,
         title = { Text(stringResource(D.string.oriel_reprompt_title)) },
         text = {
             Column(
@@ -543,9 +548,7 @@ fun ConfirmDialog(asked: VaultViewModel.Confirmation, model: VaultViewModel) {
             }
         },
         dismissButton = {
-            TextButton(onClick = model::cancelConfirmation) {
-                Text(stringResource(D.string.oriel_action_cancel))
-            }
+            TextButton(onClick = onCancel) { Text(stringResource(D.string.oriel_action_cancel)) }
         }
     )
 }
