@@ -1,0 +1,587 @@
+{
+  "schemaVersion": 1,
+  "locale": "it",
+  "vectors": [
+    {
+      "id": "it-001",
+      "input": {
+        "tag": "input",
+        "label": "Nome utente",
+        "type": "text",
+        "name": "f1",
+        "form": {
+          "precedesPassword": true,
+          "submit": "Accedi",
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["nome", "utente"],
+          "name": ["f", "1"]
+        },
+        "kind": "username",
+        "score": 85,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-002",
+      "input": {
+        "tag": "input",
+        "label": "Password",
+        "type": "password",
+        "name": "f2",
+        "form": {
+          "passwordFieldCount": 1,
+          "submit": "Accedi"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["password"],
+          "name": ["f", "2"]
+        },
+        "kind": "currentPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-003",
+      "input": {
+        "tag": "input",
+        "label": "Indirizzo e-mail",
+        "type": "email",
+        "name": "f3"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["indirizzo", "e", "mail"],
+          "name": ["f", "3"]
+        },
+        "kind": "email",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-004",
+      "input": {
+        "tag": "input",
+        "label": "Posta elettronica",
+        "type": "text",
+        "name": "email"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["posta", "elettronica"],
+          "name": ["email"]
+        },
+        "kind": "email",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-005",
+      "input": {
+        "tag": "input",
+        "label": "Scegli una password",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 0,
+          "submit": "Registrati"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["scegli", "una", "password"]
+        },
+        "kind": "newPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-006",
+      "input": {
+        "tag": "input",
+        "label": "Ripeti la password",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 1,
+          "submit": "Registrati"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ripeti", "la", "password"]
+        },
+        "kind": "confirmPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-007",
+      "input": {
+        "tag": "input",
+        "label": "Vecchia password",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 0,
+          "submit": "Cambia password"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["vecchia", "password"]
+        },
+        "kind": "currentPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-008",
+      "input": {
+        "tag": "input",
+        "label": "Nuova password",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 1,
+          "submit": "Cambia password"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["nuova", "password"]
+        },
+        "kind": "newPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-009",
+      "input": {
+        "tag": "input",
+        "label": "Codice di verifica",
+        "type": "text",
+        "inputmode": "numeric",
+        "maxlength": 6
+      },
+      "expected": {
+        "tokens": {
+          "label": ["codice", "di", "verifica"]
+        },
+        "kind": "totp",
+        "score": 65,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-010",
+      "input": {
+        "tag": "input",
+        "label": "Numero di cellulare",
+        "type": "tel",
+        "name": "cellulare"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["numero", "di", "cellulare"],
+          "name": ["cellulare"]
+        },
+        "kind": "phone",
+        "score": 110,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-011",
+      "input": {
+        "tag": "input",
+        "label": "Intestatario della carta",
+        "type": "text",
+        "name": "intestatario"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["intestatario", "della", "carta"],
+          "name": ["intestatario"]
+        },
+        "kind": "cardholder",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-012",
+      "input": {
+        "tag": "input",
+        "label": "Numero della carta",
+        "type": "text",
+        "name": "numero_carta"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["numero", "della", "carta"],
+          "name": ["numero", "carta"]
+        },
+        "kind": "cardNumber",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-013",
+      "input": {
+        "tag": "input",
+        "label": "Data di scadenza",
+        "type": "text",
+        "name": "scadenza"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["data", "di", "scadenza"],
+          "name": ["scadenza"]
+        },
+        "kind": "cardExpCombined",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-014",
+      "input": {
+        "tag": "input",
+        "label": "Codice di sicurezza",
+        "type": "text",
+        "name": "cvc"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["codice", "di", "sicurezza"],
+          "name": ["cvc"]
+        },
+        "kind": "cardCvv",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-015",
+      "input": {
+        "tag": "input",
+        "label": "Nome",
+        "type": "text",
+        "name": "nome"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["nome"],
+          "name": ["nome"]
+        },
+        "kind": "givenName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-016",
+      "input": {
+        "tag": "input",
+        "label": "Cognome",
+        "type": "text",
+        "name": "cognome"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["cognome"],
+          "name": ["cognome"]
+        },
+        "kind": "familyName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-017",
+      "input": {
+        "tag": "input",
+        "label": "Nome e cognome",
+        "type": "text",
+        "name": "nominativo"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["nome", "e", "cognome"],
+          "name": ["nominativo"]
+        },
+        "kind": "fullName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-018",
+      "input": {
+        "tag": "input",
+        "label": "Ragione sociale",
+        "type": "text",
+        "name": "ragioneSociale"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ragione", "sociale"],
+          "name": ["ragione", "sociale"]
+        },
+        "kind": "company",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-019",
+      "input": {
+        "tag": "input",
+        "label": "Indirizzo",
+        "type": "text",
+        "name": "indirizzo"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["indirizzo"],
+          "name": ["indirizzo"]
+        },
+        "kind": "addressLine1",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-020",
+      "input": {
+        "tag": "input",
+        "label": "Città",
+        "type": "text",
+        "name": "citta"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["citta"],
+          "name": ["citta"]
+        },
+        "kind": "city",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-021",
+      "input": {
+        "tag": "select",
+        "label": "Provincia",
+        "name": "provincia"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["provincia"],
+          "name": ["provincia"]
+        },
+        "kind": "region",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-022",
+      "input": {
+        "tag": "input",
+        "label": "CAP",
+        "type": "text",
+        "name": "cap"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["cap"],
+          "name": ["cap"]
+        },
+        "kind": "postalCode",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-023",
+      "input": {
+        "tag": "input",
+        "label": "Codice fiscale",
+        "type": "text",
+        "name": "codiceFiscale"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["codice", "fiscale"],
+          "name": ["codice", "fiscale"]
+        },
+        "kind": "nationalId",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-024",
+      "input": {
+        "tag": "input",
+        "label": "Inserisci il tuo codice",
+        "type": "text",
+        "name": "codice"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["inserisci", "il", "tuo", "codice"],
+          "name": ["codice"]
+        },
+        "kind": null,
+        "score": 24,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-025",
+      "input": {
+        "tag": "input",
+        "label": "Accetto le condizioni",
+        "type": "text",
+        "name": "condizioni"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["accetto", "le", "condizioni"],
+          "name": ["condizioni"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": null
+      }
+    },
+    {
+      "id": "it-026",
+      "input": {
+        "tag": "input",
+        "label": "Cerca nel sito",
+        "type": "text",
+        "name": "f4"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["cerca", "nel", "sito"],
+          "name": ["f", "4"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "search"
+      }
+    },
+    {
+      "id": "it-027",
+      "input": {
+        "tag": "input",
+        "label": "Codice sconto",
+        "type": "text",
+        "name": "codice"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["codice", "sconto"],
+          "name": ["codice"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "coupon"
+      }
+    },
+    {
+      "id": "it-028",
+      "description": "\"Iscriviti\" also signs up, but this form asks for no password",
+      "input": {
+        "tag": "input",
+        "label": "Email",
+        "type": "email",
+        "form": {
+          "text": "Iscriviti alla newsletter",
+          "submit": "Iscriviti",
+          "passwordFieldCount": 0
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["email"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "newsletter"
+      }
+    },
+    {
+      "id": "it-029",
+      "input": {
+        "tag": "input",
+        "label": "Quantità",
+        "type": "number",
+        "name": "quantita"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["quantita"],
+          "name": ["quantita"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "quantity"
+      }
+    },
+    {
+      "id": "it-030",
+      "input": {
+        "tag": "input",
+        "label": "Importo",
+        "type": "text",
+        "name": "importo"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["importo"],
+          "name": ["importo"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "amount"
+      }
+    },
+    {
+      "id": "it-031",
+      "input": {
+        "tag": "textarea",
+        "label": "Messaggio",
+        "name": "messaggio"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["messaggio"],
+          "name": ["messaggio"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "comment"
+      }
+    }
+  ]
+}

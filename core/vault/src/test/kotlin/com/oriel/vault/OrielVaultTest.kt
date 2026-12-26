@@ -1,10 +1,15 @@
 package com.oriel.vault
 
 import java.io.File
+import java.security.KeyFactory
+import java.security.Signature
+import java.security.spec.X509EncodedKeySpec
+import java.util.Base64
 import java.util.UUID
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -166,6 +171,64 @@ class OrielVaultTest {
         assertEquals("second password", first.draft(id, isConfirmed = true)[Input.Password])
         first.lock()
         assertTrue(first.items.value.isEmpty() && first.trash.value.isEmpty())
+    }
+
+    @Test
+    fun findsLoginsAndPasskeysForASite() = runBlocking {
+        val vault = phone()
+        vault.register(server, email, password())
+        val draft = Draft.new(ItemKind.LOGIN)
+        draft.name = "Mail"
+        draft[Input.Username] = "jane"
+        draft[Input.Password] = "tidal-otter"
+        draft.sites = listOf(Site("https://mail.example"), Site("androidapp://com.example.mail"))
+        draft.isFavorite = true
+        draft.tags = listOf("work")
+        val id = vault.save(draft, isConfirmed = false)
+        val item = vault.items.value.single()
+        assertTrue(item.isFavorite && item.tags == listOf("work"))
+        assertEquals(listOf("work"), vault.draft(id, false).tags)
+
+        assertEquals(id, vault.matches("https://login.mail.example").single().item.id)
+        assertEquals(id, vault.matches("androidapp://com.example.mail").single().item.id)
+        assertTrue(vault.matches("http://mail.example").single().isDowngrade)
+        assertTrue(vault.matches("https://mail.example.evil.test").isEmpty())
+
+        // As from a browser that keeps the rest of the request to itself.
+        val hash = Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(32) { 7 })
+        val made = JSONObject(
+            vault.createPasskey(
+                id,
+                "https://mail.example",
+                """{"origin": "https://mail.example", "rp_id": "mail.example", "rp_name": "Mail",
+                    "user_handle": "AQID", "user_name": "jane", "user_display_name": "Jane",
+                    "algorithms": [-7], "challenge": "", "client_data_hash": "$hash",
+                    "cross_origin": false, "user_verified": true, "discoverable": true}"""
+            )
+        )
+        val passkey = vault.passkeys("mail.example", emptyList()).single()
+        assertEquals(made.getString("credential_id"), passkey.credentialId)
+        assertEquals(id, passkey.itemId)
+        assertTrue(vault.passkeys("other.example", emptyList()).isEmpty())
+        val used = JSONObject(
+            vault.usePasskey(
+                id,
+                passkey.credentialId,
+                """{"origin": "https://mail.example", "rp_id": "mail.example", "challenge": "",
+                    "client_data_hash": "$hash", "cross_origin": false, "allow_credentials": [],
+                    "user_verified": true}"""
+            )
+        )
+        val signed = Base64.getUrlDecoder().decode(used.getString("authenticator_data")) +
+            ByteArray(32) { 7 }
+        val key = KeyFactory.getInstance("EC").generatePublic(
+            X509EncodedKeySpec(Base64.getUrlDecoder().decode(made.getString("public_key")))
+        )
+        val check = Signature.getInstance("SHA256withECDSA").apply {
+            initVerify(key)
+            update(signed)
+        }
+        assertTrue(check.verify(Base64.getUrlDecoder().decode(used.getString("signature"))))
     }
 
     @Test

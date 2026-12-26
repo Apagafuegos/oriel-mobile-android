@@ -1,6 +1,7 @@
 package com.oriel.app.ui
 
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -45,6 +46,11 @@ class ItemForm(
     val sites = mutableStateListOf<SiteEntry>()
     val fields = mutableStateListOf<FieldEntry>()
     var folderId by mutableStateOf(draft.folderId)
+    var isFavorite by mutableStateOf(draft.isFavorite)
+    val tags = mutableStateListOf<String>().apply { addAll(draft.tags) }
+
+    /** One that is being typed. */
+    val newTag = TextFieldState()
     var isProtected by mutableStateOf(draft.isProtected)
     var maker by mutableStateOf<Maker?>(null)
 
@@ -68,6 +74,13 @@ class ItemForm(
     fun addSite() = sites.add(SiteEntry(Site("")))
 
     fun addField() = fields.add(FieldEntry(CustomField("", CustomKind.Text, "")))
+
+    /** Takes what was typed as a tag. */
+    fun addTag() {
+        val tag = newTag.text.toString().trim()
+        if (tag.isNotEmpty() && tag !in tags) tags += tag
+        newTag.clearText()
+    }
 
     val isChanged get() = !entered().hasSameContentAs(draft)
 
@@ -100,6 +113,8 @@ class ItemForm(
         for ((input, state) in inputs) it[input] = state.text.toString()
         it.notes = notes.text.toString()
         it.folderId = folderId
+        if (isFavorite != it.isFavorite) it.isFavorite = isFavorite
+        it.tags = (tags + newTag.text.toString().trim()).filter(String::isNotEmpty).distinct()
         if (isProtected != it.isProtected) it.isProtected = isProtected
         if (kind == ItemKind.LOGIN) {
             it.sites = sites.map(SiteEntry::entered).filter { site -> site.address.isNotEmpty() }
@@ -110,7 +125,8 @@ class ItemForm(
 }
 
 /**
- * The generator. The field always has what it shows, so that saving never stores another password.
+ * The generator. A field that was empty has what it shows. A password that is already there stays
+ * until the user takes the new one.
  */
 class Maker(private val field: TextFieldState) {
     data class Options(
@@ -128,9 +144,10 @@ class Maker(private val field: TextFieldState) {
         private set
 
     private val before = field.text.toString()
+    val isLive = before.isEmpty()
 
     init {
-        fill(made)
+        show()
     }
 
     fun change(options: Options) {
@@ -140,11 +157,19 @@ class Maker(private val field: TextFieldState) {
 
     fun again() {
         made = make()
-        fill(made)
+        show()
+    }
+
+    fun use() {
+        if (!isLive) fill(made)
     }
 
     fun undo() {
-        if (field.text.contentEquals(made)) fill(before)
+        if (isLive && field.text.contentEquals(made)) fill(before)
+    }
+
+    private fun show() {
+        if (isLive) fill(made)
     }
 
     private fun fill(text: String) = field.setTextAndPlaceCursorAtEnd(text)

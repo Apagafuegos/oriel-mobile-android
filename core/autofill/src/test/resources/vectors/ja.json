@@ -1,0 +1,654 @@
+{
+  "schemaVersion": 1,
+  "locale": "ja",
+  "vectors": [
+    {
+      "id": "ja-001",
+      "input": {
+        "tag": "input",
+        "label": "ユーザー名",
+        "type": "text",
+        "name": "f1",
+        "form": {
+          "precedesPassword": true,
+          "submit": "ログイン",
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ユーザー名"],
+          "name": ["f", "1"]
+        },
+        "kind": "username",
+        "score": 85,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-002",
+      "input": {
+        "tag": "input",
+        "label": "ログインIDを入力",
+        "type": "text",
+        "name": "f1",
+        "form": {
+          "precedesPassword": true,
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ログイン", "id", "を入力"],
+          "name": ["f", "1"]
+        },
+        "kind": "username",
+        "score": 70,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-003",
+      "description": "No separators around the keyword",
+      "input": {
+        "tag": "input",
+        "label": "ログインパスワードを入力",
+        "type": "password",
+        "name": "f2",
+        "form": {
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ログインパスワードを入力"],
+          "name": ["f", "2"]
+        },
+        "kind": "currentPassword",
+        "score": 105,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-004",
+      "description": "Half-width katakana",
+      "input": {
+        "tag": "input",
+        "label": "ﾊﾟｽﾜｰﾄﾞ",
+        "type": "password",
+        "name": "f2",
+        "form": {
+          "passwordFieldCount": 1,
+          "submit": "ログイン"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["パスワード"],
+          "name": ["f", "2"]
+        },
+        "kind": "currentPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-005",
+      "input": {
+        "tag": "input",
+        "label": "メールアドレス",
+        "type": "email",
+        "name": "f3"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["メールアドレス"],
+          "name": ["f", "3"]
+        },
+        "kind": "email",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-006",
+      "input": {
+        "tag": "input",
+        "label": "新しいパスワード",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 1,
+          "submit": "パスワードを変更"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["新しいパスワード"]
+        },
+        "kind": "newPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-007",
+      "input": {
+        "tag": "input",
+        "label": "パスワード（確認用）",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 1,
+          "submit": "新規登録"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["パスワード", "確認用"]
+        },
+        "kind": "confirmPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-008",
+      "input": {
+        "tag": "input",
+        "label": "現在のパスワード",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 0,
+          "submit": "パスワードを変更"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["現在のパスワード"]
+        },
+        "kind": "currentPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-009",
+      "input": {
+        "tag": "input",
+        "label": "パスワード",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 0,
+          "submit": "会員登録"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["パスワード"]
+        },
+        "kind": "newPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-010",
+      "input": {
+        "tag": "input",
+        "label": "認証コード",
+        "type": "text",
+        "inputmode": "numeric",
+        "maxlength": 6
+      },
+      "expected": {
+        "tokens": {
+          "label": ["認証コード"]
+        },
+        "kind": "totp",
+        "score": 65,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-011",
+      "description": "Contains \"パスワード\" but asks for a code",
+      "input": {
+        "tag": "input",
+        "label": "ワンタイムパスワード",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ワンタイムパスワード"]
+        },
+        "kind": "totp",
+        "score": 105,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-012",
+      "input": {
+        "tag": "input",
+        "label": "携帯電話番号",
+        "type": "tel",
+        "name": "f4"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["携帯電話番号"],
+          "name": ["f", "4"]
+        },
+        "kind": "phone",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-013",
+      "input": {
+        "tag": "input",
+        "label": "カード名義人",
+        "type": "text",
+        "placeholder": "カード名義"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["カード名義人"],
+          "placeholder": ["カード名義"]
+        },
+        "kind": "cardholder",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-014",
+      "input": {
+        "tag": "input",
+        "label": "クレジットカード番号",
+        "type": "text",
+        "name": "card_number"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["クレジットカード番号"],
+          "name": ["card", "number"]
+        },
+        "kind": "cardNumber",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-015",
+      "input": {
+        "tag": "input",
+        "label": "有効期限",
+        "type": "text",
+        "placeholder": "MM/YY"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["有効期限"],
+          "placeholder": ["mm", "yy"]
+        },
+        "kind": "cardExpCombined",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-016",
+      "input": {
+        "tag": "input",
+        "label": "有効期限（月／年）",
+        "type": "text",
+        "name": "expiry"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["有効期限", "月", "年"],
+          "name": ["expiry"]
+        },
+        "kind": "cardExpCombined",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-017",
+      "input": {
+        "tag": "input",
+        "label": "セキュリティコード",
+        "type": "text",
+        "name": "cvc"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["セキュリティコード"],
+          "name": ["cvc"]
+        },
+        "kind": "cardCvv",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-018",
+      "input": {
+        "tag": "input",
+        "label": "姓",
+        "type": "text",
+        "name": "last_name"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["姓"],
+          "name": ["last", "name"]
+        },
+        "kind": "familyName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-019",
+      "input": {
+        "tag": "input",
+        "label": "お名前",
+        "type": "text",
+        "ariaLabel": "氏名"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["お名前"],
+          "ariaLabel": ["氏名"]
+        },
+        "kind": "fullName",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-020",
+      "input": {
+        "tag": "input",
+        "label": "会社名",
+        "type": "text",
+        "name": "company"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["会社名"],
+          "name": ["company"]
+        },
+        "kind": "company",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-021",
+      "input": {
+        "tag": "input",
+        "label": "番地",
+        "type": "text",
+        "ariaLabel": "住所"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["番地"],
+          "ariaLabel": ["住所"]
+        },
+        "kind": "addressLine1",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-022",
+      "input": {
+        "tag": "input",
+        "label": "建物名・部屋番号",
+        "type": "text",
+        "name": "address2"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["建物名", "部屋番号"],
+          "name": ["address", "2"]
+        },
+        "kind": "addressLine2",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-023",
+      "input": {
+        "tag": "input",
+        "label": "市区町村",
+        "type": "text",
+        "name": "city"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["市区町村"],
+          "name": ["city"]
+        },
+        "kind": "city",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-024",
+      "input": {
+        "tag": "select",
+        "label": "都道府県",
+        "name": "prefecture",
+        "ariaLabel": "都道府県"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["都道府県"],
+          "ariaLabel": ["都道府県"],
+          "name": ["prefecture"]
+        },
+        "kind": "region",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-025",
+      "input": {
+        "tag": "input",
+        "label": "郵便番号",
+        "type": "text",
+        "name": "zip"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["郵便番号"],
+          "name": ["zip"]
+        },
+        "kind": "postalCode",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-026",
+      "description": "\"名\" alone says too little",
+      "input": {
+        "tag": "input",
+        "label": "商品名",
+        "type": "text",
+        "name": "product"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["商品名"],
+          "name": ["product"]
+        },
+        "kind": null,
+        "score": 12,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-027",
+      "input": {
+        "tag": "input",
+        "label": "ニックネーム",
+        "type": "text",
+        "name": "f5"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ニックネーム"],
+          "name": ["f", "5"]
+        },
+        "kind": null,
+        "score": 12,
+        "veto": null
+      }
+    },
+    {
+      "id": "ja-028",
+      "input": {
+        "tag": "input",
+        "label": "検索キーワード",
+        "type": "text",
+        "name": "f6"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["検索キーワード"],
+          "name": ["f", "6"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "search"
+      }
+    },
+    {
+      "id": "ja-029",
+      "input": {
+        "tag": "input",
+        "label": "クーポンコード",
+        "type": "text",
+        "name": "code"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["クーポンコード"],
+          "name": ["code"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "coupon"
+      }
+    },
+    {
+      "id": "ja-030",
+      "input": {
+        "tag": "input",
+        "label": "メールアドレス",
+        "type": "email",
+        "form": {
+          "text": "メールマガジンを購読する",
+          "passwordFieldCount": 0
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["メールアドレス"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "newsletter"
+      }
+    },
+    {
+      "id": "ja-031",
+      "input": {
+        "tag": "input",
+        "label": "数量",
+        "type": "number",
+        "name": "f7"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["数量"],
+          "name": ["f", "7"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "quantity"
+      }
+    },
+    {
+      "id": "ja-032",
+      "input": {
+        "tag": "input",
+        "label": "金額",
+        "type": "text",
+        "name": "f8"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["金額"],
+          "name": ["f", "8"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "amount"
+      }
+    },
+    {
+      "id": "ja-033",
+      "input": {
+        "tag": "textarea",
+        "label": "お問い合わせ内容",
+        "name": "f9"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["お問い合わせ内容"],
+          "name": ["f", "9"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "comment"
+      }
+    },
+    {
+      "id": "ja-034",
+      "description": "Not a payment card",
+      "input": {
+        "tag": "input",
+        "label": "ギフトカード番号",
+        "type": "text",
+        "name": "f10"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ギフトカード番号"],
+          "name": ["f", "10"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "coupon"
+      }
+    }
+  ]
+}

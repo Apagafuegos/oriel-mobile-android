@@ -52,7 +52,12 @@ class VaultViewModel @Inject constructor(
         val isConfirmed: Boolean = false
     )
 
-    data class Confirmation(val item: ListedItem, val isBusy: Boolean = false, val error: String? = null)
+    data class Confirmation(
+        /** `null` if it is not about one of them. */
+        val item: ListedItem?,
+        val isBusy: Boolean = false,
+        val error: String? = null
+    )
 
     /** What the list is narrowed down to. */
     sealed interface Filter {
@@ -325,7 +330,7 @@ class VaultViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 vault.confirm(password)
-                change(asked.item.id) { it.copy(isConfirmed = true) }
+                asked.item?.let { item -> change(item.id) { it.copy(isConfirmed = true) } }
                 mutableConfirmation.value = null
                 next?.invoke()
                 next = null

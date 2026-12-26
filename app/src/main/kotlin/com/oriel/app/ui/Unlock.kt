@@ -129,7 +129,11 @@ class UnlockViewModel @Inject constructor(
 }
 
 @Composable
-fun UnlockScreen(vault: VaultState.Locked, model: UnlockViewModel = hiltViewModel()) {
+fun UnlockScreen(
+    vault: VaultState.Locked,
+    canSignOut: Boolean = true,
+    model: UnlockViewModel = hiltViewModel()
+) {
     val state by model.state.collectAsStateWithLifecycle()
     val activity = LocalActivity.current as FragmentActivity
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -196,7 +200,7 @@ fun UnlockScreen(vault: VaultState.Locked, model: UnlockViewModel = hiltViewMode
                     model.clearError()
                 }
             }
-            LinkButton(stringResource(R.string.sign_out)) { isLeaving = true }
+            if (canSignOut) LinkButton(stringResource(R.string.sign_out)) { isLeaving = true }
         }
     }
     if (isLeaving) SignOutDialog(0, onCancel = { isLeaving = false }, onSignOut = model::signOut)

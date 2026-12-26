@@ -11,6 +11,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -63,7 +64,7 @@ class AppTest {
 
     @Before
     fun signOut() = runBlocking {
-        parts.settings().update(Preferences())
+        parts.settings().update(Preferences(hidesSetup = true))
         if (vault.state.value !is VaultState.SignedOut) vault.signOut()
     }
 
@@ -79,7 +80,10 @@ class AppTest {
         button.performClick()
     }
 
-    private fun pressIcon(label: String) = screen.onNodeWithContentDescription(label).performClick()
+    private fun pressIcon(label: String) {
+        waitFor(hasContentDescription(label))
+        screen.onNodeWithContentDescription(label).performClick()
+    }
 
     private fun type(label: String, text: String) {
         val field = hasText(label) and hasSetTextAction()
@@ -126,7 +130,7 @@ class AppTest {
     /** Returns when the command has ended. */
     private fun shell(command: String) {
         val output = instrumentation.uiAutomation.executeShellCommand(command)
-        ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() }
+        ParcelFileDescriptor.AutoCloseInputStream(output).use { while (it.read() >= 0) Unit }
     }
 
     @Test
@@ -254,7 +258,7 @@ class AppTest {
         type("Name", "Book Club")
         type("Username", "jane.reads")
         pressIcon("Generator")
-        waitFor("Use this password")
+        waitFor("Done")
         picture("generator")
         press("Passphrase")
         waitFor("Number of words")
@@ -384,7 +388,7 @@ class AppTest {
         screen.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         waitFor("Northwind Bank")
 
-        parts.settings().update(Preferences(lockAfterMinutes = 0))
+        parts.settings().update(Preferences(lockAfterMinutes = 0, hidesSetup = true))
         screen.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         Thread.sleep(AWAY_MS)
         assertEquals(VaultState.Locked(SERVER, email), vault.state.value)
@@ -417,8 +421,8 @@ class AppTest {
             pressIcon("Generator")
             waitFor("Use this password")
             picture("generator-dark")
+            // Nobody took the new password, so there is nothing to discard.
             pressIcon("Cancel")
-            press("Discard")
             waitFor("Changed on")
             shell("settings put system font_scale 2.0")
             Thread.sleep(AWAY_MS)
@@ -430,7 +434,7 @@ class AppTest {
             pressIcon("New item")
             press("Login")
             pressIcon("Generator")
-            waitFor("Use this password")
+            waitFor("Done")
             picture("generator-large")
             pressIcon("Cancel")
             picture("discard-large")

@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -127,7 +128,7 @@ private val NEW_KINDS = listOf(
 
 /** Adds an item, or changes one. `folders` has their names by ID. */
 @Composable
-fun EditScreen(form: ItemForm, folders: Map<String, String>, model: VaultViewModel) {
+fun EditScreen(form: ItemForm, folders: Map<String, String>, tags: List<String>, model: VaultViewModel) {
     var asksToDiscard by remember(form) { mutableStateOf(false) }
     val leave = {
         when {
@@ -151,7 +152,7 @@ fun EditScreen(form: ItemForm, folders: Map<String, String>, model: VaultViewMod
                     .widthIn(max = 640.dp)
                     .padding(horizontal = Space.x4)
                     .padding(top = Space.x4, bottom = bottomSpace())
-            ) { Entries(form, folders) }
+            ) { Entries(form, folders, tags) }
         }
     }
     if (asksToDiscard) {
@@ -189,7 +190,7 @@ private fun EditBar(form: ItemForm, onClose: () -> Unit, onSave: () -> Unit) = R
 }
 
 @Composable
-private fun ColumnScope.Entries(form: ItemForm, folders: Map<String, String>) {
+private fun ColumnScope.Entries(form: ItemForm, folders: Map<String, String>, tags: List<String>) {
     ErrorText(form.error)
     val nameFocus = remember { FocusRequester() }
     val keyFocus = remember { FocusRequester() }
@@ -218,7 +219,9 @@ private fun ColumnScope.Entries(form: ItemForm, folders: Map<String, String>) {
             for ((id, name) in folders) ChoiceChip(name, form.folderId == id) { form.folderId = id }
         }
     }
+    Tags(form, tags)
     Fields(form)
+    SwitchRow(stringResource(R.string.is_favorite), form.isFavorite) { form.isFavorite = it }
     SwitchRow(stringResource(R.string.ask_before_secrets), form.isProtected) { form.isProtected = it }
 }
 
@@ -290,13 +293,17 @@ private fun ColumnScope.Password(form: ItemForm, state: TextFieldState, label: S
         exit = shrinkVertically(Motion.small()) + fadeOut(Motion.leave())
     ) {
         last?.let {
-            Making(it) { form.maker = null }
+            Making(it, stringResource(if (it.isLive) R.string.done else R.string.generator_use)) {
+                it.use()
+                form.maker = null
+            }
         }
     }
 }
 
+/** The generator, with a button that takes what it has made. */
 @Composable
-private fun Making(maker: Maker, onUse: () -> Unit) = Group {
+fun Making(maker: Maker, action: String = stringResource(R.string.generator_use), onUse: () -> Unit) = Group {
     val options = maker.options
     val place = remember { BringIntoViewRequester() }
     LaunchedEffect(maker) {
@@ -362,7 +369,7 @@ private fun Making(maker: Maker, onUse: () -> Unit) = Group {
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-        ) { Text(stringResource(R.string.generator_use)) }
+        ) { Text(action) }
     }
 }
 
@@ -452,6 +459,32 @@ private fun AddButton(@StringRes text: Int, onClick: () -> Unit) = TextButton(on
     Text(stringResource(text), Modifier.padding(start = Space.x2))
 }
 
+/** `known` are those of all items. */
+@Composable
+private fun Tags(form: ItemForm, known: List<String>) {
+    val offered = (known + form.tags).distinct()
+    if (offered.isNotEmpty()) {
+        Choice(stringResource(R.string.tags)) {
+            for (tag in offered) {
+                val isChosen = tag in form.tags
+                ChoiceChip(tag, isChosen) { if (isChosen) form.tags -= tag else form.tags += tag }
+            }
+        }
+    }
+    PlainField(
+        state = form.newTag,
+        label = stringResource(R.string.new_tag),
+        keyboard = KeyboardType.Text,
+        imeAction = ImeAction.Done,
+        action = if (form.newTag.text.isBlank()) {
+            null
+        } else {
+            { IconAction(D.drawable.oriel_ic_action_add, stringResource(R.string.add_tag), form::addTag) }
+        },
+        onDone = { form.addTag() }
+    )
+}
+
 /** One of a few. */
 @Composable
 private fun Choice(label: String, chips: @Composable () -> Unit) = Column {
@@ -527,19 +560,26 @@ private val Input.label
         Input.PublicKey -> R.string.field_public_key
     }
 
-/** Before something is lost. */
+/** Before something that cannot be taken back, or that goes to somebody new. */
 @Composable
 fun AskDialog(
     question: String,
     action: String,
     onCancel: () -> Unit,
     otherwise: String = stringResource(D.string.oriel_action_cancel),
+    detail: String? = null,
+    isWarning: Boolean = true,
     onConfirm: () -> Unit
 ) = AlertDialog(
     onDismissRequest = onCancel,
     title = { Text(question) },
+    text = detail?.let { { Text(it) } },
     confirmButton = {
-        TextButton(onClick = onConfirm) { Text(action, color = Oriel.colors.statusDangerFg) }
+        if (isWarning) {
+            TextButton(onClick = onConfirm) { Text(action, color = Oriel.colors.statusDangerFg) }
+        } else {
+            Button(onClick = onConfirm, shape = RoundedCornerShape(OrielTokens.Radius.md)) { Text(action) }
+        }
     },
     dismissButton = {
         TextButton(onClick = onCancel) { Text(otherwise) }

@@ -37,8 +37,14 @@ object Logos {
     fun Load() {
         val assets = LocalContext.current.assets
         LaunchedEffect(Unit) {
-            if (byDomain == null) byDomain = withContext(Dispatchers.IO) { read(assets) }
+            withContext(Dispatchers.IO) { loadNow(assets) }
         }
+    }
+
+    /** Not on the main thread. */
+    @Synchronized
+    fun loadNow(assets: AssetManager) {
+        if (byDomain == null) byDomain = read(assets)
     }
 
     fun read(assets: AssetManager): Map<String, Logo> = buildMap {

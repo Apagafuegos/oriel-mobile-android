@@ -36,14 +36,20 @@ import com.oriel.design.R as D
 import com.oriel.vault.ItemKind
 import com.oriel.vault.ListedItem
 
-/** The corner of a mark, as a part of its size. */
-private const val CORNER = 0.26f
-private const val INNER = 0.56f
+/** As parts of the size of a mark. */
+object MarkSizes {
+    const val CORNER = 0.26f
+    const val INNER = 0.56f
+
+    /** How light a ground may be before what is on it gets dark. */
+    const val LIGHT = 0.45f
+}
+
 private const val LETTER_HEIGHT = 0.66f
 
 /** The outline of a mark, at every size. */
 val MarkShape = GenericShape { size, _ ->
-    addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(size.width * CORNER)))
+    addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(size.width * MarkSizes.CORNER)))
 }
 
 /**
@@ -67,8 +73,8 @@ fun ItemMark(item: ListedItem, size: Dp, modifier: Modifier = Modifier) {
         val path = logo?.path
         val isSite = item.kind == ItemKind.LOGIN && (logo != null || text != null)
         val ground = logo?.color?.takeIf { isSite } ?: colors.railActive
-        val ink = if (ground.luminance() > LIGHT) DARK_INK else Color.White
-        val corner = CornerRadius(this.size.width * CORNER)
+        val ink = if (ground.luminance() > MarkSizes.LIGHT) DARK_INK else Color.White
+        val corner = CornerRadius(this.size.width * MarkSizes.CORNER)
         drawRoundRect(ground, cornerRadius = corner)
         // Some brands are as light or as dark as the screen.
         drawRoundRect(
@@ -86,10 +92,9 @@ fun ItemMark(item: ListedItem, size: Dp, modifier: Modifier = Modifier) {
 
 private val LETTER = TextStyle(fontSize = 40.sp, fontWeight = FontWeight.SemiBold)
 private val DARK_INK = Color(0xFF0D2230)
-private const val LIGHT = 0.45f
 
 private fun DrawScope.inner(draw: DrawScope.(Float) -> Unit) {
-    val length = size.width * INNER
+    val length = size.width * MarkSizes.INNER
     translate((size.width - length) / 2, (size.height - length) / 2) { draw(length) }
 }
 

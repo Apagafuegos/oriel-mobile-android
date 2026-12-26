@@ -13,6 +13,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # The one that oriel-core is released with. Older ones do not align libraries to 16 KB.
+  NDK: 30.0.16248370
+
 jobs:
   # The core and the server from source, only when their commits change.
   parts:
@@ -23,7 +27,7 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: cache
         with:
-          key: parts-${{ hashFiles('server.lock', 'scripts/fetch.sh', 'scripts/test-server.sh') }}
+          key: parts-ndk${{ env.NDK }}-${{ hashFiles('server.lock', 'scripts/fetch.sh', 'scripts/test-server.sh') }}
           path: |
             libs/com
             libs/host
@@ -35,8 +39,9 @@ jobs:
       - name: Build
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          rustup toolchain install 1.99.1 --profile minimal
-          scripts/fetch.sh --tests
+          rustup toolchain install 1.99.1 --profile minimal --target aarch64-linux-android,x86_64-linux-android
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" > /dev/null
+          ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/$NDK" scripts/fetch.sh --tests
           scripts/test-server.sh --build
 
   check:
@@ -47,7 +52,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          key: parts-${{ hashFiles('server.lock', 'scripts/fetch.sh', 'scripts/test-server.sh') }}
+          key: parts-ndk${{ env.NDK }}-${{ hashFiles('server.lock', 'scripts/fetch.sh', 'scripts/test-server.sh') }}
           fail-on-cache-miss: true
           path: |
             libs/com
@@ -92,7 +97,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          key: parts-${{ hashFiles('server.lock', 'scripts/fetch.sh', 'scripts/test-server.sh') }}
+          key: parts-ndk${{ env.NDK }}-${{ hashFiles('server.lock', 'scripts/fetch.sh', 'scripts/test-server.sh') }}
           fail-on-cache-miss: true
           path: |
             libs/com

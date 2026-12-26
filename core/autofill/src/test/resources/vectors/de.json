@@ -1,0 +1,615 @@
+{
+  "schemaVersion": 1,
+  "locale": "de",
+  "vectors": [
+    {
+      "id": "de-001",
+      "input": {
+        "tag": "input",
+        "label": "Benutzername",
+        "type": "text",
+        "name": "f1",
+        "form": {
+          "precedesPassword": true,
+          "submit": "Anmelden",
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["benutzername"],
+          "name": ["f", "1"]
+        },
+        "kind": "username",
+        "score": 85,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-002",
+      "input": {
+        "tag": "input",
+        "label": "E-Mail-Adresse oder Benutzername",
+        "type": "text",
+        "name": "login",
+        "form": {
+          "precedesPassword": true,
+          "passwordFieldCount": 1
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["e", "mail", "adresse", "oder", "benutzername"],
+          "name": ["login"]
+        },
+        "kind": "username",
+        "score": 100,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-003",
+      "input": {
+        "tag": "input",
+        "label": "Passwort",
+        "type": "password",
+        "name": "f2",
+        "form": {
+          "passwordFieldCount": 1,
+          "submit": "Einloggen"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["passwort"],
+          "name": ["f", "2"]
+        },
+        "kind": "currentPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-004",
+      "input": {
+        "tag": "input",
+        "label": "Kennwort",
+        "type": "password",
+        "name": "kennwort",
+        "form": {
+          "passwordFieldCount": 1,
+          "submit": "Anmelden"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["kennwort"],
+          "name": ["kennwort"]
+        },
+        "kind": "currentPassword",
+        "score": 150,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-005",
+      "input": {
+        "tag": "input",
+        "label": "E-Mail-Adresse",
+        "type": "email",
+        "name": "f3"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["e", "mail", "adresse"],
+          "name": ["f", "3"]
+        },
+        "kind": "email",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-006",
+      "input": {
+        "tag": "input",
+        "label": "Passwort festlegen",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 0,
+          "submit": "Konto erstellen"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["passwort", "festlegen"]
+        },
+        "kind": "newPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-007",
+      "input": {
+        "tag": "input",
+        "label": "Passwort bestätigen",
+        "type": "password",
+        "name": "passwort_bestaetigen",
+        "form": {
+          "passwordFieldCount": 2,
+          "passwordIndex": 1,
+          "submit": "Konto erstellen"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["passwort", "bestatigen"],
+          "name": ["passwort", "bestaetigen"]
+        },
+        "kind": "confirmPassword",
+        "score": 150,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-008",
+      "input": {
+        "tag": "input",
+        "label": "Aktuelles Passwort",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 0,
+          "submit": "Passwort ändern"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["aktuelles", "passwort"]
+        },
+        "kind": "currentPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-009",
+      "input": {
+        "tag": "input",
+        "label": "Neues Passwort",
+        "type": "password",
+        "form": {
+          "passwordFieldCount": 3,
+          "passwordIndex": 1,
+          "submit": "Passwort ändern"
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["neues", "passwort"]
+        },
+        "kind": "newPassword",
+        "score": 120,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-010",
+      "input": {
+        "tag": "input",
+        "label": "Bestätigungscode",
+        "type": "text",
+        "inputmode": "numeric",
+        "maxlength": 6
+      },
+      "expected": {
+        "tokens": {
+          "label": ["bestatigungscode"]
+        },
+        "kind": "totp",
+        "score": 65,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-011",
+      "input": {
+        "tag": "input",
+        "label": "Handynummer",
+        "type": "tel",
+        "name": "handy"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["handynummer"],
+          "name": ["handy"]
+        },
+        "kind": "phone",
+        "score": 110,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-012",
+      "input": {
+        "tag": "input",
+        "label": "Karteninhaber",
+        "type": "text",
+        "name": "karteninhaber"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["karteninhaber"],
+          "name": ["karteninhaber"]
+        },
+        "kind": "cardholder",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-013",
+      "input": {
+        "tag": "input",
+        "label": "Kreditkartennummer",
+        "type": "text",
+        "name": "kartennummer"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["kreditkartennummer"],
+          "name": ["kartennummer"]
+        },
+        "kind": "cardNumber",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-014",
+      "input": {
+        "tag": "input",
+        "label": "Gültig bis",
+        "type": "text",
+        "placeholder": "MM/JJ"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["gultig", "bis"],
+          "placeholder": ["mm", "jj"]
+        },
+        "kind": "cardExpCombined",
+        "score": 80,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-015",
+      "input": {
+        "tag": "input",
+        "label": "Prüfziffer",
+        "type": "text",
+        "name": "pruefziffer"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["prufziffer"],
+          "name": ["pruefziffer"]
+        },
+        "kind": "cardCvv",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-016",
+      "input": {
+        "tag": "input",
+        "label": "Vorname",
+        "type": "text",
+        "name": "vorname"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["vorname"],
+          "name": ["vorname"]
+        },
+        "kind": "givenName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-017",
+      "input": {
+        "tag": "input",
+        "label": "Nachname",
+        "type": "text",
+        "name": "nachname"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["nachname"],
+          "name": ["nachname"]
+        },
+        "kind": "familyName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-018",
+      "input": {
+        "tag": "input",
+        "label": "Vor- und Nachname",
+        "type": "text",
+        "name": "vornameNachname"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["vor", "und", "nachname"],
+          "name": ["vorname", "nachname"]
+        },
+        "kind": "fullName",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-019",
+      "description": "ß equals ss",
+      "input": {
+        "tag": "input",
+        "label": "Straße und Hausnummer",
+        "type": "text",
+        "name": "strasse"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["strasse", "und", "hausnummer"],
+          "name": ["strasse"]
+        },
+        "kind": "addressLine1",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-020",
+      "input": {
+        "tag": "input",
+        "label": "Ort",
+        "type": "text",
+        "name": "ort"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ort"],
+          "name": ["ort"]
+        },
+        "kind": "city",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-021",
+      "input": {
+        "tag": "input",
+        "label": "Postleitzahl",
+        "type": "text",
+        "name": "plz"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["postleitzahl"],
+          "name": ["plz"]
+        },
+        "kind": "postalCode",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-022",
+      "input": {
+        "tag": "select",
+        "label": "Land",
+        "name": "land"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["land"],
+          "name": ["land"]
+        },
+        "kind": "country",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-023",
+      "input": {
+        "tag": "input",
+        "label": "API-Schlüssel",
+        "type": "text",
+        "name": "apiKey"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["api", "schlussel"],
+          "name": ["api", "key"]
+        },
+        "kind": "apiKey",
+        "score": 75,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-024",
+      "description": "One word that only starts with \"Passwort\"",
+      "input": {
+        "tag": "input",
+        "label": "Passworthinweis",
+        "type": "text",
+        "name": "hinweis"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["passworthinweis"],
+          "name": ["hinweis"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-025",
+      "input": {
+        "tag": "input",
+        "label": "Kundennummer",
+        "type": "text",
+        "name": "kundennummer"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["kundennummer"],
+          "name": ["kundennummer"]
+        },
+        "kind": null,
+        "score": 24,
+        "veto": null
+      }
+    },
+    {
+      "id": "de-026",
+      "input": {
+        "tag": "input",
+        "label": "Suchbegriff",
+        "type": "text",
+        "name": "f4"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["suchbegriff"],
+          "name": ["f", "4"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "search"
+      }
+    },
+    {
+      "id": "de-027",
+      "input": {
+        "tag": "input",
+        "label": "Gutscheincode",
+        "type": "text",
+        "name": "gutschein"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["gutscheincode"],
+          "name": ["gutschein"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "coupon"
+      }
+    },
+    {
+      "id": "de-028",
+      "input": {
+        "tag": "input",
+        "label": "E-Mail-Adresse",
+        "type": "email",
+        "form": {
+          "text": "Newsletter abonnieren",
+          "passwordFieldCount": 0
+        }
+      },
+      "expected": {
+        "tokens": {
+          "label": ["e", "mail", "adresse"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "newsletter"
+      }
+    },
+    {
+      "id": "de-029",
+      "input": {
+        "tag": "input",
+        "label": "Menge",
+        "type": "number",
+        "name": "menge"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["menge"],
+          "name": ["menge"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "quantity"
+      }
+    },
+    {
+      "id": "de-030",
+      "input": {
+        "tag": "input",
+        "label": "Betrag",
+        "type": "text",
+        "name": "betrag"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["betrag"],
+          "name": ["betrag"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "amount"
+      }
+    },
+    {
+      "id": "de-031",
+      "input": {
+        "tag": "textarea",
+        "label": "Ihre Nachricht",
+        "name": "nachricht"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["ihre", "nachricht"],
+          "name": ["nachricht"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "comment"
+      }
+    },
+    {
+      "id": "de-032",
+      "input": {
+        "tag": "input",
+        "label": "Bitte leer lassen",
+        "type": "text",
+        "name": "email"
+      },
+      "expected": {
+        "tokens": {
+          "label": ["bitte", "leer", "lassen"],
+          "name": ["email"]
+        },
+        "kind": null,
+        "score": 0,
+        "veto": "decoy"
+      }
+    }
+  ]
+}

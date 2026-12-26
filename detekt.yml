@@ -3,6 +3,7 @@ complexity:
   LongMethod:
     ignoreAnnotated: [Composable, Test]
   LongParameterList:
+    ignoreDefaultParameters: true
     ignoreAnnotated: [Composable]
   CyclomaticComplexMethod:
     ignoreSimpleWhenEntries: true

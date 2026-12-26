@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="surface">#0E1920</color>
+    <color name="row">#1C2D38</color>
+    <color name="row_text">#F4F7F9</color>
+    <color name="row_muted">#A6BBC7</color>
 </resources>
