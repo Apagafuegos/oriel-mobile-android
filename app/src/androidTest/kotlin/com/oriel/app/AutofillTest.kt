@@ -142,7 +142,9 @@ class AutofillTest {
 
     private fun unlock() {
         named("Unlock Oriel")
-        val field = find(By.clazz("android.widget.EditText"))
+        // Not one of the app behind it, which is still there while this opens.
+        val field = find(By.clazz("android.widget.EditText").pkg(context.packageName))
+        picture("autofill-unlock")
         field.text = PASSWORD
         named("Unlock").click()
     }

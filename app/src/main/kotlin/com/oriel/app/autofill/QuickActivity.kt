@@ -9,13 +9,18 @@ import android.view.WindowManager
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.oriel.app.ui.Logos
+import com.oriel.app.ui.Oriel
 import com.oriel.app.ui.OrielTheme
 import com.oriel.app.ui.UnlockScreen
 import com.oriel.vault.VaultGateway
@@ -47,7 +52,14 @@ abstract class QuickActivity : FragmentActivity() {
                 )
                 when (val it = state) {
                     is VaultState.SignedOut -> LaunchedEffect(Unit) { finish() }
-                    is VaultState.Locked -> UnlockScreen(it, canSignOut = false)
+
+                    // Its text is for the slate, and the window itself has no ground.
+                    is VaultState.Locked -> Box(
+                        Modifier
+                            .fillMaxSize()
+                            .background(Oriel.colors.railBase)
+                    ) { UnlockScreen(it, canSignOut = false) }
+
                     is VaultState.Unlocked -> Content()
                 }
             }
