@@ -82,7 +82,9 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -128,6 +130,15 @@ fun VaultList(model: VaultViewModel, organizer: OrganizeViewModel, sharing: Shar
     val picks by organizer.picks.collectAsStateWithLifecycle()
     val isPicking = picks != null
     BackHandler(enabled = isPicking, onBack = organizer::stopPicking)
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    // It would be over half of the list.
+    LaunchedEffect(isPicking) {
+        if (isPicking) {
+            focus.clearFocus()
+            keyboard?.hide()
+        }
+    }
     LaunchedEffect(filter) { organizer.showing(isTrash = filter == Filter.Trash) }
     val scroll = rememberLazyListState()
     // A new selection starts at its top.

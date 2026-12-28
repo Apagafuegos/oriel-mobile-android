@@ -392,7 +392,9 @@ class AppTest {
 
     private fun pick(name: String) {
         val row = hasText(name) and isToggleable()
-        waitFor(row)
+        val list = hasScrollToNodeAction() and
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+        screen.onNode(list).performScrollToNode(row)
         screen.onNode(row).performClick()
     }
 
