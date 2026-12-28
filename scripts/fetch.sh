@@ -8,8 +8,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-core=0.8.0
-core_sha256=addf7833659ecec9d14fb4a58aae32c10f4e26a5f96599a11759fe945606953e
+core=0.10.0
+core_sha256=adacfc7c846b7e7b0ead32b77bed33d929e7124c409e88ef17863e16abc1a548
 core_commit=
 design=1.0.0
 design_sha256=46ce65ef91a8c36c2785571db63b531c15ac73f173de2d96f9bb99e2fa0b9fc3

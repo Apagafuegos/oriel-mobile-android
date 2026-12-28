@@ -1,6 +1,7 @@
 package com.oriel.app.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -14,17 +15,22 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -32,18 +38,25 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -66,12 +79,18 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -79,6 +98,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.oriel.app.R
+import com.oriel.app.ui.OrganizeViewModel.Picks
 import com.oriel.app.ui.VaultViewModel.Companion.mainPath
 import com.oriel.app.ui.VaultViewModel.Filter
 import com.oriel.app.ui.VaultViewModel.Listing
@@ -99,7 +119,7 @@ private const val LONG_LIST = 12
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VaultList(model: VaultViewModel, sharing: Sharing, onOpen: OnOpen) {
+fun VaultList(model: VaultViewModel, organizer: OrganizeViewModel, sharing: Sharing, onOpen: OnOpen) {
     val listing by model.listing.collectAsStateWithLifecycle()
     val query by model.query.collectAsStateWithLifecycle()
     val filter by model.filter.collectAsStateWithLifecycle()
@@ -107,6 +127,19 @@ fun VaultList(model: VaultViewModel, sharing: Sharing, onOpen: OnOpen) {
     BackHandler(enabled = query.isNotEmpty() || filter != Filter.All) {
         if (query.isNotEmpty()) model.search("") else model.narrow(Filter.All)
     }
+    val picks by organizer.picks.collectAsStateWithLifecycle()
+    val isPicking = picks != null
+    BackHandler(enabled = isPicking, onBack = organizer::stopPicking)
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    // It would be over half of the list.
+    LaunchedEffect(isPicking) {
+        if (isPicking) {
+            focus.clearFocus()
+            keyboard?.hide()
+        }
+    }
+    LaunchedEffect(filter) { organizer.showing(isTrash = filter == Filter.Trash) }
     val scroll = rememberLazyListState()
     // A new selection starts at its top.
     LaunchedEffect(query, filter) { scroll.scrollToItem(0) }
@@ -124,9 +157,22 @@ fun VaultList(model: VaultViewModel, sharing: Sharing, onOpen: OnOpen) {
     }
     Box(Modifier.fillMaxSize()) {
         Sheet(
-            modifier = Modifier.nestedScroll(title),
+            modifier = if (isPicking) Modifier else Modifier.nestedScroll(title),
             top = {
-                TitleBar(sync, Modifier.collapse(title)) { model.go(Place.Settings) }
+                // What is selected stays in sight.
+                picks?.let {
+                    PickBar(
+                        count = it.ids.size,
+                        onStop = organizer::stopPicking,
+                        onAll = { organizer.pickAll(listing?.items.orEmpty()) }
+                    )
+                } ?: TitleBar(
+                    sync = sync,
+                    modifier = Modifier.collapse(title),
+                    onPick = { organizer.startPicking(isTrash = filter == Filter.Trash) }
+                        .takeIf { listing?.items.orEmpty().isNotEmpty() },
+                    onSettings = { model.go(Place.Settings) }
+                )
                 SearchBar(query, model::search)
             }
         ) {
@@ -145,26 +191,61 @@ fun VaultList(model: VaultViewModel, sharing: Sharing, onOpen: OnOpen) {
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(top = Space.x2, bottom = bottomSpace() + BUTTON_ROOM)
                 ) {
-                    item(key = "setup") { SetupCard(Modifier.animateItem()) }
+                    if (!isPicking) item(key = "setup") { SetupCard(Modifier.animateItem()) }
                     if (it.filters.size > 2 ||
                         it.filters.any { (filter) -> filter == Filter.Trash }
                     ) {
-                        item(key = "filters") { Filters(it.filters, filter, model::narrow) }
+                        item(key = "filters") {
+                            Filters(
+                                filters = it.filters,
+                                current = filter,
+                                onChoose = model::narrow,
+                                onOrganize = { model.go(Place.Organize) }.takeIf { !isPicking }
+                            )
+                        }
                     }
                     if (it.items.isEmpty() && (query.isNotEmpty() || sync != SyncState.Syncing)) {
                         item(key = "nothing") { Nothing(query) { model.go(Place.Import) } }
                     }
                     val favorites = it.items.filter(ListedItem::isFavorite)
-                    if (filter == Filter.All && query.isEmpty() && favorites.isNotEmpty()) {
+                    val hasEverything = filter == Filter.All && query.isEmpty() && !isPicking
+                    if (hasEverything && favorites.isNotEmpty()) {
                         item(key = "favorites") {
                             Favorites(favorites, sharing, onOpen, Modifier.animateItem())
                         }
                     }
-                    rows(it, isGrouped = query.isEmpty(), model, sharing, onOpen)
+                    rows(it, isGrouped = query.isEmpty()) { item ->
+                        ItemRow(
+                            item = item,
+                            folder = it.folders[item.folderId],
+                            model = model,
+                            sharing = sharing,
+                            modifier = Modifier.animateItem(),
+                            isPicked = picks?.let { item.id in it.ids },
+                            onPick = {
+                                if (picks == null) {
+                                    organizer.startPicking(isTrash = item.deletedAt != null, first = item)
+                                } else {
+                                    organizer.toggle(item)
+                                }
+                            },
+                            onClick = { onOpen(item, IN_LIST) }
+                        )
+                    }
                 }
             }
         }
-        FloatingActionButton(
+        picks?.let {
+            PickActions(
+                picks = it,
+                organizer = organizer,
+                onChange = {
+                    organizer.arrange()
+                    model.go(Place.Arrange)
+                },
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
+        } ?: FloatingActionButton(
             onClick = { asksForKind = true },
             shape = RoundedCornerShape(OrielTokens.Radius.xl),
             containerColor = Oriel.colors.actionPrimaryBg,
@@ -185,9 +266,7 @@ private val BUTTON_ROOM = 72.dp
 private fun LazyListScope.rows(
     listing: Listing,
     isGrouped: Boolean,
-    model: VaultViewModel,
-    sharing: Sharing,
-    onOpen: OnOpen
+    row: @Composable LazyItemScope.(ListedItem) -> Unit
 ) {
     val groups = if (isGrouped && listing.items.size >= LONG_LIST) {
         listing.items.groupBy { initialOf(it.name) }.toList()
@@ -212,9 +291,7 @@ private fun LazyListScope.rows(
             }
         }
         items(items, key = { it.id }, contentType = { "item" }) { item ->
-            ItemRow(item, listing.folders[item.folderId], model, sharing, Modifier.animateItem()) {
-                onOpen(item, IN_LIST)
-            }
+            row(item)
         }
     }
 }
@@ -249,24 +326,123 @@ private fun Modifier.collapse(title: Collapsing) = clipToBounds().layout { measu
 }
 
 @Composable
-private fun TitleBar(sync: SyncState, modifier: Modifier, onSettings: () -> Unit) = Row(
+private fun TitleBar(sync: SyncState, modifier: Modifier, onPick: (() -> Unit)?, onSettings: () -> Unit) =
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = Space.x4, end = Space.x1, top = Space.x1)
+    ) {
+        WindowMark(30.dp)
+        Text(
+            text = stringResource(R.string.app_name),
+            style = OrielTokens.Typography.heading.toTextStyle(),
+            modifier = Modifier
+                .padding(start = Space.x3)
+                .weight(1f)
+                .semantics { heading() }
+        )
+        AnimatedVisibility(sync == SyncState.Syncing, enter = fadeIn(), exit = fadeOut()) { Syncing() }
+        onPick?.let { IconAction(R.drawable.select_items, stringResource(R.string.select_items), it) }
+        IconAction(D.drawable.oriel_ic_action_settings, stringResource(R.string.settings), onSettings)
+    }
+
+/** Instead of the title while the user selects. */
+@Composable
+private fun PickBar(count: Int, onStop: () -> Unit, onAll: () -> Unit) = Row(
     verticalAlignment = Alignment.CenterVertically,
-    modifier = modifier
+    modifier = Modifier
         .fillMaxWidth()
-        .padding(start = Space.x4, end = Space.x1, top = Space.x1)
+        .padding(horizontal = Space.x1)
+        .padding(top = Space.x1)
 ) {
-    WindowMark(30.dp)
+    IconAction(D.drawable.oriel_ic_action_close, stringResource(D.string.oriel_action_cancel), onStop)
     Text(
-        text = stringResource(R.string.app_name),
+        text = stringResource(R.string.selected_items, count),
         style = OrielTokens.Typography.heading.toTextStyle(),
         modifier = Modifier
-            .padding(start = Space.x3)
+            .padding(start = Space.x2)
             .weight(1f)
-            .semantics { heading() }
+            .semantics {
+                heading()
+                liveRegion = LiveRegionMode.Polite
+            }
     )
-    AnimatedVisibility(sync == SyncState.Syncing, enter = fadeIn(), exit = fadeOut()) { Syncing() }
-    IconAction(D.drawable.oriel_ic_action_settings, stringResource(R.string.settings), onSettings)
+    TextButton(onClick = onAll) { Text(stringResource(R.string.select_all)) }
 }
+
+/** What can be done with the selected items. */
+@Composable
+private fun PickActions(
+    picks: Picks,
+    organizer: OrganizeViewModel,
+    onChange: () -> Unit,
+    modifier: Modifier
+) {
+    var asksToTrash by remember { mutableStateOf(false) }
+    Surface(
+        color = Oriel.colors.surfaceRaised,
+        contentColor = Oriel.colors.textDefault,
+        shadowElevation = 8.dp,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Space.x3, Alignment.CenterHorizontally),
+            modifier = Modifier
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(BOTTOM_AND_SIDES))
+                .padding(horizontal = Space.x4, vertical = Space.x3)
+        ) {
+            val hasAny = picks.ids.isNotEmpty()
+            if (picks.isTrash) {
+                PickAction(R.string.restore, isMain = true, hasAny, organizer::restore)
+            } else {
+                PickAction(R.string.move_to_trash, isMain = false, hasAny) { asksToTrash = true }
+                PickAction(R.string.change, isMain = true, hasAny, onChange)
+            }
+        }
+    }
+    if (asksToTrash) {
+        val names = organizer.pickedNames()
+        val more = names.size - MOST_NAMES
+        AskDialog(
+            question = stringResource(R.string.trash_items_confirm),
+            detail = stringResource(R.string.selected_items, names.size) + "\n\n" +
+                names.take(MOST_NAMES).joinToString("\n") + if (more > 0) "\n+$more" else "",
+            action = stringResource(R.string.move_to_trash),
+            onCancel = { asksToTrash = false }
+        ) {
+            asksToTrash = false
+            organizer.moveToTrash()
+        }
+    }
+}
+
+@Composable
+private fun RowScope.PickAction(
+    @StringRes text: Int,
+    isMain: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(OrielTokens.Radius.md)
+    val size = Modifier
+        .weight(1f)
+        .widthIn(max = 320.dp)
+        .heightIn(min = 48.dp)
+    val label = @Composable { Text(stringResource(text), textAlign = TextAlign.Center) }
+    if (isMain) {
+        Button(onClick, size, enabled, shape) { label() }
+    } else {
+        OutlinedButton(onClick, size, enabled, shape) { label() }
+    }
+}
+
+private val BOTTOM_AND_SIDES = WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
+
+val PICK_BAR_HEIGHT = 72.dp
+
+/** In the question before they go to the trash. */
+private const val MOST_NAMES = 8
 
 @Composable
 private fun Syncing() {
@@ -365,7 +541,12 @@ private fun SyncLine(sync: SyncState, onSignIn: () -> Unit) {
 }
 
 @Composable
-private fun Filters(filters: List<Pair<Filter, Int>>, current: Filter, onChoose: (Filter) -> Unit) {
+private fun Filters(
+    filters: List<Pair<Filter, Int>>,
+    current: Filter,
+    onChoose: (Filter) -> Unit,
+    onOrganize: (() -> Unit)?
+) {
     val scroll = rememberLazyListState()
     // The next one is in reach, and the current one never out of sight.
     LaunchedEffect(current) {
@@ -409,6 +590,24 @@ private fun Filters(filters: List<Pair<Filter, Int>>, current: Filter, onChoose:
                 modifier = Modifier.animateItem()
             )
         }
+        if (onOrganize != null) {
+            item(key = "organize") {
+                AssistChip(
+                    onClick = onOrganize,
+                    label = { Text(stringResource(R.string.organize)) },
+                    leadingIcon = {
+                        Icon(painterResource(D.drawable.oriel_ic_action_edit), null, Modifier.size(16.dp))
+                    },
+                    shape = RoundedCornerShape(OrielTokens.Radius.full),
+                    colors = AssistChipDefaults.assistChipColors(
+                        labelColor = Oriel.colors.textBrand,
+                        leadingIconContentColor = Oriel.colors.textBrand
+                    ),
+                    border = null,
+                    modifier = Modifier.animateItem()
+                )
+            }
+        }
     }
 }
 
@@ -418,7 +617,7 @@ private val Filter.icon
         Filter.Trash -> D.drawable.oriel_ic_vault_trash
         Filter.Favorites -> D.drawable.oriel_ic_vault_favorites
         is Filter.Kind -> kind.icon
-        is Filter.InFolder -> D.drawable.oriel_ic_item_folder
+        is Filter.NoFolder, is Filter.InFolder -> D.drawable.oriel_ic_item_folder
         is Filter.Tagged -> D.drawable.oriel_ic_vault_tags
     }
 
@@ -428,6 +627,7 @@ private fun Filter.label() = when (this) {
     Filter.Trash -> stringResource(R.string.trash)
     Filter.Favorites -> stringResource(R.string.favorites)
     is Filter.Kind -> stringResource(kind.pluralName)
+    is Filter.NoFolder -> stringResource(R.string.no_folder)
     is Filter.InFolder -> name
     is Filter.Tagged -> tag
 }
@@ -529,6 +729,9 @@ private fun ItemRow(
     model: VaultViewModel,
     sharing: Sharing,
     modifier: Modifier,
+    /** `null` while the user is not selecting. */
+    isPicked: Boolean?,
+    onPick: () -> Unit,
     onClick: () -> Unit
 ) {
     val copied by model.copied.collectAsStateWithLifecycle()
@@ -538,8 +741,23 @@ private fun ItemRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = with(sharing) { modifier.place(key) }
             .fillMaxWidth()
-            // Nothing in the trash can be read.
-            .clickable(enabled = item.deletedAt == null, onClick = onClick)
+            .background(if (isPicked == true) Oriel.colors.surfaceSelected else Color.Transparent)
+            .then(
+                when {
+                    isPicked != null -> Modifier.toggleable(isPicked, role = Role.Checkbox) { onPick() }
+
+                    // Nothing in the trash can be read.
+                    item.deletedAt != null -> Modifier.pointerInput(item.id) {
+                        detectTapGestures(onLongPress = { onPick() })
+                    }
+
+                    else -> Modifier.combinedClickable(
+                        onLongClickLabel = stringResource(R.string.select_items),
+                        onLongClick = onPick,
+                        onClick = onClick
+                    )
+                }
+            )
             .heightIn(min = 68.dp)
             .padding(start = Space.x4, end = Space.x1, top = Space.x2, bottom = Space.x2)
     ) {
@@ -564,7 +782,9 @@ private fun ItemRow(
             }
             Labels(item, folder, Modifier.padding(top = 6.dp, bottom = 2.dp))
         }
-        if (item.deletedAt != null) {
+        if (isPicked != null) {
+            Checkbox(isPicked, onCheckedChange = null, modifier = Modifier.padding(horizontal = Space.x3))
+        } else if (item.deletedAt != null) {
             TextButton(onClick = { model.restore(item) }) { Text(stringResource(R.string.restore)) }
         } else if (item.kind.mainPath != null) {
             CopyAction(

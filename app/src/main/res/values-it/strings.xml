@@ -210,4 +210,24 @@
     <string name="import_deleted">File eliminato. Se si trova anche in un backup o in una cartella sincronizzata, eliminalo anche lì.</string>
     <string name="import_rescue">Salva questi elementi altrove prima di eliminare il file. Contiene le tue password in formato leggibile.</string>
     <string name="import_manual">Oriel non può eliminare “%1$s”. Eliminalo nell’app dei file, perché contiene le tue password in formato leggibile.</string>
+
+    <!-- Many items at once, folders and tags -->
+    <string name="organize">Cartelle ed etichette</string>
+    <string name="folders">Cartelle</string>
+    <string name="new_folder">Nuova cartella</string>
+    <string name="add_folder">Aggiungi cartella</string>
+    <string name="rename">Rinomina</string>
+    <string name="delete">Elimina</string>
+    <string name="delete_folder_confirm">Eliminare la cartella «%1$s»? I suoi elementi restano nella cassaforte.</string>
+    <string name="delete_tag_confirm">Eliminare l’etichetta «%1$s»? I suoi elementi restano nella cassaforte.</string>
+    <string name="merge">Unisci</string>
+    <string name="merge_into">Unire «%1$s» a «%2$s»?</string>
+    <string name="select_items">Seleziona elementi</string>
+    <string name="select_all">Seleziona tutto</string>
+    <string name="selected_items">Selezionati: %1$d</string>
+    <string name="change">Modifica</string>
+    <string name="items_changed">Elementi modificati: %1$d</string>
+    <string name="items_trashed">Elementi spostati nel cestino: %1$d</string>
+    <string name="items_restored">Elementi ripristinati: %1$d</string>
+    <string name="trash_items_confirm">Spostare gli elementi selezionati nel cestino?</string>
 </resources>

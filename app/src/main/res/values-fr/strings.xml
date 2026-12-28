@@ -210,4 +210,24 @@
     <string name="import_deleted">Fichier supprimé. S’il se trouve aussi dans une sauvegarde ou un dossier synchronisé, supprimez-le là aussi.</string>
     <string name="import_rescue">Enregistrez ces éléments ailleurs avant de supprimer le fichier. Il contient vos mots de passe en clair.</string>
     <string name="import_manual">Oriel ne peut pas supprimer « %1$s ». Supprimez-le dans votre application de fichiers, car il contient vos mots de passe en clair.</string>
+
+    <!-- Many items at once, folders and tags -->
+    <string name="organize">Dossiers et étiquettes</string>
+    <string name="folders">Dossiers</string>
+    <string name="new_folder">Nouveau dossier</string>
+    <string name="add_folder">Ajouter un dossier</string>
+    <string name="rename">Renommer</string>
+    <string name="delete">Supprimer</string>
+    <string name="delete_folder_confirm">Supprimer le dossier « %1$s » ? Ses éléments restent dans votre coffre.</string>
+    <string name="delete_tag_confirm">Supprimer l’étiquette « %1$s » ? Ses éléments restent dans votre coffre.</string>
+    <string name="merge">Fusionner</string>
+    <string name="merge_into">Fusionner « %1$s » avec « %2$s » ?</string>
+    <string name="select_items">Sélectionner des éléments</string>
+    <string name="select_all">Tout sélectionner</string>
+    <string name="selected_items">Sélection : %1$d</string>
+    <string name="change">Modifier</string>
+    <string name="items_changed">Éléments modifiés : %1$d</string>
+    <string name="items_trashed">Éléments mis à la corbeille : %1$d</string>
+    <string name="items_restored">Éléments restaurés : %1$d</string>
+    <string name="trash_items_confirm">Mettre les éléments sélectionnés à la corbeille ?</string>
 </resources>

@@ -6,6 +6,7 @@ vault as the browser extension, works offline, and syncs with your own
 
 - The vault is encrypted on the phone. The server never gets the password or anything readable.
 - Fills in passwords, one-time codes, cards and addresses in apps and browsers, and saves new logins.
+- Sorts many items at once: folders, tags and favorites.
 - Creates and uses passkeys on Android 14 and later.
 - Unlock with the master password, a PIN, or a fingerprint or face. The PIN and biometrics use a key
   in the secure hardware of the phone.
