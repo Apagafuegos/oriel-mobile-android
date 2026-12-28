@@ -71,7 +71,8 @@ class OrganizeViewModel @Inject constructor(
         (if (picks.isTrash) vault.trash else vault.items).value.filter { it.id in picks.ids }
 
     /** Their names, for the question before they go to the trash. */
-    fun pickedNames() = picks.value?.let(::pickedItems).orEmpty().map { it.name }
+    fun pickedNames() =
+        picks.value?.let(::pickedItems).orEmpty().map { it.name }.sortedWith(Collator.getInstance())
 
     fun startPicking(isTrash: Boolean, first: ListedItem? = null) {
         mutablePicks.value = Picks(setOfNotNull(first?.id), isTrash)
@@ -85,10 +86,8 @@ class OrganizeViewModel @Inject constructor(
         it?.copy(ids = if (item.id in it.ids) it.ids - item.id else it.ids + item.id)
     }
 
-    /** All of `items`, or none of them if they are selected already. */
-    fun toggleAll(items: List<ListedItem>) = mutablePicks.update {
-        val ids = items.mapTo(mutableSetOf(), ListedItem::id)
-        it?.copy(ids = if (it.ids.containsAll(ids)) it.ids - ids else it.ids + ids)
+    fun pickAll(items: List<ListedItem>) = mutablePicks.update {
+        it?.copy(ids = it.ids + items.map(ListedItem::id))
     }
 
     /** Items in the trash and others have nothing in common that could be done with them. */
@@ -115,11 +114,12 @@ class OrganizeViewModel @Inject constructor(
     fun save(onDone: () -> Unit) {
         val form = mutableForm.value?.takeIf { !it.isBusy && it.isChanged } ?: return
         form.addTag()
+        form.addFolder()
         form.isBusy = true
         form.error = null
         viewModelScope.launch {
             try {
-                val folder = form.newFolderName.takeIf(String::isNotEmpty)?.let { vault.createFolder(it) }
+                val folder = form.newFolderName?.let { vault.createFolder(it) }
                 val count = vault.arrange(form.items.map { it.id }, form.entered(folder))
                 stopPicking()
                 leaveForm()

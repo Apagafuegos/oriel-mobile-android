@@ -39,9 +39,12 @@ class ArrangeForm(val items: List<ListedItem>, val folders: List<Folder>, privat
 
     /** New ones come last, where the user has just typed. */
     val tags get() = known + wanted.keys.filter { it !in known }.sorted()
-    val newFolderName get() = newFolder.text.toString().trim()
+
+    /** Of a folder that is made when the user saves. */
+    var newFolderName by mutableStateOf<String?>(null)
+        private set
     val isChanged
-        get() = folder != null || wantsFavorite != null || wanted.isNotEmpty() ||
+        get() = folder != null || newFolderName != null || wantsFavorite != null || wanted.isNotEmpty() ||
             newFolder.text.isNotBlank() || newTag.text.isNotBlank()
 
     private fun share(has: (ListedItem) -> Boolean) = when (items.count(has)) {
@@ -64,23 +67,39 @@ class ArrangeForm(val items: List<ListedItem>, val folders: List<Folder>, privat
     private fun choiceOf(id: String?) = if (id == null) FolderChoice.NoFolder else FolderChoice.Folder(id)
 
     fun folderMark(id: String?) = when {
-        newFolder.text.isNotBlank() -> Mark.None
+        newFolderName != null -> Mark.None
         folder == null -> folderShare(id)
         folder == choiceOf(id) -> Mark.Added
         else -> Mark.None
     }
 
     fun chooseFolder(id: String?) {
-        newFolder.clearText()
+        newFolderName = null
         // Choosing it again takes the choice back. Where all are already, there is nothing to choose.
         val choice = choiceOf(id)
         folder = choice.takeIf { it != folder && folderShare(id) != Mark.All }
     }
 
-    /** Once the user types the name of a new one. */
-    fun forgetFolder() {
+    /** Takes what was typed as the folder. Another spelling of a folder is that folder. */
+    fun addFolder() {
+        val typed = newFolder.text.toString().trim()
+        newFolder.clearText()
+        if (typed.isEmpty()) return
+        val known = folders.find { it.name.equals(typed, ignoreCase = true) }
         folder = null
+        newFolderName = typed.takeIf { known == null }
+        if (known != null && folderShare(known.id) != Mark.All) folder = choiceOf(known.id)
     }
+
+    fun forgetNewFolder() {
+        newFolderName = null
+    }
+
+    fun folderCount(id: String?) = items.count { folderOf(it) == id }
+
+    fun tagCount(tag: String) = items.count { tag in it.tags }
+
+    val favoriteCount = items.count(ListedItem::isFavorite)
 
     private fun tagShare(tag: String) = share { tag in it.tags }
 

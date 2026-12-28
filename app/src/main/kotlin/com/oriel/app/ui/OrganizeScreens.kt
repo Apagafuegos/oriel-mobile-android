@@ -1,6 +1,7 @@
 package com.oriel.app.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -86,7 +87,7 @@ fun ArrangeScreen(form: ArrangeForm, onLeave: () -> Unit, onSave: () -> Unit) {
     }) {
         Page {
             Column(
-                verticalArrangement = Arrangement.spacedBy(Space.x3),
+                verticalArrangement = Arrangement.spacedBy(Space.x6),
                 modifier = Modifier.padding(top = Space.x4)
             ) { Choices(form) }
         }
@@ -105,30 +106,43 @@ fun ArrangeScreen(form: ArrangeForm, onLeave: () -> Unit, onSave: () -> Unit) {
 @Composable
 private fun ColumnScope.Choices(form: ArrangeForm) {
     ErrorText(form.error)
-    Choice(stringResource(D.string.oriel_item_type_folder)) {
-        FolderChip(stringResource(R.string.no_folder), form.folderMark(null)) { form.chooseFolder(null) }
-        for (folder in form.folders) {
-            FolderChip(folder.name, form.folderMark(folder.id)) { form.chooseFolder(folder.id) }
+    fun share(count: Int) = "$count/${form.items.size}"
+    Column(verticalArrangement = Arrangement.spacedBy(Space.x1)) {
+        Choice(stringResource(D.string.oriel_item_type_folder)) {
+            val all =
+                listOf(null to stringResource(R.string.no_folder)) + form.folders.map { it.id to it.name }
+            for ((id, name) in all) {
+                MarkChip(name, form.folderMark(id), isOneOf = true, share = share(form.folderCount(id))) {
+                    form.chooseFolder(id)
+                }
+            }
+            form.newFolderName?.let {
+                MarkChip(it, Mark.Added, isOneOf = true, onClick = form::forgetNewFolder)
+            }
         }
+        AddField(form.newFolder, R.string.new_folder, R.string.add_folder, form::addFolder)
     }
-    OnTyping(form.newFolder) { form.forgetFolder() }
-    PlainField(form.newFolder, stringResource(R.string.new_folder), KeyboardType.Text)
-    if (form.tags.isNotEmpty()) {
-        Choice(stringResource(R.string.tags)) {
-            for (tag in form.tags) MarkChip(tag, form.tagMark(tag)) { form.tapTag(tag) }
+    Column(verticalArrangement = Arrangement.spacedBy(Space.x1)) {
+        if (form.tags.isNotEmpty()) {
+            Choice(stringResource(R.string.tags)) {
+                for (tag in form.tags) {
+                    MarkChip(tag, form.tagMark(tag), share = share(form.tagCount(tag))) { form.tapTag(tag) }
+                }
+            }
         }
+        AddField(form.newTag, R.string.new_tag, R.string.add_tag, form::addTag)
     }
-    TagField(form.newTag, form::addTag)
-    MarkChip(stringResource(R.string.is_favorite), form.favoriteMark, onClick = form::tapFavorite)
+    MarkChip(
+        text = stringResource(R.string.is_favorite),
+        mark = form.favoriteMark,
+        share = share(form.favoriteCount),
+        onClick = form::tapFavorite
+    )
 }
-
-@Composable
-private fun FolderChip(name: String, mark: Mark, onClick: () -> Unit) =
-    MarkChip(name, mark, isOneOf = true, onClick = onClick)
 
 /** All folders and tags, to rename, merge, delete and add them. */
 @Composable
-fun OrganizeScreen(model: OrganizeViewModel, onBack: () -> Unit) {
+fun OrganizeScreen(model: OrganizeViewModel, onBack: () -> Unit, onOpen: (Label) -> Unit) {
     val labels by model.labels.collectAsStateWithLifecycle()
     var renamed by remember { mutableStateOf<Label?>(null) }
     var deleted by remember { mutableStateOf<Label?>(null) }
@@ -146,11 +160,11 @@ fun OrganizeScreen(model: OrganizeViewModel, onBack: () -> Unit) {
         Page {
             val (folders, tags) = labels.partition { it.kind == LabelKind.Folder }
             ListTitle(stringResource(R.string.folders))
-            Labels(folders, onRename = { renamed = it }, onDelete = { deleted = it })
+            Labels(folders, onOpen, onRename = { renamed = it }, onDelete = { deleted = it })
             NewFolder(model::addFolder)
             if (tags.isNotEmpty()) {
                 ListTitle(stringResource(R.string.tags))
-                Labels(tags, onRename = { renamed = it }, onDelete = { deleted = it })
+                Labels(tags, onOpen, onRename = { renamed = it }, onDelete = { deleted = it })
             }
         }
     }
@@ -177,18 +191,25 @@ fun OrganizeScreen(model: OrganizeViewModel, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Labels(labels: List<Label>, onRename: (Label) -> Unit, onDelete: (Label) -> Unit) {
+private fun Labels(
+    labels: List<Label>,
+    onOpen: (Label) -> Unit,
+    onRename: (Label) -> Unit,
+    onDelete: (Label) -> Unit
+) {
     if (labels.isEmpty()) return
     Group {
-        for (label in labels) LabelRow(label, { onRename(label) }, { onDelete(label) })
+        for (label in labels) LabelRow(label, { onOpen(label) }, { onRename(label) }, { onDelete(label) })
     }
 }
 
 @Composable
-private fun LabelRow(label: Label, onRename: () -> Unit, onDelete: () -> Unit) = Row(
+private fun LabelRow(label: Label, onOpen: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit) = Row(
     verticalAlignment = Alignment.CenterVertically,
     modifier = Modifier
         .fillMaxWidth()
+        // An empty one has nothing to show.
+        .clickable(enabled = label.count > 0, onClick = onOpen)
         .heightIn(min = 56.dp)
         .padding(start = Space.x4, end = Space.x1)
 ) {
@@ -228,19 +249,7 @@ private fun NewFolder(onAdd: (String) -> Unit) {
         onAdd(typed)
         name.clearText()
     }
-    PlainField(
-        state = name,
-        label = stringResource(R.string.new_folder),
-        keyboard = KeyboardType.Text,
-        imeAction = ImeAction.Done,
-        modifier = Modifier.padding(top = Space.x3),
-        action = if (name.text.isBlank()) {
-            null
-        } else {
-            { IconAction(D.drawable.oriel_ic_action_add, stringResource(R.string.add_folder), ::add) }
-        },
-        onDone = { add() }
-    )
+    AddField(name, R.string.new_folder, R.string.add_folder, ::add, Modifier.padding(top = Space.x3))
 }
 
 @Composable
@@ -254,7 +263,7 @@ private fun RenameDialog(label: Label, all: List<Label>, onCancel: () -> Unit, o
     }
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text(stringResource(R.string.rename)) },
+        title = { Text(stringResource(if (twin == null) R.string.rename else R.string.merge)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Space.x3)) {
                 PlainField(

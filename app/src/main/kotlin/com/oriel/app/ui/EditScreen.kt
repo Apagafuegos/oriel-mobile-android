@@ -478,19 +478,26 @@ private fun Tags(form: ItemForm, known: List<String>) {
             }
         }
     }
-    TagField(form.newTag, form::addTag)
+    AddField(form.newTag, R.string.new_tag, R.string.add_tag, form::addTag)
 }
 
 @Composable
-fun TagField(state: TextFieldState, onAdd: () -> Unit) = PlainField(
+fun AddField(
+    state: TextFieldState,
+    @StringRes label: Int,
+    @StringRes add: Int,
+    onAdd: () -> Unit,
+    modifier: Modifier = Modifier
+) = PlainField(
     state = state,
-    label = stringResource(R.string.new_tag),
+    label = stringResource(label),
+    modifier = modifier,
     keyboard = KeyboardType.Text,
     imeAction = ImeAction.Done,
     action = if (state.text.isBlank()) {
         null
     } else {
-        { IconAction(D.drawable.oriel_ic_action_add, stringResource(R.string.add_tag), onAdd) }
+        { IconAction(D.drawable.oriel_ic_action_add, stringResource(add), onAdd) }
     },
     onDone = { onAdd() }
 )

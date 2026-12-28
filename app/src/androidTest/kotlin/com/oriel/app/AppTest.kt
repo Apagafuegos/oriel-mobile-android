@@ -399,9 +399,10 @@ class AppTest {
         screen.onNode(row).performClick()
     }
 
-    private fun mark(chip: String) =
-        screen.onNode(hasTextExactly(chip) and hasClickAction()).fetchSemanticsNode()
-            .config[SemanticsProperties.ToggleableState]
+    private fun mark(chip: String) = screen.onNode(
+        (hasTextExactly(chip) or hasText("$chip 2/8")) and hasClickAction()
+    ).fetchSemanticsNode()
+        .config[SemanticsProperties.ToggleableState]
 
     @Test
     fun changesManyItems() {
@@ -418,6 +419,7 @@ class AppTest {
         screen.onNode(isButton("Save")).assertIsNotEnabled()
         picture("change-items")
         type("New folder", "Paperwork")
+        pressIcon("Add folder")
         type("New tag", "shared")
         pressIcon("Add tag")
         press("Favorite")
@@ -435,9 +437,9 @@ class AppTest {
         press("Select all")
         waitFor("Selected: ${ITEMS.size}")
         press("Change")
-        waitFor(hasTextExactly("shared") and hasClickAction())
+        waitFor(hasTextExactly("shared 2/8") and hasClickAction())
         assertEquals(ToggleableState.Indeterminate, mark("shared"))
-        press("shared")
+        press("shared 2/8")
         press("shared")
         assertEquals(ToggleableState.Off, mark("shared"))
         picture("change-items-removed")
@@ -456,6 +458,16 @@ class AppTest {
         press("Folders and tags")
         waitFor("Paperwork")
         picture("folders-and-tags")
+        press("shared")
+        waitFor("Cloud Storage")
+        screen.waitUntil(TIMEOUT_MS) {
+            screen.onAllNodes(hasText("Garden Forum")).fetchSemanticsNodes().isEmpty()
+        }
+        picture("tag-opened")
+        pressIcon("Settings")
+        waitFor("Unlocking")
+        screen.onNode(isButton("Folders and tags")).performScrollTo()
+        press("Folders and tags")
         pressIcon("Rename: shared")
         waitFor(hasText("Name") and hasSetTextAction())
         type("Name", "dev")

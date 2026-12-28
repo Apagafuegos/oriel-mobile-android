@@ -75,6 +75,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextStyle
@@ -390,6 +391,8 @@ fun MarkChip(
     mark: Mark,
     /** Only one of them can be on. */
     isOneOf: Boolean = false,
+    /** Such as `2/8`, if only some have it. */
+    share: String? = null,
     onClick: () -> Unit
 ) {
     val isRemoved = mark == Mark.Removed
@@ -402,20 +405,20 @@ fun MarkChip(
 
         Mark.Removed -> D.drawable.oriel_ic_action_close
 
-        Mark.Some -> R.drawable.some
-
-        Mark.None -> if (isOneOf) R.drawable.none else R.drawable.none_of_many
+        // A minus would look like something that is about to go.
+        Mark.Some, Mark.None -> if (isOneOf) R.drawable.none else R.drawable.none_of_many
     }
     val state = when {
         mark == Mark.Some -> ToggleableState.Indeterminate
         else -> ToggleableState(isOn)
     }
+    val removal = stringResource(R.string.remove, text)
     FilterChip(
         selected = isOn,
         onClick = onClick,
         label = {
             Text(
-                text = text,
+                text = if (mark == Mark.Some && share != null) "$text $share" else text,
                 textDecoration = TextDecoration.LineThrough.takeIf { isRemoved },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -437,7 +440,10 @@ fun MarkChip(
             selected = isOn,
             borderColor = if (isRemoved) Oriel.colors.statusDangerFg else Oriel.colors.borderControl
         ),
-        modifier = Modifier.semantics { toggleableState = state }
+        modifier = Modifier.semantics {
+            toggleableState = state
+            if (isRemoved) stateDescription = removal
+        }
     )
 }
 

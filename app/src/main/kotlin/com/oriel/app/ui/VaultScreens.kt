@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.oriel.app.ui.VaultViewModel.Filter
 import com.oriel.app.ui.VaultViewModel.Place
 import com.oriel.vault.VaultState
 import kotlinx.coroutines.CancellationException
@@ -154,7 +155,12 @@ fun VaultScreens(
                         onImport = { model.go(Place.Import) }
                     )
 
-                    Place.Organize -> OrganizeScreen(organizer, model::leave)
+                    Place.Organize -> OrganizeScreen(organizer, model::leave) {
+                        val isFolder = it.kind == OrganizeViewModel.LabelKind.Folder
+                        model.search("")
+                        model.narrow(if (isFolder) Filter.InFolder(it.id, it.name) else Filter.Tagged(it.id))
+                        model.back()
+                    }
 
                     Place.Import -> ImportScreen(
                         model = import,

@@ -164,7 +164,7 @@ fun VaultList(model: VaultViewModel, organizer: OrganizeViewModel, sharing: Shar
                     PickBar(
                         count = it.ids.size,
                         onStop = organizer::stopPicking,
-                        onAll = { organizer.toggleAll(listing?.items.orEmpty()) }
+                        onAll = { organizer.pickAll(listing?.items.orEmpty()) }
                     )
                 } ?: TitleBar(
                     sync = sync,
@@ -406,7 +406,8 @@ private fun PickActions(
         val more = names.size - MOST_NAMES
         AskDialog(
             question = stringResource(R.string.trash_items_confirm),
-            detail = names.take(MOST_NAMES).joinToString("\n") + if (more > 0) "\n+$more" else "",
+            detail = stringResource(R.string.selected_items, names.size) + "\n\n" +
+                names.take(MOST_NAMES).joinToString("\n") + if (more > 0) "\n+$more" else "",
             action = stringResource(R.string.move_to_trash),
             onCancel = { asksToTrash = false }
         ) {
