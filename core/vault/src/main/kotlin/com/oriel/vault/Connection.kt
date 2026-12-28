@@ -15,7 +15,7 @@ internal class Answer(val status: Int, val body: String)
 
 /** The only place that uses the network. It talks to the server of the user and to nobody else. */
 internal class Connection {
-    private val client = OkHttpClient.Builder()
+    val client: OkHttpClient = OkHttpClient.Builder()
         // A redirect would hand the token and the message to another address.
         .followRedirects(false)
         .followSslRedirects(false)

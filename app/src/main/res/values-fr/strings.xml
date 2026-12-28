@@ -230,4 +230,53 @@
     <string name="items_trashed">Éléments mis à la corbeille : %1$d</string>
     <string name="items_restored">Éléments restaurés : %1$d</string>
     <string name="trash_items_confirm">Mettre les éléments sélectionnés à la corbeille ?</string>
+
+    <!-- Agents -->
+    <string name="agents">Agents</string>
+    <string name="agents_serve">Répondre aux agents quand l’ordinateur est éteint</string>
+    <string name="agents_ready">Prêt pour les demandes des agents</string>
+    <string name="agents_serving">Demande d’un agent en cours pour %1$s</string>
+    <string name="agents_connecting">Connexion…</string>
+    <string name="agents_offline">Pas de connexion</string>
+    <string name="agents_stop">Arrêter les agents</string>
+    <string name="agents_battery">Utilisation de la batterie sans restriction</string>
+    <string name="agents_notifications">Notifications</string>
+    <string name="agents_waiting">En attente de votre réponse</string>
+    <string name="agents_allowed">Autorisé</string>
+    <string name="agents_machines">Machines</string>
+    <string name="agents_add">Ajouter une machine</string>
+    <string name="agents_run">Exécutez cette commande sur la machine :</string>
+    <string name="agents_compare">%1$s affiche les mêmes mots ?</string>
+    <string name="agents_same">Les mots sont identiques</string>
+    <string name="agents_different">Ils sont différents</string>
+    <string name="agents_expired">Cela a pris trop de temps. Réessayez.</string>
+    <string name="agents_failed">La connexion a été coupée. Réessayez.</string>
+    <string name="agents_logins">Identifiants pour les agents</string>
+    <string name="agents_choose">Choisir des identifiants</string>
+    <string name="agents_no_logins">Les identifiants avec un mot de passe et un site web apparaissent ici.</string>
+    <string name="agents_paired_on">Associée le %1$s</string>
+    <string name="agents_remove">Supprimer %1$s\u00A0? Cette machine ne pourra plus utiliser vos identifiants.</string>
+    <string name="agents_remove_action">Supprimer</string>
+    <string name="agents_end">Mettre fin à l’autorisation pour %1$s</string>
+    <string name="agents_record">Activité</string>
+    <string name="agents_everything">Tout</string>
+    <string name="agents_refused">Refusé</string>
+    <plurals name="agents_hidden">
+        <item quantity="one">%1$d secret masqué</item>
+        <item quantity="many">%1$d secrets masqués</item>
+        <item quantity="other">%1$d secrets masqués</item>
+    </plurals>
+    <string name="agents_was_allowed">Autorisé</string>
+    <string name="agents_denied">Refusé par vous</string>
+    <string name="agents_ended">Autorisation terminée</string>
+    <string name="agents_stopped">Agents arrêtés</string>
+    <string name="agents_cut_off">Machine inconnue refusée</string>
+    <string name="agents_how_long">Pour combien de temps</string>
+    <string name="agents_once">Une fois</string>
+    <string name="agents_today">Aujourd’hui</string>
+    <string name="agents_always">Toujours</string>
+    <string name="agents_read">Lire</string>
+    <string name="agents_change">Lire et modifier</string>
+    <string name="agents_says">L’agent dit</string>
+    <string name="agents_allow">Autoriser</string>
 </resources>

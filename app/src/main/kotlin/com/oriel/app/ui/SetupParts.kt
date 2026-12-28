@@ -168,7 +168,8 @@ fun SetupCard(modifier: Modifier = Modifier, model: SetupViewModel = hiltViewMod
     }
 }
 
-private fun Context.open(intent: Intent) = try {
+/** Something in the settings of the phone. */
+fun Context.open(intent: Intent) = try {
     startActivity(intent)
 } catch (_: ActivityNotFoundException) {
     // Some phones have no page for it, but all of them have this one.

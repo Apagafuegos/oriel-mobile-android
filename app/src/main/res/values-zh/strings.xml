@@ -222,4 +222,51 @@
     <string name="items_trashed">已移到回收站的项目：%1$d</string>
     <string name="items_restored">已恢复的项目：%1$d</string>
     <string name="trash_items_confirm">将所选项目移到回收站？</string>
+
+    <!-- Agents -->
+    <string name="agents">智能体</string>
+    <string name="agents_serve">电脑关机时响应智能体请求</string>
+    <string name="agents_ready">可以响应智能体请求</string>
+    <string name="agents_serving">正在为 %1$s 响应智能体请求</string>
+    <string name="agents_connecting">正在连接…</string>
+    <string name="agents_offline">无连接</string>
+    <string name="agents_stop">停止智能体</string>
+    <string name="agents_battery">不限制电池用量</string>
+    <string name="agents_notifications">通知</string>
+    <string name="agents_waiting">等待你确认</string>
+    <string name="agents_allowed">已允许</string>
+    <string name="agents_machines">计算机</string>
+    <string name="agents_add">添加计算机</string>
+    <string name="agents_run">在该计算机上运行此命令：</string>
+    <string name="agents_compare">%1$s 显示的词语相同吗？</string>
+    <string name="agents_same">词语相同</string>
+    <string name="agents_different">不相同</string>
+    <string name="agents_expired">用时过长，请重试。</string>
+    <string name="agents_failed">连接已中断，请重试。</string>
+    <string name="agents_logins">供智能体使用的登录信息</string>
+    <string name="agents_choose">选择登录信息</string>
+    <string name="agents_no_logins">带有密码和网站的登录信息会显示在这里。</string>
+    <string name="agents_paired_on">配对于 %1$s</string>
+    <string name="agents_remove">移除 %1$s？它将无法再使用你的登录信息。</string>
+    <string name="agents_remove_action">移除</string>
+    <string name="agents_end">结束对 %1$s 的许可</string>
+    <string name="agents_record">活动</string>
+    <string name="agents_everything">全部</string>
+    <string name="agents_refused">已驳回</string>
+    <plurals name="agents_hidden">
+        <item quantity="other">已隐藏 %1$d 个机密</item>
+    </plurals>
+    <string name="agents_was_allowed">已允许</string>
+    <string name="agents_denied">已拒绝</string>
+    <string name="agents_ended">许可已结束</string>
+    <string name="agents_stopped">智能体已停止</string>
+    <string name="agents_cut_off">已拒绝未知计算机</string>
+    <string name="agents_how_long">允许多久</string>
+    <string name="agents_once">一次</string>
+    <string name="agents_today">今天</string>
+    <string name="agents_always">始终</string>
+    <string name="agents_read">读取</string>
+    <string name="agents_change">读取和更改</string>
+    <string name="agents_says">智能体的说明</string>
+    <string name="agents_allow">允许</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.oriel.vault
 
+import com.oriel.core.AgentBoundGrant
+import com.oriel.core.AgentHolderCore
 import com.oriel.core.ApiRequest
 import com.oriel.core.Device
 import com.oriel.core.Import
@@ -13,12 +15,15 @@ import com.oriel.core.VaultKey
 import com.oriel.core.newUuid
 import com.oriel.core.parseServerUrl
 import java.io.File
+import java.util.Base64
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.json.JSONException
+import org.json.JSONObject
 
 /** `directory` must not be part of backups. */
 class OrielVault(
@@ -33,6 +38,10 @@ class OrielVault(
     private class Opened(val account: Account, val vault: Vault) {
         /** What the user may import. */
         var import: Import? = null
+
+        /** Whether the vault has the key that signs for the account. */
+        @Volatile
+        var canSign = false
     }
 
     private class Contents(
@@ -42,6 +51,7 @@ class OrielVault(
     )
 
     private val connection = Connection()
+    private val relay = Relay(connection.client)
     private val accounts = AccountFile(File(directory, "account"))
     private val attempts = Attempts(File(directory, "attempts"), now)
     private val tokens = TokenStore(File(directory, "tokens"), sealer, connection, now)
@@ -317,6 +327,75 @@ class OrielVault(
         return connection.send(server, request, tokens.access(server, refused = token))
     }
 
+    // Agents
+
+    override suspend fun serveRelay(listener: RelayListener) = wiping {
+        relay.serve(signedIn().server, relayTicket(), listener)
+    }
+
+    override suspend fun meetAtRelay(code: String, listener: RelayListener) = wiping {
+        relay.meet(signedIn().server, relayTicket(), code, listener)
+    }
+
+    override suspend fun relayTicket() = wiping {
+        val answer = asked(ApiRequest("POST", "/api/v1/relay/ticket", ""))
+        ticketIn(answer) ?: throw VaultException(Problem.Server)
+    }
+
+    /** What the server says to this device, also while the vault is locked. */
+    private suspend fun asked(request: ApiRequest): String {
+        val answer = try {
+            authorized(signedIn().server, request)
+        } catch (ended: TokenStore.Ended) {
+            if (ended.isRevoked) forget()
+            throw VaultException(Problem.SignInNeeded)
+        }
+        return when (answer.status) {
+            0 -> throw VaultException(Problem.Offline)
+            OK -> answer.body
+            TokenStore.UNAUTHORIZED -> throw VaultException(Problem.SignInNeeded)
+            else -> throw VaultException(Problem.Server)
+        }
+    }
+
+    override suspend fun agentLogins() = withVault { vault ->
+        // Later versions of the core can use other kinds of items too.
+        val logins = vault.list(now()).items.filter { it.kind == ItemKind.LOGIN && it.deletedAt == null }
+        logins.mapNotNull { login ->
+            val hosts = websitesOf(login.addresses).ifEmpty { return@mapNotNull null }
+            val fields = vault.detail(login.id).fields.map { it.path }
+            if (PASSWORD !in fields) return@mapNotNull null
+            AgentLogin(login.id, login.name, hosts, USERNAME in fields, login.needsConfirmation)
+        }
+    }
+
+    override suspend fun signGrant(grant: ByteArray) = wiping {
+        val it = synchronized(guard) { opened } ?: throw VaultException(Problem.Locked)
+        if (!it.canSign) {
+            val keys = wrappedKeysIn(asked(ApiRequest("GET", "/api/v1/account", null)))
+            it.vault.loadSigningKey(keys ?: throw VaultException(Problem.Server), it.account.email)
+            it.canSign = true
+        }
+        it.vault.signAgentGrant(grant)
+    }
+
+    private fun wrappedKeysIn(body: String): ByteArray? = try {
+        Base64.getDecoder().decode(JSONObject(body).getString("wrapped_keypair"))
+    } catch (_: JSONException) {
+        null
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+
+    override suspend fun lend(holder: AgentHolderCore, grant: AgentBoundGrant) =
+        withVault { holder.keepApproved(it, listOf(grant)) }
+
+    private fun ticketIn(body: String): String? = try {
+        JSONObject(body).getString("ticket").takeIf { it.isNotEmpty() && it.all(TICKET::contains) }
+    } catch (_: JSONException) {
+        null
+    }
+
     private fun reload(it: Opened) {
         synchronized(guard) {
             if (opened === it) show(read(it.vault))
@@ -484,6 +563,13 @@ class OrielVault(
     }
 
     private companion object {
+        const val OK = 200
+        const val USERNAME = "/data/login/username"
+        const val PASSWORD = "/data/login/password"
+
+        /** What can be in an address as it is. */
+        val TICKET = ('a'..'z') + ('A'..'Z') + ('0'..'9') + '-' + '_'
+
         /** Keys of the hardware protect it, and only the account can end it. */
         const val KEY_VALID_SECS = 10UL * 365UL * 86_400UL
     }

@@ -53,6 +53,7 @@ import androidx.lifecycle.viewModelScope
 import com.oriel.app.Preferences
 import com.oriel.app.R
 import com.oriel.app.Settings
+import com.oriel.app.agents.Agents
 import com.oriel.design.OrielTokens
 import com.oriel.design.OrielTokens.Space
 import com.oriel.design.R as D
@@ -76,7 +77,8 @@ class SettingsViewModel @Inject constructor(
     private val vault: VaultGateway,
     private val settings: Settings,
     private val biometrics: BiometricUnlock,
-    private val pin: PinUnlock
+    private val pin: PinUnlock,
+    private val agents: Agents
 ) : ViewModel() {
     data class State(
         val hasBiometrics: Boolean,
@@ -162,7 +164,14 @@ class SettingsViewModel @Inject constructor(
 
     fun cancelPin() = mutable.update { it.copy(isSettingPin = false, error = null) }
 
-    fun lock() = vault.lock()
+    fun lock() {
+        // The agents first. They could still work with a vault that is locked by itself.
+        agents.lockNow()
+        vault.lock()
+    }
+
+    /** Whether there is a page for agents. */
+    val hasAgents get() = agents.isOffered
 
     fun askToLeave() = run {
         val unsent = vault.pendingCount()
@@ -193,6 +202,7 @@ fun SettingsScreen(
     vault: VaultState.Unlocked,
     onBack: () -> Unit,
     model: SettingsViewModel = hiltViewModel(),
+    onAgents: () -> Unit,
     onOrganize: () -> Unit,
     onImport: () -> Unit
 ) {
@@ -280,6 +290,13 @@ fun SettingsScreen(
                     }
                 }
                 Group(Modifier.padding(top = Space.x3)) {
+                    if (model.hasAgents) {
+                        ActionRow(
+                            D.drawable.oriel_ic_state_agent_active,
+                            stringResource(R.string.agents),
+                            onAgents
+                        )
+                    }
                     ActionRow(D.drawable.oriel_ic_vault_tags, stringResource(R.string.organize), onOrganize)
                     ActionRow(
                         D.drawable.oriel_ic_action_import,
@@ -355,7 +372,7 @@ fun OnOffRow(@DrawableRes icon: Int, label: String, isOn: Boolean, onClick: () -
     }
 
 @Composable
-private fun SwitchRow(
+fun SwitchRow(
     @DrawableRes icon: Int,
     label: String,
     isOn: Boolean,

@@ -10,6 +10,8 @@ vault as the browser extension, works offline, and syncs with your own
 - Creates and uses passkeys on Android 14 and later.
 - Unlock with the master password, a PIN, or a fingerprint or face. The PIN and biometrics use a key
   in the secure hardware of the phone.
+- Answers agents on other computers while yours is off. They use a login without ever seeing the password,
+  and only after you have allowed it.
 - Locks by itself, keeps out of screenshots and backups, and clears copied secrets.
 
 ## Install
@@ -38,6 +40,7 @@ scripts/fetch.sh                # the core and the design, from their releases
 scripts/fetch.sh --tests                                                  # needs Rust
 scripts/test-server.sh                                                    # in another terminal
 ORIEL_SERVER=http://localhost:8080 ./gradlew testDebugUnitTest            # on this computer
+# With ORIEL_AGENT=<path of oriel> as well, a real agent asks the phone.
 ./gradlew assembleFreeRelease && scripts/test-device.sh                    # on a phone or emulator
 ```
 
@@ -45,7 +48,8 @@ ORIEL_SERVER=http://localhost:8080 ./gradlew testDebugUnitTest            # on t
 
 | Module | |
 |---|---|
-| `core/vault` | The account, the vault and sync. The only code that uses [oriel-core](https://github.com/Apagafuegos/oriel-core) objects and the network |
+| `core/vault` | The account, the vault and sync. With `core/agents` the only code that uses [oriel-core](https://github.com/Apagafuegos/oriel-core) objects, and the only one that uses the network |
+| `core/agents` | Decides what agents on other computers may use while the computer of the user is off |
 | `core/autofill` | Understands forms and who shows them. Knows nothing of the vault or the screens |
 | `core/security` | Keys in the hardware, biometrics, the PIN and the clipboard |
 | `app` | The screens |

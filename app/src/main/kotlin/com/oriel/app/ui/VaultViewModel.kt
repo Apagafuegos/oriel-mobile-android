@@ -42,7 +42,7 @@ class VaultViewModel @Inject constructor(
     private val settings: Settings
 ) : ViewModel() {
     /** Those further inside come later. */
-    enum class Place { List, Item, Edit, Arrange, Settings, Organize, Import, SignIn }
+    enum class Place { List, Item, Edit, Arrange, Settings, Agents, Organize, Import, SignIn }
 
     data class Shown(
         val detail: ItemDetail,

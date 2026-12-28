@@ -15,7 +15,11 @@ data class Preferences(
     /** 0 is never. */
     val clearClipboardSeconds: Int = 30,
     /** The user does not want to be asked about autofill any more. */
-    val hidesSetup: Boolean = false
+    val hidesSetup: Boolean = false,
+    /** Answers agents while no computer of the user is on. */
+    val servesAgents: Boolean = false,
+    /** Another app of the user wakes this one for them. */
+    val usesUnifiedPush: Boolean = false
 ) {
     val lockAfter: Duration get() = Duration.ofMinutes(lockAfterMinutes.toLong())
     val clearClipboard: Duration?
@@ -37,7 +41,9 @@ class Settings @Inject constructor(@ApplicationContext context: Context) {
                 lockAfterMinutes = stored.getInt("lockAfterMinutes", it.lockAfterMinutes),
                 lockWithScreen = stored.getBoolean("lockWithScreen", it.lockWithScreen),
                 clearClipboardSeconds = stored.getInt("clearClipboardSeconds", it.clearClipboardSeconds),
-                hidesSetup = stored.getBoolean("hidesSetup", it.hidesSetup)
+                hidesSetup = stored.getBoolean("hidesSetup", it.hidesSetup),
+                servesAgents = stored.getBoolean("servesAgents", it.servesAgents),
+                usesUnifiedPush = stored.getBoolean("usesUnifiedPush", it.usesUnifiedPush)
             )
         }
     )
@@ -50,6 +56,8 @@ class Settings @Inject constructor(@ApplicationContext context: Context) {
             putBoolean("lockWithScreen", next.lockWithScreen)
             putInt("clearClipboardSeconds", next.clearClipboardSeconds)
             putBoolean("hidesSetup", next.hidesSetup)
+            putBoolean("servesAgents", next.servesAgents)
+            putBoolean("usesUnifiedPush", next.usesUnifiedPush)
         }
     }
 }

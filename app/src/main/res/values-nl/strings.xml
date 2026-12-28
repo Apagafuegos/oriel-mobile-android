@@ -226,4 +226,52 @@
     <string name="items_trashed">Naar de prullenbak verplaatste items: %1$d</string>
     <string name="items_restored">Herstelde items: %1$d</string>
     <string name="trash_items_confirm">Geselecteerde items naar de prullenbak verplaatsen?</string>
+
+    <!-- Agents -->
+    <string name="agents">Agents</string>
+    <string name="agents_serve">Verzoeken van agents beantwoorden als de computer uit is</string>
+    <string name="agents_ready">Klaar voor verzoeken van agents</string>
+    <string name="agents_serving">Bezig met een verzoek van een agent voor %1$s</string>
+    <string name="agents_connecting">Verbinden…</string>
+    <string name="agents_offline">Geen verbinding</string>
+    <string name="agents_stop">Agents stoppen</string>
+    <string name="agents_battery">Onbeperkt batterijgebruik</string>
+    <string name="agents_notifications">Meldingen</string>
+    <string name="agents_waiting">Wacht op jou</string>
+    <string name="agents_allowed">Toegestaan</string>
+    <string name="agents_machines">Computers</string>
+    <string name="agents_add">Computer toevoegen</string>
+    <string name="agents_run">Voer deze opdracht uit op de computer:</string>
+    <string name="agents_compare">Toont %1$s dezelfde woorden?</string>
+    <string name="agents_same">De woorden zijn gelijk</string>
+    <string name="agents_different">Ze zijn anders</string>
+    <string name="agents_expired">Dit duurde te lang. Probeer het opnieuw.</string>
+    <string name="agents_failed">De verbinding is verbroken. Probeer het opnieuw.</string>
+    <string name="agents_logins">Logins voor agents</string>
+    <string name="agents_choose">Logins kiezen</string>
+    <string name="agents_no_logins">Logins met een wachtwoord en een website verschijnen hier.</string>
+    <string name="agents_paired_on">Gekoppeld op %1$s</string>
+    <string name="agents_remove">%1$s verwijderen? Deze computer kan je logins dan niet meer gebruiken.</string>
+    <string name="agents_remove_action">Verwijderen</string>
+    <string name="agents_end">Toestemming voor %1$s beëindigen</string>
+    <string name="agents_record">Activiteit</string>
+    <string name="agents_everything">Alles</string>
+    <string name="agents_refused">Afgewezen</string>
+    <plurals name="agents_hidden">
+        <item quantity="one">%1$d geheim verborgen</item>
+        <item quantity="other">%1$d geheimen verborgen</item>
+    </plurals>
+    <string name="agents_was_allowed">Toegestaan</string>
+    <string name="agents_denied">Geweigerd</string>
+    <string name="agents_ended">Toestemming beëindigd</string>
+    <string name="agents_stopped">Agents gestopt</string>
+    <string name="agents_cut_off">Onbekende computer geweigerd</string>
+    <string name="agents_how_long">Hoelang</string>
+    <string name="agents_once">Eén keer</string>
+    <string name="agents_today">Vandaag</string>
+    <string name="agents_always">Altijd</string>
+    <string name="agents_read">Lezen</string>
+    <string name="agents_change">Lezen en wijzigen</string>
+    <string name="agents_says">De agent zegt</string>
+    <string name="agents_allow">Toestaan</string>
 </resources>

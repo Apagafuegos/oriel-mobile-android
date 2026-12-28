@@ -75,6 +75,7 @@ android {
 configurations.configureEach { resolutionStrategy.force(libs.kotlin.metadata) }
 
 dependencies {
+    implementation(project(":core:agents"))
     implementation(project(":core:autofill"))
     implementation(project(":core:security"))
     implementation(project(":core:vault"))

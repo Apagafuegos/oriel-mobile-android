@@ -7,6 +7,7 @@ import android.security.keystore.KeyProperties
 import android.security.keystore.StrongBoxUnavailableException
 import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.ProviderException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -38,6 +39,9 @@ internal object DeviceKeys {
         null
     }
 
+    /** Also if the system does not let anybody use it any more. */
+    fun isThere(alias: String) = store().containsAlias(alias)
+
     fun delete(alias: String) = store().deleteEntry(alias)
 
     fun isInHardware(key: SecretKey): Boolean {
@@ -52,6 +56,34 @@ internal object DeviceKeys {
             KeyProperties.SECURITY_LEVEL_TRUSTED_ENVIRONMENT,
             KeyProperties.SECURITY_LEVEL_UNKNOWN_SECURE
         )
+    }
+
+    /**
+     * A new key that the hardware releases for one use after a strong biometric, and never again once
+     * somebody adds another one. `null` if this phone cannot do that.
+     */
+    fun createForBiometric(alias: String, needsHardware: Boolean): Cipher? = try {
+        val key = create(KeyProperties.KEY_ALGORITHM_AES) { strongBox ->
+            val spec = aes(alias, strongBox)
+                .setUserAuthenticationRequired(true)
+                .setInvalidatedByBiometricEnrollment(true)
+            // Before API 30, asking for every use already meant a strong biometric.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                spec.setUserAuthenticationParameters(0, KeyProperties.AUTH_BIOMETRIC_STRONG)
+            }
+            spec.build()
+        }
+        if (needsHardware && !isInHardware(key)) {
+            delete(alias)
+            null
+        } else {
+            encrypting(key)
+        }
+    } catch (_: GeneralSecurityException) {
+        null
+    } catch (_: ProviderException) {
+        // Some phones fail here although they said that they can do it.
+        null
     }
 
     fun aes(alias: String, strongBox: Boolean): KeyGenParameterSpec.Builder {

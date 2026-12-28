@@ -54,7 +54,9 @@ interface KeyVault {
  * The account and its vault on this device. Everything that fails throws a [VaultException].
  * Passwords and keys that are given to it are wiped.
  */
-interface VaultGateway : KeyVault {
+interface VaultGateway :
+    KeyVault,
+    AgentGateway {
     val state: StateFlow<VaultState>
     val sync: StateFlow<SyncState>
 

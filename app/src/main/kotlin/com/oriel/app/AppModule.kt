@@ -2,7 +2,15 @@ package com.oriel.app
 
 import android.content.Context
 import android.os.Build
+import android.os.SystemClock
+import com.oriel.agents.AgentHolder
+import com.oriel.agents.CoreEngine
+import com.oriel.agents.HolderEngine
+import com.oriel.agents.MachinePairing
+import com.oriel.agents.PhoneKeys
+import com.oriel.agents.Times
 import com.oriel.app.autofill.LinkedApps
+import com.oriel.security.BiometricProof
 import com.oriel.security.BiometricUnlock
 import com.oriel.security.DeviceSealer
 import com.oriel.security.PinUnlock
@@ -46,6 +54,35 @@ object AppModule {
     @Provides
     @Singleton
     fun pin(vault: VaultGateway) = PinUnlock(vault, needsHardware)
+
+    @Provides
+    @Singleton
+    fun proof(@ApplicationContext context: Context) = BiometricProof(context, needsHardware)
+
+    @Provides
+    @Singleton
+    fun phoneKeys(vault: VaultGateway) =
+        PhoneKeys(File(vault.unlockDirectory, "agents/identity"), DeviceSealer())
+
+    @Provides
+    @Singleton
+    fun engine(vault: VaultGateway, keys: PhoneKeys, scope: CoroutineScope): HolderEngine =
+        CoreEngine(vault, keys, scope)
+
+    @Provides
+    @Singleton
+    fun pairing(vault: VaultGateway, keys: PhoneKeys) = MachinePairing(vault, keys)
+
+    @Provides
+    @Singleton
+    fun agents(vault: VaultGateway, engine: HolderEngine, scope: CoroutineScope) = AgentHolder(
+        vault = vault,
+        engine = engine,
+        directory = vault.unlockDirectory,
+        sealer = DeviceSealer(),
+        scope = scope,
+        times = Times(elapsed = SystemClock::elapsedRealtime)
+    )
 
     @Provides
     @Singleton
