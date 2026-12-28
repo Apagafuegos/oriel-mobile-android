@@ -111,17 +111,34 @@ class AutofillTest {
     private fun named(text: String): UiObject2 = find(By.text(text))
 
     /** In the list of Android, or in the keyboard, where it is only a description. */
-    private fun suggestion(text: String): UiObject2 {
-        val end = System.currentTimeMillis() + TIMEOUT_MS
+    private fun suggestion(text: String): UiObject2 =
+        suggestionWithin(TIMEOUT_MS, text) ?: missing("suggestion $text")
+
+    private fun suggestionWithin(time: Long, text: String): UiObject2? {
+        val end = System.currentTimeMillis() + time
         while (System.currentTimeMillis() < end) {
             device.findObject(By.text(text))?.let { return it }
             device.findObject(By.descStartsWith(text))?.let { return it }
             Thread.sleep(POLL_MS)
         }
-        missing("suggestion $text")
+        return null
+    }
+
+    /** The suggestion for the first field of the shop, which is open afterwards. */
+    private fun suggestionInShop(text: String): UiObject2 {
+        openShop()
+        find(By.hint("Email")).click()
+        // The keyboard of Google sometimes gets a suggestion and does not draw it.
+        suggestionWithin(KEYBOARD_MS, text)?.let { return it }
+        openShop()
+        find(By.hint("Email")).click()
+        return suggestion(text)
     }
 
     private fun openShop(isNew: Boolean = false) {
+        // The keyboard loses suggestions when it goes from one window of the shop to the next.
+        device.pressHome()
+        device.wait(Until.gone(By.pkg(shop)), TIMEOUT_MS)
         context.startActivity(
             Intent().setClassName(shop, "com.oriel.shop.ShopActivity").putExtra("new", isNew)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
@@ -155,9 +172,7 @@ class AutofillTest {
         vault.lock()
 
         // Locked, and nobody has used this login in the app yet.
-        openShop()
-        find(By.hint("Email")).click()
-        val unlock = suggestion("Unlock Oriel")
+        val unlock = suggestionInShop("Unlock Oriel")
         picture("autofill-locked")
         unlock.click()
         unlock()
@@ -172,9 +187,7 @@ class AutofillTest {
         named("Hello jane@tidepool.example old-tidal-pass")
 
         // Now it is known, and goes in at once. The changed password is saved after a question.
-        openShop()
-        find(By.hint("Email")).click()
-        val known = suggestion("Tidepool")
+        val known = suggestionInShop("Tidepool")
         picture("autofill-open")
         known.click()
         find(By.text("jane@tidepool.example"))
@@ -188,10 +201,8 @@ class AutofillTest {
 
         // Locked again, it is unlocked for saving.
         vault.lock()
-        openShop()
-        find(By.hint("Email")).click()
         // Before this, Android has not asked what to save.
-        suggestion("Unlock Oriel")
+        suggestionInShop("Unlock Oriel")
         find(By.hint("Email")).text = "max@tidepool.example"
         find(By.hint("Password")).text = "max-tidal-pass"
         named("Sign in").click()
@@ -300,6 +311,7 @@ class AutofillTest {
     private companion object {
         const val PASSWORD = "crumpled-otter-violin-77"
         const val TIMEOUT_MS = 30_000L
+        const val KEYBOARD_MS = 10_000L
         const val POLL_MS = 250L
         const val PICTURE_DELAY_MS = 2_000L
 

@@ -11,6 +11,7 @@ import android.view.WindowManager
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasAnyAncestor
@@ -88,7 +89,18 @@ class AppTest {
         // The keyboard may be over it.
         val inPage = isButton(text) and hasAnyAncestor(hasScrollAction())
         if (screen.onAllNodes(inPage).fetchSemanticsNodes().isNotEmpty()) button.performScrollTo()
+        waitUntilStill(button)
         button.performClick()
+    }
+
+    /** While the keyboard comes or goes, a click lands where the button was. */
+    private fun waitUntilStill(node: SemanticsNodeInteraction) {
+        var before = node.fetchSemanticsNode().positionInRoot
+        screen.waitUntil(TIMEOUT_MS) {
+            Thread.sleep(STILL_MS)
+            val now = node.fetchSemanticsNode().positionInRoot
+            (now == before).also { before = now }
+        }
     }
 
     private fun pressIcon(label: String) {
@@ -616,6 +628,7 @@ class AppTest {
         const val PASSWORD = "crumpled-otter-violin-77"
         const val MARKER = "zqxmarker"
         const val TIMEOUT_MS = 30_000L
+        const val STILL_MS = 200L
         const val AWAY_MS = 2_000L
         const val PICTURE_DELAY_MS = 1_500L
         val CODE = Regex("\\d{3} \\d{3}")
