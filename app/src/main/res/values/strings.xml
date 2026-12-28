@@ -216,4 +216,46 @@
     <string name="import_deleted">File deleted. If it is also in a backup or a synced folder, delete it there too.</string>
     <string name="import_rescue">Save these items elsewhere before you delete the file. It contains your passwords in readable form.</string>
     <string name="import_manual">Oriel can’t delete “%1$s”. Delete it in your Files app, because it contains your passwords in readable form.</string>
+
+    <!-- Agents -->
+    <string name="agents_push" translatable="false">UnifiedPush</string>
+    <!-- For the review of Google, never shown. -->
+    <string name="special_use" translatable="false">Turned on by the user in the settings: keeps an encrypted connection to the user’s own server, so that this phone can approve and answer requests of the user’s own computers within seconds while no other device is on. Only the user ends it.</string>
+    <string name="agents">Agents</string>
+    <string name="agents_serve">Serve agent requests when desktop is off</string>
+    <string name="agents_ready">Ready for agent requests</string>
+    <string name="agents_serving">Serving agent request for %1$s</string>
+    <string name="agents_connecting">Connecting…</string>
+    <string name="agents_offline">No connection</string>
+    <string name="agents_stop">Stop agents</string>
+    <string name="agents_battery">Unrestricted battery use</string>
+    <string name="agents_notifications">Notifications</string>
+    <string name="agents_waiting">Waiting for you</string>
+    <string name="agents_allowed">Allowed</string>
+    <string name="agents_machines">Machines</string>
+    <string name="agents_no_machines">Paired machines appear here.</string>
+    <string name="agents_paired_on">Paired on %1$s</string>
+    <string name="agents_remove">Remove %1$s? It can no longer use your logins.</string>
+    <string name="agents_remove_action">Remove</string>
+    <string name="agents_end">End approval for %1$s</string>
+    <string name="agents_record">Activity</string>
+    <string name="agents_everything">All</string>
+    <string name="agents_refused">Refused</string>
+    <plurals name="agents_hidden">
+        <item quantity="one">%1$d secret hidden</item>
+        <item quantity="other">%1$d secrets hidden</item>
+    </plurals>
+    <string name="agents_was_allowed">Allowed</string>
+    <string name="agents_denied">Denied</string>
+    <string name="agents_ended">Approval ended</string>
+    <string name="agents_stopped">Agents stopped</string>
+    <string name="agents_cut_off">Unknown machine turned away</string>
+    <string name="agents_how_long">For how long</string>
+    <string name="agents_once">Once</string>
+    <string name="agents_today">Today</string>
+    <string name="agents_always">Always</string>
+    <string name="agents_read">Read</string>
+    <string name="agents_change">Read and change</string>
+    <string name="agents_says">The agent says</string>
+    <string name="agents_allow">Allow</string>
 </resources>

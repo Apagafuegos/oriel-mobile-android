@@ -2,7 +2,13 @@ package com.oriel.app
 
 import android.content.Context
 import android.os.Build
+import android.os.SystemClock
+import com.oriel.agents.AgentHolder
+import com.oriel.agents.HolderEngine
+import com.oriel.agents.NoEngine
+import com.oriel.agents.Times
 import com.oriel.app.autofill.LinkedApps
+import com.oriel.security.BiometricProof
 import com.oriel.security.BiometricUnlock
 import com.oriel.security.DeviceSealer
 import com.oriel.security.PinUnlock
@@ -46,6 +52,26 @@ object AppModule {
     @Provides
     @Singleton
     fun pin(vault: VaultGateway) = PinUnlock(vault, needsHardware)
+
+    @Provides
+    @Singleton
+    fun proof(@ApplicationContext context: Context) = BiometricProof(context, needsHardware)
+
+    /** The core of this version has none for Android. */
+    @Provides
+    @Singleton
+    fun engine(): HolderEngine = NoEngine()
+
+    @Provides
+    @Singleton
+    fun agents(vault: VaultGateway, engine: HolderEngine, scope: CoroutineScope) = AgentHolder(
+        relay = vault,
+        engine = engine,
+        directory = vault.unlockDirectory,
+        sealer = DeviceSealer(),
+        scope = scope,
+        times = Times(elapsed = SystemClock::elapsedRealtime)
+    )
 
     @Provides
     @Singleton

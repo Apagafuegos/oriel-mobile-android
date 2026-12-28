@@ -210,4 +210,44 @@
     <string name="import_deleted">Arquivo excluído. Se ele também estiver em um backup ou uma pasta sincronizada, exclua-o lá também.</string>
     <string name="import_rescue">Guarde estes itens em outro lugar antes de excluir o arquivo. Ele contém suas senhas em formato legível.</string>
     <string name="import_manual">O Oriel não consegue excluir “%1$s”. Exclua-o no aplicativo de arquivos, pois ele contém suas senhas em formato legível.</string>
+
+    <!-- Agents -->
+    <string name="agents">Agentes</string>
+    <string name="agents_serve">Atender agentes quando o computador estiver desligado</string>
+    <string name="agents_ready">Pronto para solicitações de agentes</string>
+    <string name="agents_serving">Atendendo a solicitação de um agente para %1$s</string>
+    <string name="agents_connecting">Conectando…</string>
+    <string name="agents_offline">Sem conexão</string>
+    <string name="agents_stop">Parar agentes</string>
+    <string name="agents_battery">Uso de bateria sem restrições</string>
+    <string name="agents_notifications">Notificações</string>
+    <string name="agents_waiting">Aguardando você</string>
+    <string name="agents_allowed">Permitido</string>
+    <string name="agents_machines">Máquinas</string>
+    <string name="agents_no_machines">As máquinas pareadas aparecem aqui.</string>
+    <string name="agents_paired_on">Pareada em %1$s</string>
+    <string name="agents_remove">Remover %1$s? Ela não poderá mais usar seus logins.</string>
+    <string name="agents_remove_action">Remover</string>
+    <string name="agents_end">Encerrar a permissão para %1$s</string>
+    <string name="agents_record">Atividade</string>
+    <string name="agents_everything">Tudo</string>
+    <string name="agents_refused">Recusado</string>
+    <plurals name="agents_hidden">
+        <item quantity="one">%1$d segredo ocultado</item>
+        <item quantity="many">%1$d segredos ocultados</item>
+        <item quantity="other">%1$d segredos ocultados</item>
+    </plurals>
+    <string name="agents_was_allowed">Permitido</string>
+    <string name="agents_denied">Negado</string>
+    <string name="agents_ended">Permissão encerrada</string>
+    <string name="agents_stopped">Agentes parados</string>
+    <string name="agents_cut_off">Máquina desconhecida recusada</string>
+    <string name="agents_how_long">Por quanto tempo</string>
+    <string name="agents_once">Uma vez</string>
+    <string name="agents_today">Hoje</string>
+    <string name="agents_always">Sempre</string>
+    <string name="agents_read">Ler</string>
+    <string name="agents_change">Ler e alterar</string>
+    <string name="agents_says">O agente diz</string>
+    <string name="agents_allow">Permitir</string>
 </resources>

@@ -202,4 +202,42 @@
     <string name="import_deleted">ファイルを削除しました。バックアップや同期フォルダーにもある場合は、そちらも削除してください。</string>
     <string name="import_rescue">ファイルを削除する前に、これらの項目を別の場所に保存してください。ファイルには、パスワードが読み取れる状態で含まれています。</string>
     <string name="import_manual">Oriel では「%1$s」を削除できません。パスワードが読み取れる状態で含まれているため、ファイルアプリで削除してください。</string>
+
+    <!-- Agents -->
+    <string name="agents">エージェント</string>
+    <string name="agents_serve">パソコンの電源がオフのときにエージェントに応答する</string>
+    <string name="agents_ready">エージェントの要求を待機中</string>
+    <string name="agents_serving">%1$s のエージェントの要求に応答中</string>
+    <string name="agents_connecting">接続中…</string>
+    <string name="agents_offline">接続なし</string>
+    <string name="agents_stop">エージェントを停止</string>
+    <string name="agents_battery">バッテリーの制限なし</string>
+    <string name="agents_notifications">通知</string>
+    <string name="agents_waiting">確認待ち</string>
+    <string name="agents_allowed">許可中</string>
+    <string name="agents_machines">マシン</string>
+    <string name="agents_no_machines">ペア設定したマシンがここに表示されます。</string>
+    <string name="agents_paired_on">%1$s にペア設定</string>
+    <string name="agents_remove">%1$s を削除しますか？今後、ログイン情報を使用できなくなります。</string>
+    <string name="agents_remove_action">削除</string>
+    <string name="agents_end">%1$s の許可を終了</string>
+    <string name="agents_record">アクティビティ</string>
+    <string name="agents_everything">すべて</string>
+    <string name="agents_refused">却下</string>
+    <plurals name="agents_hidden">
+        <item quantity="other">%1$d 件のシークレットを非表示</item>
+    </plurals>
+    <string name="agents_was_allowed">許可</string>
+    <string name="agents_denied">拒否</string>
+    <string name="agents_ended">許可を終了</string>
+    <string name="agents_stopped">エージェントを停止しました</string>
+    <string name="agents_cut_off">不明なマシンを拒否しました</string>
+    <string name="agents_how_long">許可する期間</string>
+    <string name="agents_once">1 回</string>
+    <string name="agents_today">今日</string>
+    <string name="agents_always">常に</string>
+    <string name="agents_read">読み取り</string>
+    <string name="agents_change">読み取りと変更</string>
+    <string name="agents_says">エージェントの説明</string>
+    <string name="agents_allow">許可</string>
 </resources>

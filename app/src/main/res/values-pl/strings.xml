@@ -214,4 +214,45 @@
     <string name="import_deleted">Plik usunięty. Jeśli jest też w kopii zapasowej lub synchronizowanym folderze, usuń go również tam.</string>
     <string name="import_rescue">Zapisz te elementy w innym miejscu, zanim usuniesz plik. Zawiera on Twoje hasła w czytelnej postaci.</string>
     <string name="import_manual">Oriel nie może usunąć pliku „%1$s”. Usuń go w aplikacji do plików, ponieważ zawiera Twoje hasła w czytelnej postaci.</string>
+
+    <!-- Agents -->
+    <string name="agents">Agenci</string>
+    <string name="agents_serve">Obsługuj żądania agentów, gdy komputer jest wyłączony</string>
+    <string name="agents_ready">Gotowe na żądania agentów</string>
+    <string name="agents_serving">Obsługiwanie żądania agenta dla %1$s</string>
+    <string name="agents_connecting">Łączenie…</string>
+    <string name="agents_offline">Brak połączenia</string>
+    <string name="agents_stop">Zatrzymaj agentów</string>
+    <string name="agents_battery">Nieograniczone użycie baterii</string>
+    <string name="agents_notifications">Powiadomienia</string>
+    <string name="agents_waiting">Czeka na Ciebie</string>
+    <string name="agents_allowed">Dozwolone</string>
+    <string name="agents_machines">Komputery</string>
+    <string name="agents_no_machines">Tutaj pojawią się sparowane komputery.</string>
+    <string name="agents_paired_on">Sparowano %1$s</string>
+    <string name="agents_remove">Usunąć %1$s? Ten komputer nie będzie już mógł używać Twoich danych logowania.</string>
+    <string name="agents_remove_action">Usuń</string>
+    <string name="agents_end">Zakończ zgodę dla %1$s</string>
+    <string name="agents_record">Aktywność</string>
+    <string name="agents_everything">Wszystko</string>
+    <string name="agents_refused">Odrzucono</string>
+    <plurals name="agents_hidden">
+        <item quantity="one">Ukryto %1$d sekret</item>
+        <item quantity="few">Ukryto %1$d sekrety</item>
+        <item quantity="many">Ukryto %1$d sekretów</item>
+        <item quantity="other">Ukryto %1$d sekretu</item>
+    </plurals>
+    <string name="agents_was_allowed">Zezwolono</string>
+    <string name="agents_denied">Odmówiono</string>
+    <string name="agents_ended">Zgoda zakończona</string>
+    <string name="agents_stopped">Agenci zatrzymani</string>
+    <string name="agents_cut_off">Odrzucono nieznany komputer</string>
+    <string name="agents_how_long">Na jak długo</string>
+    <string name="agents_once">Raz</string>
+    <string name="agents_today">Dzisiaj</string>
+    <string name="agents_always">Zawsze</string>
+    <string name="agents_read">Odczyt</string>
+    <string name="agents_change">Odczyt i zmiany</string>
+    <string name="agents_says">Agent mówi</string>
+    <string name="agents_allow">Zezwól</string>
 </resources>

@@ -214,4 +214,45 @@
     <string name="import_deleted">Файл удалён. Если он есть и в резервной копии или синхронизируемой папке, удалите его и там.</string>
     <string name="import_rescue">Сохраните эти записи в другом месте, прежде чем удалить файл. Он содержит ваши пароли в открытом виде.</string>
     <string name="import_manual">Oriel не может удалить «%1$s». Удалите его в приложении «Файлы», потому что он содержит ваши пароли в открытом виде.</string>
+
+    <!-- Agents -->
+    <string name="agents">Агенты</string>
+    <string name="agents_serve">Отвечать агентам, когда компьютер выключен</string>
+    <string name="agents_ready">Готово к запросам агентов</string>
+    <string name="agents_serving">Выполняется запрос агента для %1$s</string>
+    <string name="agents_connecting">Подключение…</string>
+    <string name="agents_offline">Нет соединения</string>
+    <string name="agents_stop">Остановить агентов</string>
+    <string name="agents_battery">Без ограничений батареи</string>
+    <string name="agents_notifications">Уведомления</string>
+    <string name="agents_waiting">Ждёт вашего решения</string>
+    <string name="agents_allowed">Разрешено</string>
+    <string name="agents_machines">Компьютеры</string>
+    <string name="agents_no_machines">Здесь появятся сопряжённые компьютеры.</string>
+    <string name="agents_paired_on">Сопряжено %1$s</string>
+    <string name="agents_remove">Удалить «%1$s»? Этот компьютер больше не сможет использовать ваши логины.</string>
+    <string name="agents_remove_action">Удалить</string>
+    <string name="agents_end">Отозвать разрешение для «%1$s»</string>
+    <string name="agents_record">Действия</string>
+    <string name="agents_everything">Все</string>
+    <string name="agents_refused">Отказано</string>
+    <plurals name="agents_hidden">
+        <item quantity="one">Скрыт %1$d секрет</item>
+        <item quantity="few">Скрыто %1$d секрета</item>
+        <item quantity="many">Скрыто %1$d секретов</item>
+        <item quantity="other">Скрыто %1$d секрета</item>
+    </plurals>
+    <string name="agents_was_allowed">Разрешено</string>
+    <string name="agents_denied">Отклонено</string>
+    <string name="agents_ended">Разрешение отозвано</string>
+    <string name="agents_stopped">Агенты остановлены</string>
+    <string name="agents_cut_off">Неизвестный компьютер отклонён</string>
+    <string name="agents_how_long">На какой срок</string>
+    <string name="agents_once">Один раз</string>
+    <string name="agents_today">Сегодня</string>
+    <string name="agents_always">Всегда</string>
+    <string name="agents_read">Чтение</string>
+    <string name="agents_change">Чтение и изменение</string>
+    <string name="agents_says">Агент говорит</string>
+    <string name="agents_allow">Разрешить</string>
 </resources>

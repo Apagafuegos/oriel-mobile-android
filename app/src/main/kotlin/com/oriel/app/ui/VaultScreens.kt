@@ -92,6 +92,7 @@ fun VaultScreens(
         }
     }
     BackHandler(enabled = place == Place.SignIn, onBack = model::back)
+    BackHandler(enabled = place == Place.Agents) { model.go(Place.Settings) }
 
     /** Which of the places of an item in the list it was opened from. */
     var origin by remember { mutableStateOf("") }
@@ -130,7 +131,14 @@ fun VaultScreens(
                         EditScreen(it, listing?.folders.orEmpty(), tags, model)
                     }
 
-                    Place.Settings -> SettingsScreen(vault, model::back) { model.go(Place.Import) }
+                    Place.Settings -> SettingsScreen(
+                        vault = vault,
+                        onBack = model::back,
+                        onAgents = { model.go(Place.Agents) },
+                        onImport = { model.go(Place.Import) }
+                    )
+
+                    Place.Agents -> AgentsScreen(onBack = { model.go(Place.Settings) })
 
                     Place.Import -> ImportScreen(
                         model = import,

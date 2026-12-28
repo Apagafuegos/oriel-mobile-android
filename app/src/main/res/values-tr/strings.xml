@@ -206,4 +206,43 @@
     <string name="import_deleted">Dosya silindi. Bir yedekte veya eşitlenen klasörde de varsa oradan da silin.</string>
     <string name="import_rescue">Dosyayı silmeden önce bu öğeleri başka bir yere kaydedin. Dosya parolalarınızı okunabilir biçimde içeriyor.</string>
     <string name="import_manual">Oriel “%1$s” dosyasını silemiyor. Parolalarınızı okunabilir biçimde içerdiği için dosyayı Dosyalar uygulamasında silin.</string>
+
+    <!-- Agents -->
+    <string name="agents">Ajanlar</string>
+    <string name="agents_serve">Bilgisayar kapalıyken ajan isteklerini yanıtla</string>
+    <string name="agents_ready">Ajan istekleri için hazır</string>
+    <string name="agents_serving">%1$s için ajan isteği yanıtlanıyor</string>
+    <string name="agents_connecting">Bağlanıyor…</string>
+    <string name="agents_offline">Bağlantı yok</string>
+    <string name="agents_stop">Ajanları durdur</string>
+    <string name="agents_battery">Sınırsız pil kullanımı</string>
+    <string name="agents_notifications">Bildirimler</string>
+    <string name="agents_waiting">Sizi bekliyor</string>
+    <string name="agents_allowed">İzin verilenler</string>
+    <string name="agents_machines">Bilgisayarlar</string>
+    <string name="agents_no_machines">Eşleştirilen bilgisayarlar burada görünür.</string>
+    <string name="agents_paired_on">Eşleştirme: %1$s</string>
+    <string name="agents_remove">%1$s kaldırılsın mı? Girişlerinizi artık kullanamaz.</string>
+    <string name="agents_remove_action">Kaldır</string>
+    <string name="agents_end">%1$s iznini sonlandır</string>
+    <string name="agents_record">Etkinlik</string>
+    <string name="agents_everything">Tümü</string>
+    <string name="agents_refused">Geri çevrildi</string>
+    <plurals name="agents_hidden">
+        <item quantity="one">%1$d gizli bilgi saklandı</item>
+        <item quantity="other">%1$d gizli bilgi saklandı</item>
+    </plurals>
+    <string name="agents_was_allowed">İzin verildi</string>
+    <string name="agents_denied">Reddedildi</string>
+    <string name="agents_ended">İzin sonlandırıldı</string>
+    <string name="agents_stopped">Ajanlar durduruldu</string>
+    <string name="agents_cut_off">Bilinmeyen bilgisayar geri çevrildi</string>
+    <string name="agents_how_long">Ne kadar süreyle</string>
+    <string name="agents_once">Bir kez</string>
+    <string name="agents_today">Bugün</string>
+    <string name="agents_always">Her zaman</string>
+    <string name="agents_read">Okuma</string>
+    <string name="agents_change">Okuma ve değiştirme</string>
+    <string name="agents_says">Ajan diyor ki</string>
+    <string name="agents_allow">İzin ver</string>
 </resources>

@@ -362,9 +362,10 @@ private fun ShowAction(isShown: Boolean, onClick: () -> Unit) = IconAction(
 
 /** A choice that can be on or off. */
 @Composable
-fun ChoiceChip(text: String, isChosen: Boolean, onClick: () -> Unit) = FilterChip(
+fun ChoiceChip(text: String, isChosen: Boolean, enabled: Boolean = true, onClick: () -> Unit) = FilterChip(
     selected = isChosen,
     onClick = onClick,
+    enabled = enabled,
     label = { Text(text) },
     shape = RoundedCornerShape(OrielTokens.Radius.full),
     colors = FilterChipDefaults.filterChipColors(
@@ -374,7 +375,7 @@ fun ChoiceChip(text: String, isChosen: Boolean, onClick: () -> Unit) = FilterChi
         selectedLabelColor = Oriel.colors.actionPrimaryFg
     ),
     border = FilterChipDefaults.filterChipBorder(
-        enabled = true,
+        enabled = enabled,
         selected = isChosen,
         borderColor = Oriel.colors.borderControl
     )
