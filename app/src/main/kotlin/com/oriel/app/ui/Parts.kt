@@ -75,10 +75,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.oriel.app.R
@@ -379,6 +382,52 @@ fun ChoiceChip(text: String, isChosen: Boolean, onClick: () -> Unit) = FilterChi
         borderColor = Oriel.colors.borderControl
     )
 )
+
+/** Something that all, some or none of several items have. */
+@Composable
+fun MarkChip(text: String, mark: Mark, onClick: () -> Unit) {
+    val isOn = mark == Mark.All || mark == Mark.Added
+    val icon = when (mark) {
+        Mark.All -> D.drawable.oriel_ic_action_confirm
+        Mark.Added -> D.drawable.oriel_ic_action_add
+        Mark.Removed -> D.drawable.oriel_ic_action_close
+        Mark.Some -> R.drawable.some
+        Mark.None -> R.drawable.none
+    }
+    val state = when {
+        mark == Mark.Some -> ToggleableState.Indeterminate
+        else -> ToggleableState(isOn)
+    }
+    FilterChip(
+        selected = isOn,
+        onClick = onClick,
+        label = {
+            Text(
+                text = text,
+                textDecoration = TextDecoration.LineThrough.takeIf { mark == Mark.Removed },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        // Always there, so that nothing moves under the finger.
+        leadingIcon = { Icon(painterResource(icon), null, Modifier.size(16.dp)) },
+        shape = RoundedCornerShape(OrielTokens.Radius.full),
+        colors = FilterChipDefaults.filterChipColors(
+            containerColor = Oriel.colors.surfaceRaised,
+            labelColor = Oriel.colors.textDefault,
+            iconColor = Oriel.colors.textMuted,
+            selectedContainerColor = Oriel.colors.actionPrimaryBg,
+            selectedLabelColor = Oriel.colors.actionPrimaryFg,
+            selectedLeadingIconColor = Oriel.colors.actionPrimaryFg
+        ),
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = isOn,
+            borderColor = Oriel.colors.borderControl
+        ),
+        modifier = Modifier.semantics { toggleableState = state }
+    )
+}
 
 @Composable
 fun SecretField(

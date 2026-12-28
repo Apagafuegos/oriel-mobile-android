@@ -210,4 +210,24 @@
     <string name="import_deleted">Archivo eliminado. Si también está en una copia de seguridad o una carpeta sincronizada, elimínalo allí también.</string>
     <string name="import_rescue">Guarda estos elementos en otro sitio antes de eliminar el archivo. Contiene tus contraseñas en texto legible.</string>
     <string name="import_manual">Oriel no puede eliminar «%1$s». Elimínalo en tu aplicación de archivos, porque contiene tus contraseñas en texto legible.</string>
+
+    <!-- Many items at once, folders and tags -->
+    <string name="organize">Carpetas y etiquetas</string>
+    <string name="folders">Carpetas</string>
+    <string name="new_folder">Carpeta nueva</string>
+    <string name="add_folder">Añadir carpeta</string>
+    <string name="rename">Cambiar nombre</string>
+    <string name="delete">Eliminar</string>
+    <string name="delete_folder_confirm">¿Eliminar la carpeta «%1$s»? Sus elementos siguen en tu bóveda.</string>
+    <string name="delete_tag_confirm">¿Eliminar la etiqueta «%1$s»? Sus elementos siguen en tu bóveda.</string>
+    <string name="merge">Combinar</string>
+    <string name="merge_into">«%1$s» ya existe. ¿Combinar?</string>
+    <string name="select_items">Seleccionar elementos</string>
+    <string name="select_all">Seleccionar todo</string>
+    <string name="selected_items">Seleccionados: %1$d</string>
+    <string name="change">Cambiar</string>
+    <string name="items_changed">Elementos cambiados: %1$d</string>
+    <string name="items_trashed">Elementos movidos a la papelera: %1$d</string>
+    <string name="items_restored">Elementos restaurados: %1$d</string>
+    <string name="trash_items_confirm">¿Mover los elementos seleccionados a la papelera?</string>
 </resources>

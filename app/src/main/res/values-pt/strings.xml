@@ -210,4 +210,24 @@
     <string name="import_deleted">Arquivo excluído. Se ele também estiver em um backup ou uma pasta sincronizada, exclua-o lá também.</string>
     <string name="import_rescue">Guarde estes itens em outro lugar antes de excluir o arquivo. Ele contém suas senhas em formato legível.</string>
     <string name="import_manual">O Oriel não consegue excluir “%1$s”. Exclua-o no aplicativo de arquivos, pois ele contém suas senhas em formato legível.</string>
+
+    <!-- Many items at once, folders and tags -->
+    <string name="organize">Pastas e etiquetas</string>
+    <string name="folders">Pastas</string>
+    <string name="new_folder">Nova pasta</string>
+    <string name="add_folder">Adicionar pasta</string>
+    <string name="rename">Renomear</string>
+    <string name="delete">Excluir</string>
+    <string name="delete_folder_confirm">Excluir a pasta “%1$s”? Os itens dela continuam no cofre.</string>
+    <string name="delete_tag_confirm">Excluir a etiqueta “%1$s”? Os itens dela continuam no cofre.</string>
+    <string name="merge">Juntar</string>
+    <string name="merge_into">“%1$s” já existe. Juntar?</string>
+    <string name="select_items">Selecionar itens</string>
+    <string name="select_all">Selecionar tudo</string>
+    <string name="selected_items">Selecionados: %1$d</string>
+    <string name="change">Alterar</string>
+    <string name="items_changed">Itens alterados: %1$d</string>
+    <string name="items_trashed">Itens movidos para a lixeira: %1$d</string>
+    <string name="items_restored">Itens restaurados: %1$d</string>
+    <string name="trash_items_confirm">Mover os itens selecionados para a lixeira?</string>
 </resources>

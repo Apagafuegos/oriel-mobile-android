@@ -138,7 +138,14 @@ fun EditScreen(form: ItemForm, folders: Map<String, String>, tags: List<String>,
         }
     }
     BackHandler(onBack = leave)
-    Sheet(top = { EditBar(form, onClose = leave, onSave = model::save) }) {
+    Sheet(top = {
+        FormBar(
+            title = stringResource(if (form.id == null) form.kind.label else R.string.edit),
+            canSave = !form.isBusy,
+            onClose = leave,
+            onSave = model::save
+        )
+    }) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
@@ -167,7 +174,7 @@ fun EditScreen(form: ItemForm, folders: Map<String, String>, tags: List<String>,
 }
 
 @Composable
-private fun EditBar(form: ItemForm, onClose: () -> Unit, onSave: () -> Unit) = Row(
+fun FormBar(title: String, canSave: Boolean, onClose: () -> Unit, onSave: () -> Unit) = Row(
     verticalAlignment = Alignment.CenterVertically,
     modifier = Modifier
         .fillMaxWidth()
@@ -175,7 +182,7 @@ private fun EditBar(form: ItemForm, onClose: () -> Unit, onSave: () -> Unit) = R
 ) {
     IconAction(D.drawable.oriel_ic_action_close, stringResource(D.string.oriel_action_cancel), onClose)
     Text(
-        text = stringResource(if (form.id == null) form.kind.label else R.string.edit),
+        text = title,
         style = OrielTokens.Typography.heading.toTextStyle(),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -184,7 +191,7 @@ private fun EditBar(form: ItemForm, onClose: () -> Unit, onSave: () -> Unit) = R
             .weight(1f)
             .semantics { heading() }
     )
-    Button(onClick = onSave, enabled = !form.isBusy, shape = RoundedCornerShape(OrielTokens.Radius.md)) {
+    Button(onClick = onSave, enabled = canSave, shape = RoundedCornerShape(OrielTokens.Radius.md)) {
         Text(stringResource(D.string.oriel_action_save))
     }
 }
@@ -471,23 +478,26 @@ private fun Tags(form: ItemForm, known: List<String>) {
             }
         }
     }
-    PlainField(
-        state = form.newTag,
-        label = stringResource(R.string.new_tag),
-        keyboard = KeyboardType.Text,
-        imeAction = ImeAction.Done,
-        action = if (form.newTag.text.isBlank()) {
-            null
-        } else {
-            { IconAction(D.drawable.oriel_ic_action_add, stringResource(R.string.add_tag), form::addTag) }
-        },
-        onDone = { form.addTag() }
-    )
+    TagField(form.newTag, form::addTag)
 }
 
-/** One of a few. */
 @Composable
-private fun Choice(label: String, chips: @Composable () -> Unit) = Column {
+fun TagField(state: TextFieldState, onAdd: () -> Unit) = PlainField(
+    state = state,
+    label = stringResource(R.string.new_tag),
+    keyboard = KeyboardType.Text,
+    imeAction = ImeAction.Done,
+    action = if (state.text.isBlank()) {
+        null
+    } else {
+        { IconAction(D.drawable.oriel_ic_action_add, stringResource(R.string.add_tag), onAdd) }
+    },
+    onDone = { onAdd() }
+)
+
+/** One or more of a few. */
+@Composable
+fun Choice(label: String, chips: @Composable () -> Unit) = Column {
     Text(label, color = Oriel.colors.textMuted, style = OrielTokens.Typography.caption.toTextStyle())
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.x2)) { chips() }
 }

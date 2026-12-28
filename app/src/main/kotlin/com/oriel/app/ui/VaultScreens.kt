@@ -48,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.oriel.app.ui.VaultViewModel.Place
 import com.oriel.vault.VaultState
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalSharedTransitionApi::class, ExperimentalTransitionApi::class)
@@ -56,7 +57,8 @@ fun VaultScreens(
     vault: VaultState.Unlocked,
     import: ImportViewModel,
     onChooseFile: () -> Unit,
-    model: VaultViewModel = hiltViewModel()
+    model: VaultViewModel = hiltViewModel(),
+    organizer: OrganizeViewModel = hiltViewModel()
 ) {
     val place by model.place.collectAsStateWithLifecycle()
     val shown by model.shown.collectAsStateWithLifecycle()
@@ -64,8 +66,8 @@ fun VaultScreens(
     val listing by model.listing.collectAsStateWithLifecycle()
     val confirmation by model.confirmation.collectAsStateWithLifecycle()
     val notes = remember { SnackbarHostState() }
-    LaunchedEffect(model) {
-        model.notes.collect {
+    LaunchedEffect(model, organizer) {
+        merge(model.notes, organizer.notes).collect {
             notes.currentSnackbarData?.dismiss()
             notes.showSnackbar(it)
         }
@@ -117,7 +119,7 @@ fun VaultScreens(
             ) { at ->
                 val sharing = Sharing(this@SharedTransitionLayout, this)
                 when (at) {
-                    Place.List -> VaultList(model, sharing) { item, from ->
+                    Place.List -> VaultList(model, organizer, sharing) { item, from ->
                         origin = from + item.id
                         model.open(item.id)
                     }
@@ -130,12 +132,31 @@ fun VaultScreens(
                         EditScreen(it, listing?.folders.orEmpty(), tags, model)
                     }
 
-                    Place.Settings -> SettingsScreen(vault, model::back) { model.go(Place.Import) }
+                    // Still there while it leaves.
+                    Place.Arrange -> remember { organizer.form.value }?.let {
+                        ArrangeScreen(
+                            form = it,
+                            onLeave = {
+                                organizer.leaveForm()
+                                model.back()
+                            },
+                            onSave = { organizer.save(onDone = model::back) }
+                        )
+                    }
+
+                    Place.Settings -> SettingsScreen(
+                        vault = vault,
+                        onBack = model::back,
+                        onOrganize = { model.go(Place.Organize) },
+                        onImport = { model.go(Place.Import) }
+                    )
+
+                    Place.Organize -> OrganizeScreen(organizer, model::leave)
 
                     Place.Import -> ImportScreen(
                         model = import,
                         onChooseFile = onChooseFile,
-                        onBack = model::leaveImport,
+                        onBack = model::leave,
                         onDone = model::back
                     )
 

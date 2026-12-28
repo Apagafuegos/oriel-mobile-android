@@ -206,4 +206,24 @@
     <string name="import_deleted">Datei gelöscht. Falls sie auch in einem Backup oder synchronisierten Ordner liegt, löschen Sie sie dort ebenfalls.</string>
     <string name="import_rescue">Sichern Sie diese Einträge woanders, bevor Sie die Datei löschen. Sie enthält Ihre Passwörter in lesbarer Form.</string>
     <string name="import_manual">Oriel kann „%1$s“ nicht löschen. Löschen Sie die Datei in Ihrer Dateien-App, denn sie enthält Ihre Passwörter in lesbarer Form.</string>
+
+    <!-- Many items at once, folders and tags -->
+    <string name="organize">Ordner und Tags</string>
+    <string name="folders">Ordner</string>
+    <string name="new_folder">Neuer Ordner</string>
+    <string name="add_folder">Ordner hinzufügen</string>
+    <string name="rename">Umbenennen</string>
+    <string name="delete">Löschen</string>
+    <string name="delete_folder_confirm">Ordner „%1$s“ löschen? Seine Einträge bleiben im Tresor.</string>
+    <string name="delete_tag_confirm">Tag „%1$s“ löschen? Seine Einträge bleiben im Tresor.</string>
+    <string name="merge">Zusammenführen</string>
+    <string name="merge_into">„%1$s“ gibt es schon. Zusammenführen?</string>
+    <string name="select_items">Einträge auswählen</string>
+    <string name="select_all">Alle auswählen</string>
+    <string name="selected_items">Ausgewählt: %1$d</string>
+    <string name="change">Ändern</string>
+    <string name="items_changed">Geänderte Einträge: %1$d</string>
+    <string name="items_trashed">In den Papierkorb verschobene Einträge: %1$d</string>
+    <string name="items_restored">Wiederhergestellte Einträge: %1$d</string>
+    <string name="trash_items_confirm">Ausgewählte Einträge in den Papierkorb verschieben?</string>
 </resources>

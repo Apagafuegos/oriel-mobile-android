@@ -193,6 +193,7 @@ fun SettingsScreen(
     vault: VaultState.Unlocked,
     onBack: () -> Unit,
     model: SettingsViewModel = hiltViewModel(),
+    onOrganize: () -> Unit,
     onImport: () -> Unit
 ) {
     val state by model.state.collectAsStateWithLifecycle()
@@ -279,6 +280,7 @@ fun SettingsScreen(
                     }
                 }
                 Group(Modifier.padding(top = Space.x3)) {
+                    ActionRow(D.drawable.oriel_ic_vault_tags, stringResource(R.string.organize), onOrganize)
                     ActionRow(
                         D.drawable.oriel_ic_action_import,
                         stringResource(R.string.import_title),

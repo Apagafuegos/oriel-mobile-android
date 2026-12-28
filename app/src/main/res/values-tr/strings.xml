@@ -206,4 +206,24 @@
     <string name="import_deleted">Dosya silindi. Bir yedekte veya eşitlenen klasörde de varsa oradan da silin.</string>
     <string name="import_rescue">Dosyayı silmeden önce bu öğeleri başka bir yere kaydedin. Dosya parolalarınızı okunabilir biçimde içeriyor.</string>
     <string name="import_manual">Oriel “%1$s” dosyasını silemiyor. Parolalarınızı okunabilir biçimde içerdiği için dosyayı Dosyalar uygulamasında silin.</string>
+
+    <!-- Many items at once, folders and tags -->
+    <string name="organize">Klasörler ve etiketler</string>
+    <string name="folders">Klasörler</string>
+    <string name="new_folder">Yeni klasör</string>
+    <string name="add_folder">Klasör ekle</string>
+    <string name="rename">Yeniden adlandır</string>
+    <string name="delete">Sil</string>
+    <string name="delete_folder_confirm">“%1$s” klasörü silinsin mi? Öğeleri kasanızda kalır.</string>
+    <string name="delete_tag_confirm">“%1$s” etiketi silinsin mi? Öğeleri kasanızda kalır.</string>
+    <string name="merge">Birleştir</string>
+    <string name="merge_into">“%1$s” zaten var. Birleştirilsin mi?</string>
+    <string name="select_items">Öğe seç</string>
+    <string name="select_all">Tümünü seç</string>
+    <string name="selected_items">Seçilen: %1$d</string>
+    <string name="change">Değiştir</string>
+    <string name="items_changed">Değiştirilen öğeler: %1$d</string>
+    <string name="items_trashed">Çöp kutusuna taşınan öğeler: %1$d</string>
+    <string name="items_restored">Geri yüklenen öğeler: %1$d</string>
+    <string name="trash_items_confirm">Seçilen öğeler çöp kutusuna taşınsın mı?</string>
 </resources>

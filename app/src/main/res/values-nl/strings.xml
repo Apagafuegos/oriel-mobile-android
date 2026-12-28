@@ -206,4 +206,24 @@
     <string name="import_deleted">Bestand verwijderd. Staat het ook in een back-up of gesynchroniseerde map, verwijder het daar dan ook.</string>
     <string name="import_rescue">Bewaar deze items ergens anders voordat je het bestand verwijdert. Het bevat je wachtwoorden in leesbare vorm.</string>
     <string name="import_manual">Oriel kan ‘%1$s’ niet verwijderen. Verwijder het in je bestandenapp, want het bevat je wachtwoorden in leesbare vorm.</string>
+
+    <!-- Many items at once, folders and tags -->
+    <string name="organize">Mappen en tags</string>
+    <string name="folders">Mappen</string>
+    <string name="new_folder">Nieuwe map</string>
+    <string name="add_folder">Map toevoegen</string>
+    <string name="rename">Naam wijzigen</string>
+    <string name="delete">Verwijderen</string>
+    <string name="delete_folder_confirm">Map “%1$s” verwijderen? De items blijven in je kluis.</string>
+    <string name="delete_tag_confirm">Tag “%1$s” verwijderen? De items blijven in je kluis.</string>
+    <string name="merge">Samenvoegen</string>
+    <string name="merge_into">“%1$s” bestaat al. Samenvoegen?</string>
+    <string name="select_items">Items selecteren</string>
+    <string name="select_all">Alles selecteren</string>
+    <string name="selected_items">Geselecteerd: %1$d</string>
+    <string name="change">Wijzigen</string>
+    <string name="items_changed">Gewijzigde items: %1$d</string>
+    <string name="items_trashed">Naar de prullenbak verplaatste items: %1$d</string>
+    <string name="items_restored">Herstelde items: %1$d</string>
+    <string name="trash_items_confirm">Geselecteerde items naar de prullenbak verplaatsen?</string>
 </resources>

@@ -42,7 +42,7 @@ class VaultViewModel @Inject constructor(
     private val settings: Settings
 ) : ViewModel() {
     /** Those further inside come later. */
-    enum class Place { List, Item, Edit, Settings, Import, SignIn }
+    enum class Place { List, Item, Edit, Arrange, Settings, Organize, Import, SignIn }
 
     data class Shown(
         val detail: ItemDetail,
@@ -110,7 +110,9 @@ class VaultViewModel @Inject constructor(
     private val mutableCopied = MutableStateFlow<String?>(null)
     val copied = mutableCopied.asStateFlow()
     private var forgetting: Job? = null
-    private var beforeImport = Place.List
+
+    /** Where the user was before a place that is in the settings and in the list. */
+    private var before = Place.List
 
     /** Short texts for the bottom of the screen. */
     private val mutableNotes = MutableSharedFlow<String>(extraBufferCapacity = 1)
@@ -168,9 +170,8 @@ class VaultViewModel @Inject constructor(
     fun refresh() = run { vault.sync() }
 
     fun go(place: Place) {
-        if (place == Place.Import) {
-            val isInSettings = mutablePlace.value == Place.Settings
-            beforeImport = if (isInSettings) Place.Settings else Place.List
+        if (place == Place.Import || place == Place.Organize) {
+            before = if (mutablePlace.value == Place.Settings) Place.Settings else Place.List
         }
         mutablePlace.value = place
     }
@@ -180,9 +181,9 @@ class VaultViewModel @Inject constructor(
         closeItem()
     }
 
-    /** Back to where the import was started. */
-    fun leaveImport() {
-        mutablePlace.value = beforeImport
+    /** Back to where the import or the folders and tags were opened. */
+    fun leave() {
+        mutablePlace.value = before
     }
 
     fun open(id: String) = run { show(id, isConfirmed = false) }
