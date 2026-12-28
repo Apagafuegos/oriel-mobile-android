@@ -55,7 +55,7 @@ interface KeyVault {
  */
 interface VaultGateway :
     KeyVault,
-    RelayGateway {
+    AgentGateway {
     val state: StateFlow<VaultState>
     val sync: StateFlow<SyncState>
 

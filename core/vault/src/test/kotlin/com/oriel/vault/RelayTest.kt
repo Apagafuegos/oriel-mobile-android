@@ -72,7 +72,7 @@ class RelayTest {
         val frames = Channel<ByteArray>(Channel.UNLIMITED)
         lateinit var socket: WebSocket
 
-        suspend fun join() = apply {
+        suspend fun join(path: String = "ws?") = apply {
             val tokens =
                 TokenStore(File(folder.root, "tokens"), sealer, connection, System::currentTimeMillis)
             val answer = connection.send(
@@ -81,7 +81,7 @@ class RelayTest {
                 tokens.access(server)
             )
             val ticket = JSONObject(answer.body).getString("ticket")
-            val address = "$server/api/v1/relay/ws?role=agent&ticket=$ticket"
+            val address = "$server/api/v1/relay/${path}role=agent&ticket=$ticket"
             socket = connection.client.newWebSocket(Request.Builder().url(address).build(), this)
         }
 
@@ -122,6 +122,28 @@ class RelayTest {
                 val next = Agent().join()
                 isGone = next.frames.receiveCatching().isClosed
             }
+        }
+    }
+
+    @Test
+    fun onlyTheSameCodeLeadsToThePhone() = runBlocking {
+        val heard = Heard()
+        val meeting = async { phone.meetAtRelay("KQ7M-2XWP-9RTD", heard) }
+        withTimeout(10_000) {
+            val line = heard.line.await()
+            // The connection for requests is another one, and so is every other code.
+            assertTrue(Agent().join().frames.receiveCatching().isClosed)
+            val stranger = Agent().join("pair/ws?code=KQ7M-2XWP-9RTE&")
+            stranger.socket.send("stranger".toByteArray().toByteString())
+            val agent = Agent().join("pair/ws?code=KQ7M-2XWP-9RTD&")
+            agent.socket.send("agent".toByteArray().toByteString())
+            assertEquals("agent", heard.frames.receive().decodeToString())
+            assertTrue(line.send("phone".toByteArray()))
+            assertEquals("phone", agent.frames.receive().decodeToString())
+            assertTrue(heard.frames.tryReceive().isFailure && stranger.frames.tryReceive().isFailure)
+            line.close()
+            assertEquals(RelayEnd.Closed, meeting.await())
+            stranger.socket.cancel()
         }
     }
 

@@ -18,6 +18,9 @@ interface RelayLine {
     /** `false` if it is not possible any more. */
     fun send(frame: ByteArray): Boolean
 
+    /** How many bytes still wait to be sent. Whoever sends a lot has to look at this. */
+    val backlog: Long
+
     /** Ends the connection at once. */
     fun close()
 }
@@ -47,17 +50,29 @@ interface RelayGateway {
      * none.
      */
     suspend fun serveRelay(listener: RelayListener): RelayEnd
+
+    /**
+     * Waits at the relay for a machine with the same `code`, for two minutes at most. Otherwise like
+     * [serveRelay].
+     */
+    suspend fun meetAtRelay(code: String, listener: RelayListener): RelayEnd
+
+    /** Lets a machine reach the relay once, within half a minute. */
+    suspend fun relayTicket(): String
 }
 
-/** The WebSocket at `/api/v1/relay/ws`. */
+/** The WebSockets below `/api/v1/relay`. */
 class Relay internal constructor(client: OkHttpClient) {
     private val client = client.newBuilder().pingInterval(PING).build()
 
-    /** `ticket` is good for one connection, and only for a few seconds. */
-    internal suspend fun serve(server: String, ticket: String, listener: RelayListener): RelayEnd {
-        val request = Request.Builder()
-            .url("$server/api/v1/relay/ws?ticket=$ticket&role=holder&kind=phone")
-            .build()
+    internal suspend fun serve(server: String, ticket: String, listener: RelayListener) =
+        connect("$server/api/v1/relay/ws?ticket=$ticket&role=holder&kind=phone", listener)
+
+    internal suspend fun meet(server: String, ticket: String, code: String, listener: RelayListener) =
+        connect("$server/api/v1/relay/pair/ws?ticket=$ticket&code=$code&role=holder", listener)
+
+    private suspend fun connect(address: String, listener: RelayListener): RelayEnd {
+        val request = Request.Builder().url(address).build()
         return suspendCancellableCoroutine { waiting ->
             val socket = client.newWebSocket(request, Socket(waiting, listener))
             waiting.invokeOnCancellation { socket.cancel() }
@@ -112,6 +127,8 @@ class Relay internal constructor(client: OkHttpClient) {
         private inner class Line(private val socket: WebSocket) : RelayLine {
             override fun send(frame: ByteArray) =
                 waiting.isActive && frame.size <= MOST_BYTES && socket.send(frame.toByteString())
+
+            override val backlog get() = socket.queueSize()
 
             override fun close() {
                 socket.cancel()
