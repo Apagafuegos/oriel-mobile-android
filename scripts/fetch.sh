@@ -8,9 +8,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-core=0.10.0
-core_sha256=
-core_commit=f3ea3e9e8a50e1a68104aecac397858d92c072b2
+core=0.11.0
+core_sha256=24a380f6dfb4136344004277a2a1b01a514c9d970a164cb3082f8a71efadff10
+core_commit=
 design=1.0.0
 design_sha256=46ce65ef91a8c36c2785571db63b531c15ac73f173de2d96f9bb99e2fa0b9fc3
 mkdir -p libs/host
