@@ -224,7 +224,16 @@
     <string name="agents_waiting">Esperando tu respuesta</string>
     <string name="agents_allowed">Permitido</string>
     <string name="agents_machines">Equipos</string>
-    <string name="agents_no_machines">Los equipos vinculados aparecen aquí.</string>
+    <string name="agents_add">Añadir un equipo</string>
+    <string name="agents_run">Ejecuta este comando en el equipo:</string>
+    <string name="agents_compare">¿Muestra %1$s las mismas palabras?</string>
+    <string name="agents_same">Las palabras son iguales</string>
+    <string name="agents_different">Son distintas</string>
+    <string name="agents_expired">Ha tardado demasiado. Inténtalo de nuevo.</string>
+    <string name="agents_failed">La conexión se ha cortado. Inténtalo de nuevo.</string>
+    <string name="agents_logins">Inicios de sesión para agentes</string>
+    <string name="agents_choose">Elegir inicios de sesión</string>
+    <string name="agents_no_logins">Los inicios de sesión con contraseña y sitio web aparecen aquí.</string>
     <string name="agents_paired_on">Vinculado el %1$s</string>
     <string name="agents_remove">¿Quitar %1$s? Ya no podrá usar tus credenciales.</string>
     <string name="agents_remove_action">Quitar</string>

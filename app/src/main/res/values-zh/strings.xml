@@ -216,7 +216,16 @@
     <string name="agents_waiting">等待你确认</string>
     <string name="agents_allowed">已允许</string>
     <string name="agents_machines">计算机</string>
-    <string name="agents_no_machines">配对的计算机会显示在这里。</string>
+    <string name="agents_add">添加计算机</string>
+    <string name="agents_run">在该计算机上运行此命令：</string>
+    <string name="agents_compare">%1$s 显示的词语相同吗？</string>
+    <string name="agents_same">词语相同</string>
+    <string name="agents_different">不相同</string>
+    <string name="agents_expired">用时过长，请重试。</string>
+    <string name="agents_failed">连接已中断，请重试。</string>
+    <string name="agents_logins">供智能体使用的登录信息</string>
+    <string name="agents_choose">选择登录信息</string>
+    <string name="agents_no_logins">带有密码和网站的登录信息会显示在这里。</string>
     <string name="agents_paired_on">配对于 %1$s</string>
     <string name="agents_remove">移除 %1$s？它将无法再使用你的登录信息。</string>
     <string name="agents_remove_action">移除</string>

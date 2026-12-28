@@ -228,7 +228,16 @@
     <string name="agents_waiting">Czeka na Ciebie</string>
     <string name="agents_allowed">Dozwolone</string>
     <string name="agents_machines">Komputery</string>
-    <string name="agents_no_machines">Tutaj pojawią się sparowane komputery.</string>
+    <string name="agents_add">Dodaj komputer</string>
+    <string name="agents_run">Uruchom to polecenie na komputerze:</string>
+    <string name="agents_compare">Czy %1$s pokazuje te same słowa?</string>
+    <string name="agents_same">Słowa są takie same</string>
+    <string name="agents_different">Są różne</string>
+    <string name="agents_expired">Trwało to zbyt długo. Spróbuj ponownie.</string>
+    <string name="agents_failed">Połączenie zostało przerwane. Spróbuj ponownie.</string>
+    <string name="agents_logins">Loginy dla agentów</string>
+    <string name="agents_choose">Wybierz loginy</string>
+    <string name="agents_no_logins">Tutaj pojawią się loginy z hasłem i stroną internetową.</string>
     <string name="agents_paired_on">Sparowano %1$s</string>
     <string name="agents_remove">Usunąć %1$s? Ten komputer nie będzie już mógł używać Twoich danych logowania.</string>
     <string name="agents_remove_action">Usuń</string>

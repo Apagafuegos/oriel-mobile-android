@@ -10,7 +10,9 @@ data class Machine(
     val id: String,
     val name: String,
     /** Milliseconds since 1970. */
-    val pairedAt: Long
+    val pairedAt: Long,
+    /** Its public keys, in Base64. */
+    val key: String
 )
 
 /** A login that an agent wants. Everything but [wants] comes from the vault and the core. */

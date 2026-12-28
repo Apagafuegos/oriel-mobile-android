@@ -233,7 +233,16 @@
     <string name="agents_waiting">Waiting for you</string>
     <string name="agents_allowed">Allowed</string>
     <string name="agents_machines">Machines</string>
-    <string name="agents_no_machines">Paired machines appear here.</string>
+    <string name="agents_add">Add a machine</string>
+    <string name="agents_run">Run this command on the machine:</string>
+    <string name="agents_compare">Does %1$s show the same words?</string>
+    <string name="agents_same">The words are the same</string>
+    <string name="agents_different">They are different</string>
+    <string name="agents_expired">This took too long. Try again.</string>
+    <string name="agents_failed">The connection ended. Try again.</string>
+    <string name="agents_logins">Logins for agents</string>
+    <string name="agents_choose">Choose logins</string>
+    <string name="agents_no_logins">Logins with a password and a website appear here.</string>
     <string name="agents_paired_on">Paired on %1$s</string>
     <string name="agents_remove">Remove %1$s? It can no longer use your logins.</string>
     <string name="agents_remove_action">Remove</string>

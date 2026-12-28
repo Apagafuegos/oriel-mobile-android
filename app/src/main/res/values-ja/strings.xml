@@ -216,7 +216,16 @@
     <string name="agents_waiting">確認待ち</string>
     <string name="agents_allowed">許可中</string>
     <string name="agents_machines">マシン</string>
-    <string name="agents_no_machines">ペア設定したマシンがここに表示されます。</string>
+    <string name="agents_add">マシンを追加</string>
+    <string name="agents_run">マシンでこのコマンドを実行してください：</string>
+    <string name="agents_compare">%1$s に同じ単語が表示されていますか？</string>
+    <string name="agents_same">単語は同じです</string>
+    <string name="agents_different">違います</string>
+    <string name="agents_expired">時間がかかりすぎました。もう一度お試しください。</string>
+    <string name="agents_failed">接続が切れました。もう一度お試しください。</string>
+    <string name="agents_logins">エージェント用のログイン</string>
+    <string name="agents_choose">ログインを選択</string>
+    <string name="agents_no_logins">パスワードとウェブサイトのあるログインがここに表示されます。</string>
     <string name="agents_paired_on">%1$s にペア設定</string>
     <string name="agents_remove">%1$s を削除しますか？今後、ログイン情報を使用できなくなります。</string>
     <string name="agents_remove_action">削除</string>

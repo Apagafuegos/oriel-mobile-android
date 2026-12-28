@@ -220,7 +220,16 @@
     <string name="agents_waiting">Wacht op jou</string>
     <string name="agents_allowed">Toegestaan</string>
     <string name="agents_machines">Computers</string>
-    <string name="agents_no_machines">Gekoppelde computers verschijnen hier.</string>
+    <string name="agents_add">Computer toevoegen</string>
+    <string name="agents_run">Voer deze opdracht uit op de computer:</string>
+    <string name="agents_compare">Toont %1$s dezelfde woorden?</string>
+    <string name="agents_same">De woorden zijn gelijk</string>
+    <string name="agents_different">Ze zijn anders</string>
+    <string name="agents_expired">Dit duurde te lang. Probeer het opnieuw.</string>
+    <string name="agents_failed">De verbinding is verbroken. Probeer het opnieuw.</string>
+    <string name="agents_logins">Logins voor agents</string>
+    <string name="agents_choose">Logins kiezen</string>
+    <string name="agents_no_logins">Logins met een wachtwoord en een website verschijnen hier.</string>
     <string name="agents_paired_on">Gekoppeld op %1$s</string>
     <string name="agents_remove">%1$s verwijderen? Deze computer kan je logins dan niet meer gebruiken.</string>
     <string name="agents_remove_action">Verwijderen</string>

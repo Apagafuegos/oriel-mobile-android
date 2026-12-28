@@ -54,6 +54,7 @@ import com.oriel.app.agents.ApprovalActivity
 import com.oriel.design.OrielTokens
 import com.oriel.design.OrielTokens.Space
 import com.oriel.design.R as D
+import com.oriel.vault.AgentLogin
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -61,7 +62,13 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 @Composable
-fun AgentsScreen(onBack: () -> Unit, model: AgentsViewModel = hiltViewModel()) {
+fun AgentsScreen(
+    onBack: () -> Unit,
+    model: AgentsViewModel = hiltViewModel(),
+    setup: AgentSetupViewModel = hiltViewModel()
+) {
+    val step by setup.step.collectAsStateWithLifecycle()
+    val choices by setup.logins.collectAsStateWithLifecycle()
     val state by model.state.collectAsStateWithLifecycle()
     val preferences by model.preferences.collectAsStateWithLifecycle()
     val phone by model.phone.collectAsStateWithLifecycle()
@@ -73,6 +80,21 @@ fun AgentsScreen(onBack: () -> Unit, model: AgentsViewModel = hiltViewModel()) {
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         model.refresh()
+    }
+    step?.let {
+        return AddMachinePage(
+            it,
+            AddMachineActions(
+                onClose = setup::close,
+                onName = setup::connect,
+                onCopy = setup::copy,
+                onAnswer = setup::answer
+            )
+        )
+    }
+    choices?.let {
+        val shared = state.logins.map { login -> login.itemId }.toSet()
+        return ChooseLoginsPage(it, shared, setup::share, setup::close)
     }
     AgentsPage(
         state = state,
@@ -95,7 +117,10 @@ fun AgentsScreen(onBack: () -> Unit, model: AgentsViewModel = hiltViewModel()) {
             onPush = model::togglePush,
             onOpen = { context.startActivity(ApprovalActivity.intent(context, it.id)) },
             onEnd = { model.end(it.grant.id) },
-            onRemove = { model.remove(it.id) }
+            onRemove = { model.remove(it.id) },
+            onAdd = setup::add,
+            onChoose = setup::choose,
+            onUnshare = { setup.share(it, isShared = false) }
         )
     )
 }
@@ -112,7 +137,10 @@ class AgentsActions(
     val onPush: () -> Unit = {},
     val onOpen: (Ask) -> Unit = {},
     val onEnd: (Active) -> Unit = {},
-    val onRemove: (Machine) -> Unit = {}
+    val onRemove: (Machine) -> Unit = {},
+    val onAdd: () -> Unit = {},
+    val onChoose: () -> Unit = {},
+    val onUnshare: (AgentLogin) -> Unit = {}
 )
 
 @Composable
@@ -161,16 +189,24 @@ fun AgentsPage(
         }
         title("machines", R.string.agents_machines)
         item(key = "paired") {
-            if (state.machines.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.agents_no_machines),
-                    color = Oriel.colors.textMuted,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = Space.x4)
+            Group {
+                for (it in state.machines) Paired(it) { removing = it }
+                ActionRow(
+                    D.drawable.oriel_ic_action_add,
+                    stringResource(R.string.agents_add),
+                    actions.onAdd
                 )
-            } else {
-                Group { for (it in state.machines) Paired(it) { removing = it } }
+            }
+        }
+        title("shared", R.string.agents_logins)
+        item(key = "logins") {
+            Group {
+                for (it in state.logins) Shared(it) { actions.onUnshare(it) }
+                ActionRow(
+                    D.drawable.oriel_ic_action_add,
+                    stringResource(R.string.agents_choose),
+                    actions.onChoose
+                )
             }
         }
         if (state.entries.isNotEmpty()) record(state.entries, filter) { filter = it }
@@ -264,28 +300,24 @@ private fun statusOf(state: AgentHolder.State): String {
 
 /** Something with a name, what there is to know about it, and one button. */
 @Composable
-private fun Line(
-    title: String,
-    note: String,
-    modifier: Modifier = Modifier,
-    action: @Composable () -> Unit = {}
-) = Row(
-    verticalAlignment = Alignment.CenterVertically,
-    modifier = modifier
-        .fillMaxWidth()
-        .heightIn(min = 64.dp)
-        .padding(start = Space.x4, end = Space.x1)
-) {
-    Column(
-        Modifier
-            .weight(1f)
-            .padding(vertical = Space.x2)
+fun Line(title: String, note: String, modifier: Modifier = Modifier, action: @Composable () -> Unit = {}) =
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .padding(start = Space.x4, end = Space.x1)
     ) {
-        Text(title, style = OrielTokens.Typography.bodyStrong.toTextStyle())
-        Text(note, color = Oriel.colors.textMuted, style = OrielTokens.Typography.caption.toTextStyle())
+        Column(
+            Modifier
+                .weight(1f)
+                .padding(vertical = Space.x2)
+        ) {
+            Text(title, style = OrielTokens.Typography.bodyStrong.toTextStyle())
+            Text(note, color = Oriel.colors.textMuted, style = OrielTokens.Typography.caption.toTextStyle())
+        }
+        action()
     }
-    action()
-}
 
 @Composable
 private fun Waiting(ask: Ask, onClick: () -> Unit) = Line(
@@ -325,6 +357,14 @@ private fun Paired(machine: Machine, onRemove: () -> Unit) = Line(
     note = stringResource(R.string.agents_paired_on, dateOf(machine.pairedAt))
 ) {
     IconAction(D.drawable.oriel_ic_action_close, stringResource(R.string.remove, machine.name), onRemove)
+}
+
+@Composable
+private fun Shared(login: AgentLogin, onRemove: () -> Unit) = Line(
+    title = login.name,
+    note = login.hosts.joinToString()
+) {
+    IconAction(D.drawable.oriel_ic_action_close, stringResource(R.string.remove, login.name), onRemove)
 }
 
 /** What has happened, also for one machine or one login alone. */

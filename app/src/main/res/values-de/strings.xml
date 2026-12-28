@@ -220,7 +220,16 @@
     <string name="agents_waiting">Wartet auf Sie</string>
     <string name="agents_allowed">Erlaubt</string>
     <string name="agents_machines">Geräte</string>
-    <string name="agents_no_machines">Gekoppelte Geräte erscheinen hier.</string>
+    <string name="agents_add">Gerät hinzufügen</string>
+    <string name="agents_run">Führe diesen Befehl auf dem Gerät aus:</string>
+    <string name="agents_compare">Zeigt %1$s dieselben Wörter?</string>
+    <string name="agents_same">Die Wörter sind gleich</string>
+    <string name="agents_different">Sie sind verschieden</string>
+    <string name="agents_expired">Das hat zu lange gedauert. Versuche es noch einmal.</string>
+    <string name="agents_failed">Die Verbindung ist abgebrochen. Versuche es noch einmal.</string>
+    <string name="agents_logins">Logins für Agenten</string>
+    <string name="agents_choose">Logins auswählen</string>
+    <string name="agents_no_logins">Logins mit Passwort und Website erscheinen hier.</string>
     <string name="agents_paired_on">Gekoppelt am %1$s</string>
     <string name="agents_remove">%1$s entfernen? Das Gerät kann Ihre Anmeldedaten dann nicht mehr verwenden.</string>
     <string name="agents_remove_action">Entfernen</string>

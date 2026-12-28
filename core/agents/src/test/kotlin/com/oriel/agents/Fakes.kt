@@ -1,8 +1,11 @@
 package com.oriel.agents
 
+import com.oriel.core.AgentBoundGrant
+import com.oriel.core.AgentHolderCore
+import com.oriel.vault.AgentGateway
+import com.oriel.vault.AgentLogin
 import com.oriel.vault.Problem
 import com.oriel.vault.RelayEnd
-import com.oriel.vault.RelayGateway
 import com.oriel.vault.RelayLine
 import com.oriel.vault.RelayListener
 import com.oriel.vault.Sealer
@@ -21,9 +24,11 @@ val NOON: Instant = Instant.parse("2026-12-28T12:00:00Z")
 const val MINUTE = 60_000L
 const val HOUR = 60 * MINUTE
 
-val SERVER = Machine("machine-1", "build-server", NOON.toEpochMilli())
+val SERVER = Machine("machine-1", "build-server", NOON.toEpochMilli(), "a2V5")
 val GITHUB = AskedLogin("item-gh", "GitHub of Jane", listOf("api.github.com", "github.com"), Access.Read)
 val BANK = AskedLogin("item-bank", "Bank", listOf("bank.example"), Access.Change, isProtected = true)
+
+fun AskedLogin.inVault() = AgentLogin(itemId, name, hosts, hasUsername = true, isProtected)
 
 fun ask(vararg logins: AskedLogin, reason: String = "to list pull requests", run: String? = "run-1") =
     Ask("ask-1", SERVER, run, logins.toList(), reason)
@@ -48,7 +53,8 @@ fun TestScope.times() = Times(
     elapsed = { currentTime }
 )
 
-class FakeRelay : RelayGateway {
+/** The relay, and a vault with two logins. */
+class FakeRelay : AgentGateway {
     inner class Connection(private val listener: RelayListener) : RelayLine {
         private val end = CompletableDeferred<RelayEnd>()
         val sent = mutableListOf<String>()
@@ -67,6 +73,8 @@ class FakeRelay : RelayGateway {
             return isOpen
         }
 
+        override val backlog = 0L
+
         override fun close() = end(RelayEnd.Closed)
 
         suspend fun last() = end.await()
@@ -80,6 +88,18 @@ class FakeRelay : RelayGateway {
 
     /** What goes wrong, until it is `null`. */
     var problem: Problem? = null
+    var logins = listOf(GITHUB, BANK).map { it.inVault() }
+
+    override suspend fun agentLogins() = logins
+
+    override suspend fun meetAtRelay(code: String, listener: RelayListener) = error("Not here")
+
+    override suspend fun relayTicket() = error("Not here")
+
+    override suspend fun signGrant(grant: ByteArray) = error("The engine is not real")
+
+    override suspend fun lend(holder: AgentHolderCore, grant: AgentBoundGrant) =
+        error("The engine is not real")
 
     override suspend fun serveRelay(listener: RelayListener): RelayEnd {
         tries += 1

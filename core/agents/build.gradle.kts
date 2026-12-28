@@ -18,11 +18,20 @@ android {
     }
 }
 
-android.testOptions.unitTests { isReturnDefaultValues = true }
+android.testOptions.unitTests {
+    isReturnDefaultValues = true
+    // The core for this computer, see `scripts/fetch.sh`.
+    all {
+        it.systemProperty("jna.library.path", rootDir.resolve("libs/host").path)
+        it.inputs.dir(rootDir.resolve("libs/host"))
+    }
+}
 
 dependencies {
     api(project(":core:vault"))
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
+    testImplementation(libs.jna)
     testImplementation(libs.json)
+    testImplementation(libs.okhttp)
 }

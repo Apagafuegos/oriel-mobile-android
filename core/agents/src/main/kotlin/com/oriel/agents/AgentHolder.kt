@@ -1,10 +1,13 @@
 package com.oriel.agents
 
-import com.oriel.vault.RelayGateway
+import com.oriel.vault.AgentGateway
+import com.oriel.vault.AgentLogin
 import com.oriel.vault.RelayLine
 import com.oriel.vault.Sealer
+import com.oriel.vault.VaultException
 import java.io.File
 import java.time.Clock
+import java.util.Base64
 import java.util.UUID
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
@@ -35,7 +38,7 @@ class Times(
  * the approvals and the record. What the user stops is over when the call returns.
  */
 class AgentHolder(
-    relay: RelayGateway,
+    private val vault: AgentGateway,
     private val engine: HolderEngine,
     /** Is deleted when the account leaves this phone. */
     private val directory: File,
@@ -49,6 +52,8 @@ class AgentHolder(
         val link: Link = Link.Off,
         val serving: Machine? = null,
         val machines: List<Machine> = emptyList(),
+        /** What the user lets agents ask for. */
+        val logins: List<AgentLogin> = emptyList(),
         val approvals: List<Active> = emptyList(),
         val asks: List<Ask> = emptyList(),
         /** The newest first. */
@@ -57,10 +62,37 @@ class AgentHolder(
         val wakeIn: Long? = null
     )
 
-    private class Books(val grants: GrantBook, val record: Record, val notebook: Notebook) {
+    private class Books(
+        val grants: GrantBook,
+        val record: Record,
+        val notebook: Notebook,
+        private val shelf: Notebook
+    ) {
         var machines = notebook.read()?.optJSONArray("machines").objects().readable {
-            Machine(it.getString("id"), it.getString("name"), it.getLong("pairedAt"))
+            Machine(it.getString("id"), it.getString("name"), it.getLong("pairedAt"), it.getString("key"))
         }
+
+        /** With their names, because agents may ask while the vault is locked. */
+        var logins = shelf.read()?.optJSONArray("logins").objects().readable {
+            AgentLogin(
+                itemId = it.getString("item"),
+                name = it.getString("name"),
+                hosts = it.getJSONArray("hosts").texts(),
+                hasUsername = it.getBoolean("hasUsername"),
+                isProtected = it.getBoolean("isProtected")
+            )
+        }
+            set(value) {
+                field = value
+                shelf.write(JSONObject().put("logins", JSONArray(value.map(::write))))
+            }
+
+        private fun write(it: AgentLogin) = JSONObject()
+            .put("item", it.itemId)
+            .put("name", it.name)
+            .put("hosts", JSONArray(it.hosts))
+            .put("hasUsername", it.hasUsername)
+            .put("isProtected", it.isProtected)
 
         fun saveMachines() = notebook.write(
             JSONObject().put(
@@ -68,6 +100,7 @@ class AgentHolder(
                 JSONArray(
                     machines.map {
                         JSONObject().put("id", it.id).put("name", it.name).put("pairedAt", it.pairedAt)
+                            .put("key", it.key)
                     }
                 )
             )
@@ -75,11 +108,11 @@ class AgentHolder(
     }
 
     private class Question(val ask: Ask) {
-        val answer = CompletableDeferred<List<SignedGrant>>()
+        val answer = CompletableDeferred<Answer>()
     }
 
     private val lock = Any()
-    private val link = HolderLink(relay, scope, lock, times.elapsed, spread, Owner())
+    private val link = HolderLink(vault, scope, lock, times.elapsed, spread, Owner())
     private val limits = Limits()
     private var books: Books? = null
     private var questions = emptyList<Question>()
@@ -135,6 +168,25 @@ class AgentHolder(
             books()
         }
         nudge()
+        refresh()
+    }
+
+    /** The vault is open and may have changed. An approval ends with the login that it was for. */
+    suspend fun refresh() {
+        val isUsed = synchronized(lock) { books().logins.isNotEmpty() || books().grants.all.isNotEmpty() }
+        val known = try {
+            // It has to look into every login.
+            if (isUsed) vault.agentLogins().associateBy { it.itemId } else emptyMap()
+        } catch (_: VaultException) {
+            return publish()
+        }
+        synchronized(lock) {
+            val books = books()
+            val next = books.logins.mapNotNull { known[it.itemId] }
+            if (next != books.logins) books.logins = next
+            val sites = next.associate { it.itemId to it.hosts }
+            endWhere { !sites[it.itemId].orEmpty().containsAll(it.hosts) }
+        }
         keep()
         publish()
     }
@@ -181,7 +233,7 @@ class AgentHolder(
         serving = null
         val open = questions
         questions = emptyList()
-        open.forEach { it.answer.complete(emptyList()) }
+        open.forEach { it.answer.complete(STOPPED) }
         // Also those that are in the middle of a request.
         link.signal(Signal.Restart)
     }
@@ -208,7 +260,7 @@ class AgentHolder(
         }
         // The values first, or the first request would come too early.
         keep()
-        question.answer.complete(signed)
+        question.answer.complete(Answer.Granted(signed))
         publish()
         return true
     }
@@ -238,17 +290,41 @@ class AgentHolder(
             limits.deny(ask.machine.id, ask.run, login.itemId, times.elapsed())
             note(ask.machine, Named(login.itemId, login.name), Act.Denied)
         }
-        question.answer.complete(emptyList())
+        question.answer.complete(Answer.Refused(Refusal.Denied))
         publish()
     }
 
     /** Ends one approval. */
     suspend fun end(grantId: String) {
         synchronized(lock) {
-            val book = books().grants
-            val it = book.all.find { it.grant.id == grantId } ?: return
-            book.end(grantId)
+            endWhere { it.id == grantId }
+            publish()
+        }
+        keep()
+    }
+
+    private fun endWhere(which: (Grant) -> Boolean) {
+        val book = books().grants
+        for (it in book.all.filter { which(it.grant) }) {
+            book.end(it.grant.id)
             note(machine(it.grant.machineId), Named(it.grant.itemId, it.loginName), Act.Ended)
+        }
+    }
+
+    /** Agents may ask for it from now on. They get nothing without an approval. */
+    fun share(login: AgentLogin) = synchronized(lock) {
+        val books = books()
+        books.logins = books.logins.filter { it.itemId != login.itemId } + login
+        publish()
+    }
+
+    /** Agents do not hear of it any more, and what they could do with it ends. */
+    suspend fun unshare(itemId: String) {
+        synchronized(lock) {
+            val books = books()
+            books.logins = books.logins.filter { it.itemId != itemId }
+            endWhere { it.itemId == itemId }
+            close(Refusal.Denied) { ask -> ask.logins.any { it.itemId == itemId } }
             publish()
         }
         keep()
@@ -269,13 +345,17 @@ class AgentHolder(
             books.machines = books.machines.filter { it.id != machineId }
             books.saveMachines()
             books.grants.endAllOf(machineId)
-            val (open, others) = questions.partition { it.ask.machine.id == machineId }
-            questions = others
-            open.forEach { it.answer.complete(emptyList()) }
+            close(Refusal.Stopped) { it.machine.id == machineId }
             if (serving?.id == machineId) link.signal(Signal.Restart)
             publish()
         }
         keep()
+    }
+
+    private fun close(why: Refusal, which: (Ask) -> Boolean) {
+        val (open, others) = questions.partition { which(it.ask) }
+        questions = others
+        open.forEach { it.answer.complete(Answer.Refused(why)) }
     }
 
     /** Reads what is stored, for somebody who wants to show it. */
@@ -307,11 +387,17 @@ class AgentHolder(
 
         override fun close() {
             isOver = true
-            if (serving === machine) serving = null
+            serving = null
             session.close()
         }
 
+        override val keys get() = synchronized(lock) { books().machines.map { DECODER.decode(it.key) } }
+
+        override val backlog get() = line.backlog
+
         override fun send(frame: ByteArray) = !isOver && line.send(frame)
+
+        override fun hangUp() = line.close()
 
         override fun welcome(machineId: String): Boolean = synchronized(lock) {
             if (isOver) return false
@@ -329,18 +415,34 @@ class AgentHolder(
             publish()
         }
 
+        override fun work(isGoingOn: Boolean): Unit = synchronized(lock) {
+            val next = machine.takeIf { isGoingOn }
+            if (isOver || serving == next) return
+            serving = next
+            publish()
+        }
+
+        override fun logins() = synchronized(lock) { books().logins.takeIf { isUsable() } }
+
+        override fun granted() = synchronized(lock) {
+            val from = machine
+            if (from == null || isOver || !isUsable()) null else books().grants.of(from.id, seconds())
+        }
+
         override suspend fun ask(run: String?, logins: List<AskedLogin>, reason: String) =
             ask(synchronized(lock) { machine.takeUnless { isOver } }, run, logins, reason)
 
         override fun use(itemId: String, access: Access): SignedGrant? = synchronized(lock) {
-            val opened = openedAt ?: return null
-            val from = machine.takeUnless { isOver } ?: return null
-            if (times.elapsed() - opened >= USABLE_MS) return null
+            val from = machine.takeUnless { isOver || !isUsable() } ?: return null
             books().grants.use(from.id, itemId, access, seconds()).also { publish() }
         }
 
-        override fun note(login: Named?, act: Act) = synchronized(lock) {
-            note(machine, login, act)
+        override fun note(itemId: String?, act: Act): Unit = synchronized(lock) {
+            // The account may be gone since, and its files with it.
+            val books = books ?: return
+            val name = books.logins.find { it.itemId == itemId }?.name
+                ?: books.grants.all.find { it.grant.itemId == itemId }?.loginName
+            note(machine, name?.let { Named(itemId.orEmpty(), it) }, act)
             publish()
         }
     }
@@ -350,38 +452,40 @@ class AgentHolder(
         run: String?,
         logins: List<AskedLogin>,
         reason: String
-    ): List<SignedGrant> {
-        if (machine == null) return emptyList()
+    ): Answer {
+        if (machine == null) return STOPPED
         val question = synchronized(lock) {
             val book = books().grants
             val now = times.elapsed()
             val open = logins.filterNot { book.has(machine.id, it.itemId, it.wants, seconds()) }
             if (open.isEmpty()) return granted(machine, logins)
-            if (open.any { limits.isDenied(machine.id, run, it.itemId, now) }) return emptyList()
+            if (open.any { limits.isDenied(machine.id, run, it.itemId, now) }) {
+                return Answer.Refused(Refusal.Denied)
+            }
             // An agent that asks again gets the answer to its first question.
             val same = questions.find { it.ask.machine.id == machine.id && it.ask.logins == open }
             same ?: Question(Ask(UUID.randomUUID().toString(), machine, run, open, reason)).also {
-                if (!limits.mayAsk(machine.id, now)) return emptyList()
+                if (!limits.mayAsk(machine.id, now)) return Answer.Refused(Refusal.TooOften)
                 questions = questions + it
                 publish()
             }
         }
         val answer = withTimeoutOrNull(ASK_MS) { question.answer.await() }
-        if (answer == null) forget(question)
-        return if (answer.isNullOrEmpty()) emptyList() else synchronized(lock) { granted(machine, logins) }
+            ?: Answer.Refused(Refusal.Unanswered).also { forget(question) }
+        return if (answer is Answer.Granted) synchronized(lock) { granted(machine, logins) } else answer
     }
 
     private fun forget(question: Question) = synchronized(lock) {
         questions = questions - question
-        question.answer.complete(emptyList())
+        question.answer.complete(Answer.Refused(Refusal.Unanswered))
         publish()
     }
 
-    private fun granted(machine: Machine, logins: List<AskedLogin>) = books().grants.all
-        .filter {
-            it.grant.machineId == machine.id && logins.any { login -> login.itemId == it.grant.itemId }
+    private fun granted(machine: Machine, logins: List<AskedLogin>) = Answer.Granted(
+        books().grants.of(machine.id, seconds()).filter { signed ->
+            logins.any { it.itemId == signed.grant.itemId }
         }
-        .map { it.signed }
+    )
 
     // Helpers
 
@@ -395,12 +499,16 @@ class AgentHolder(
         synchronized(lock) { if (ends != before) engine.forget() }
     }
 
+    /** Whether approvals work, which needs that the user has opened the vault within a day. */
+    private fun isUsable() = openedAt?.let { times.elapsed() - it < USABLE_MS } == true
+
     private fun seconds() = times.clock.instant().epochSecond
 
     private fun books() = books ?: Books(
         GrantBook(notebook("grants"), seconds()),
         Record(notebook("record")),
-        notebook("machines")
+        notebook("machines"),
+        notebook("logins")
     ).also { books = it }
 
     private fun notebook(name: String) = Notebook({ File(directory, "agents/$name") }, sealer)
@@ -424,6 +532,7 @@ class AgentHolder(
             link = link.link,
             serving = serving,
             machines = books?.machines.orEmpty(),
+            logins = books?.logins.orEmpty(),
             approvals = books?.grants?.all.orEmpty(),
             asks = questions.map { it.ask },
             entries = books?.record?.entries.orEmpty(),
@@ -438,5 +547,7 @@ class AgentHolder(
         /** After this, the agent has to ask again. */
         const val ASK_MS = 10 * 60_000L
         const val SAVE_MS = 2000L
+        val STOPPED = Answer.Refused(Refusal.Stopped)
+        val DECODER: Base64.Decoder = Base64.getDecoder()
     }
 }

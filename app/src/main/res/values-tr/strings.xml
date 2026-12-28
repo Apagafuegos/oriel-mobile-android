@@ -220,7 +220,16 @@
     <string name="agents_waiting">Sizi bekliyor</string>
     <string name="agents_allowed">İzin verilenler</string>
     <string name="agents_machines">Bilgisayarlar</string>
-    <string name="agents_no_machines">Eşleştirilen bilgisayarlar burada görünür.</string>
+    <string name="agents_add">Bilgisayar ekle</string>
+    <string name="agents_run">Bilgisayarda bu komutu çalıştırın:</string>
+    <string name="agents_compare">%1$s aynı kelimeleri gösteriyor mu?</string>
+    <string name="agents_same">Kelimeler aynı</string>
+    <string name="agents_different">Farklılar</string>
+    <string name="agents_expired">Bu çok uzun sürdü. Yeniden deneyin.</string>
+    <string name="agents_failed">Bağlantı kesildi. Yeniden deneyin.</string>
+    <string name="agents_logins">Ajanlar için girişler</string>
+    <string name="agents_choose">Girişleri seç</string>
+    <string name="agents_no_logins">Parolası ve web sitesi olan girişler burada görünür.</string>
     <string name="agents_paired_on">Eşleştirme: %1$s</string>
     <string name="agents_remove">%1$s kaldırılsın mı? Girişlerinizi artık kullanamaz.</string>
     <string name="agents_remove_action">Kaldır</string>

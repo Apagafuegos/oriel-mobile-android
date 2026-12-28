@@ -228,7 +228,16 @@
     <string name="agents_waiting">Ждёт вашего решения</string>
     <string name="agents_allowed">Разрешено</string>
     <string name="agents_machines">Компьютеры</string>
-    <string name="agents_no_machines">Здесь появятся сопряжённые компьютеры.</string>
+    <string name="agents_add">Добавить компьютер</string>
+    <string name="agents_run">Выполните эту команду на компьютере:</string>
+    <string name="agents_compare">%1$s показывает те же слова?</string>
+    <string name="agents_same">Слова совпадают</string>
+    <string name="agents_different">Они отличаются</string>
+    <string name="agents_expired">Прошло слишком много времени. Попробуйте ещё раз.</string>
+    <string name="agents_failed">Соединение прервалось. Попробуйте ещё раз.</string>
+    <string name="agents_logins">Логины для агентов</string>
+    <string name="agents_choose">Выбрать логины</string>
+    <string name="agents_no_logins">Здесь появятся логины с паролем и сайтом.</string>
     <string name="agents_paired_on">Сопряжено %1$s</string>
     <string name="agents_remove">Удалить «%1$s»? Этот компьютер больше не сможет использовать ваши логины.</string>
     <string name="agents_remove_action">Удалить</string>

@@ -224,7 +224,16 @@
     <string name="agents_waiting">In attesa della tua risposta</string>
     <string name="agents_allowed">Consentito</string>
     <string name="agents_machines">Macchine</string>
-    <string name="agents_no_machines">Le macchine associate appaiono qui.</string>
+    <string name="agents_add">Aggiungi una macchina</string>
+    <string name="agents_run">Esegui questo comando sulla macchina:</string>
+    <string name="agents_compare">%1$s mostra le stesse parole?</string>
+    <string name="agents_same">Le parole sono uguali</string>
+    <string name="agents_different">Sono diverse</string>
+    <string name="agents_expired">Ci è voluto troppo tempo. Riprova.</string>
+    <string name="agents_failed">La connessione si è interrotta. Riprova.</string>
+    <string name="agents_logins">Accessi per gli agenti</string>
+    <string name="agents_choose">Scegli gli accessi</string>
+    <string name="agents_no_logins">Gli accessi con password e sito web appaiono qui.</string>
     <string name="agents_paired_on">Associata il %1$s</string>
     <string name="agents_remove">Rimuovere %1$s? Non potrà più usare le tue credenziali.</string>
     <string name="agents_remove_action">Rimuovi</string>

@@ -224,7 +224,16 @@
     <string name="agents_waiting">Aguardando você</string>
     <string name="agents_allowed">Permitido</string>
     <string name="agents_machines">Máquinas</string>
-    <string name="agents_no_machines">As máquinas pareadas aparecem aqui.</string>
+    <string name="agents_add">Adicionar uma máquina</string>
+    <string name="agents_run">Execute este comando na máquina:</string>
+    <string name="agents_compare">%1$s mostra as mesmas palavras?</string>
+    <string name="agents_same">As palavras são iguais</string>
+    <string name="agents_different">São diferentes</string>
+    <string name="agents_expired">Demorou demais. Tente de novo.</string>
+    <string name="agents_failed">A conexão foi interrompida. Tente de novo.</string>
+    <string name="agents_logins">Logins para agentes</string>
+    <string name="agents_choose">Escolher logins</string>
+    <string name="agents_no_logins">Os logins com senha e site aparecem aqui.</string>
     <string name="agents_paired_on">Pareada em %1$s</string>
     <string name="agents_remove">Remover %1$s? Ela não poderá mais usar seus logins.</string>
     <string name="agents_remove_action">Remover</string>

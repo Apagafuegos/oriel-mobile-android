@@ -216,7 +216,16 @@
     <string name="agents_waiting">승인 대기 중</string>
     <string name="agents_allowed">허용됨</string>
     <string name="agents_machines">컴퓨터</string>
-    <string name="agents_no_machines">페어링한 컴퓨터가 여기에 표시됩니다.</string>
+    <string name="agents_add">컴퓨터 추가</string>
+    <string name="agents_run">컴퓨터에서 이 명령을 실행하세요:</string>
+    <string name="agents_compare">%1$s에 같은 단어가 표시되나요?</string>
+    <string name="agents_same">단어가 같습니다</string>
+    <string name="agents_different">다릅니다</string>
+    <string name="agents_expired">시간이 너무 오래 걸렸습니다. 다시 시도하세요.</string>
+    <string name="agents_failed">연결이 끊어졌습니다. 다시 시도하세요.</string>
+    <string name="agents_logins">에이전트용 로그인</string>
+    <string name="agents_choose">로그인 선택</string>
+    <string name="agents_no_logins">비밀번호와 웹사이트가 있는 로그인이 여기에 표시됩니다.</string>
     <string name="agents_paired_on">%1$s에 페어링됨</string>
     <string name="agents_remove">%1$s을(를) 제거할까요? 더 이상 로그인 정보를 사용할 수 없습니다.</string>
     <string name="agents_remove_action">제거</string>

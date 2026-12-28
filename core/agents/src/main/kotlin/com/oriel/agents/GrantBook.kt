@@ -60,6 +60,10 @@ internal class GrantBook(private val notebook: Notebook, now: Long) {
     fun has(machineId: String, itemId: String, access: Access, now: Long) =
         find(machineId, itemId, access, now) != null
 
+    /** Everything that this machine may use now. */
+    fun of(machineId: String, now: Long) =
+        active.filter { it.grant.machineId == machineId && !it.isOver(now) }.map { it.signed }
+
     /** The approval for one request, which counts as used with this. */
     fun use(machineId: String, itemId: String, access: Access, now: Long): SignedGrant? {
         val found = find(machineId, itemId, access, now) ?: return null

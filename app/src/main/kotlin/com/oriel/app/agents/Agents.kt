@@ -6,7 +6,6 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.oriel.agents.AgentHolder
-import com.oriel.app.BuildConfig
 import com.oriel.app.Settings
 import com.oriel.vault.VaultGateway
 import com.oriel.vault.VaultState
@@ -32,11 +31,8 @@ class Agents @Inject constructor(
     private val push: UnifiedPush,
     private val scope: CoroutineScope
 ) : DefaultLifecycleObserver {
-    /**
-     * With a core that cannot answer, a phone would only take requests away from other holders. Those
-     * who work on this app can still try the connection.
-     */
-    val isOffered get() = holder.isReady || BuildConfig.DEBUG
+    /** With a core that cannot answer, a phone would only take requests away from other holders. */
+    val isOffered get() = holder.isReady
 
     /** Whether the user wants it. */
     val wishes = settings.current.map { it.servesAgents }.distinctUntilChanged()
@@ -52,6 +48,7 @@ class Agents @Inject constructor(
                 if (it is VaultState.SignedOut) forget()
             }
         }
+        scope.launch { follow() }
     }
 
     /** As long as the user wants it. */
@@ -59,6 +56,13 @@ class Agents @Inject constructor(
         startService()
         vault.state.distinctUntilChangedBy { it is VaultState.Unlocked }.collect {
             if (it is VaultState.Unlocked) withContext(Dispatchers.IO) { holder.onUnlocked() }
+        }
+    }
+
+    /** A login may be changed or deleted here or on another device. */
+    private suspend fun follow() {
+        vault.items.collectLatest {
+            if (vault.state.value is VaultState.Unlocked) withContext(Dispatchers.IO) { holder.refresh() }
         }
     }
 

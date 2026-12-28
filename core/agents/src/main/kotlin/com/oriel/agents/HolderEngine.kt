@@ -1,9 +1,11 @@
 package com.oriel.agents
 
+import com.oriel.vault.AgentLogin
+
 /**
- * The part of the holder that is in oriel-core: it talks to the machines in Noise, takes values out of
- * the vault, makes the requests and SSH signatures, and signs approvals with the key of the account.
- * Secrets stay in there. Nothing here ever gets to see one.
+ * The part of the holder that uses oriel-core: it talks to the machines in Noise, takes values out of
+ * the vault, makes the requests, and signs approvals with the key of the account. Secrets stay in the
+ * core. Only a request that is on its way to its website has one, see `AgentTransport`.
  */
 interface HolderEngine {
     /** Whether the core of this version can do that. If not, no agent may believe that it can. */
@@ -33,13 +35,41 @@ interface HolderSession {
     fun close()
 }
 
+/** What an agent hears about its question. */
+sealed interface Answer {
+    data class Granted(val grants: List<SignedGrant>) : Answer
+
+    data class Refused(val why: Refusal) : Answer
+}
+
+enum class Refusal {
+    /** The user has said no. */
+    Denied,
+
+    /** Nobody has answered. */
+    Unanswered,
+    TooOften,
+
+    /** The user has ended everything, or has removed this machine. */
+    Stopped
+}
+
 /**
  * What the engine may ask this phone. A machine is the one whose keys the engine has checked, and not
  * the one that it says it is.
  */
 interface HolderDesk {
+    /** The public keys of the machines that the user has paired. */
+    val keys: List<ByteArray>
+
+    /** How many bytes still wait to be sent. */
+    val backlog: Long
+
     /** `false` if it is not possible any more. */
     fun send(frame: ByteArray): Boolean
+
+    /** Ends the connection. */
+    fun hangUp()
 
     /** This machine is there now. `false` if the user has not paired it, or has removed it. */
     fun welcome(machineId: String): Boolean
@@ -47,29 +77,21 @@ interface HolderDesk {
     /** The machine has left. */
     fun goodbye()
 
-    /** Returns when the user has decided. Nothing if they do not want it, or were asked too often. */
-    suspend fun ask(run: String?, logins: List<AskedLogin>, reason: String): List<SignedGrant>
+    /** Whether the machine is doing something, for the user to see. It is after [welcome]. */
+    fun work(isGoingOn: Boolean)
+
+    /** What the user lets agents ask for. `null` while the user has to open the vault first. */
+    fun logins(): List<AgentLogin>?
+
+    /** What this machine may use already. `null` like [logins]. */
+    fun granted(): List<SignedGrant>?
+
+    /** Returns when the user has decided, or does not have to. */
+    suspend fun ask(run: String?, logins: List<AskedLogin>, reason: String): Answer
 
     /** For every single request, right before it is made. `null` if it needs another approval. */
     fun use(itemId: String, access: Access): SignedGrant?
 
     /** For the record. */
-    fun note(login: Named?, act: Act)
-}
-
-/** Until the core can do more. Nobody gets an answer from it. */
-class NoEngine : HolderEngine {
-    override val isReady = false
-
-    override fun open(desk: HolderDesk) = object : HolderSession {
-        override fun onFrame(frame: ByteArray) = Unit
-
-        override fun close() = Unit
-    }
-
-    override suspend fun sign(grant: Grant): SignedGrant? = null
-
-    override suspend fun keep(grants: List<SignedGrant>) = Unit
-
-    override fun forget() = Unit
+    fun note(itemId: String?, act: Act)
 }

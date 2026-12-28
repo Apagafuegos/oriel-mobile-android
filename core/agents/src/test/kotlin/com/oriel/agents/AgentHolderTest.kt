@@ -41,6 +41,7 @@ class AgentHolderTest {
     private suspend fun TestScope.serve() {
         start()
         holder.add(SERVER)
+        relay.logins.forEach(holder::share)
         // Nothing counts that is from the second in which this phone has started.
         advanceTimeBy(2000)
         holder.onNetwork("wifi")
@@ -50,16 +51,18 @@ class AgentHolderTest {
         assertTrue(engine.desk.welcome(SERVER.id))
     }
 
-    private fun TestScope.asks(
-        vararg logins: AskedLogin,
-        run: String? = "run-1"
-    ): Deferred<List<SignedGrant>> {
+    private fun TestScope.asks(vararg logins: AskedLogin, run: String? = "run-1"): Deferred<Answer> {
         val answer = backgroundScope.async(start = CoroutineStart.UNDISPATCHED) {
             engine.desk.ask(run, logins.toList(), "because")
         }
         runCurrent()
         return answer
     }
+
+    private suspend fun Deferred<Answer>.grants() = (await() as Answer.Granted).grants
+
+    private suspend fun assertRefused(why: Refusal, answer: Deferred<Answer>) =
+        assertEquals(Answer.Refused(why), answer.await())
 
     private suspend fun allow(lasts: Lasts = Lasts.Today): Boolean {
         val approval = Approval(state.asks.single(), lasts)
@@ -74,7 +77,7 @@ class AgentHolderTest {
         assertNull(engine.desk.use(GITHUB.itemId, Access.Read))
         assertTrue(allow())
         runCurrent()
-        assertEquals(listOf(GITHUB.itemId), answer.await().map { it.grant.itemId })
+        assertEquals(listOf(GITHUB.itemId), answer.grants().map { it.grant.itemId })
         assertEquals(setOf(GITHUB.itemId), engine.values)
         repeat(200) { assertNotNull(engine.desk.use(GITHUB.itemId, Access.Read)) }
         assertTrue(asks(GITHUB).isCompleted)
@@ -121,7 +124,7 @@ class AgentHolderTest {
         assertFalse(desk.welcome(SERVER.id))
         runCurrent()
         assertFalse(connection.isOpen)
-        assertTrue(pending.await().isEmpty())
+        assertRefused(Refusal.Stopped, pending)
         assertEquals(Act.Stopped, state.entries.first().act)
         advanceTimeBy(24 * HOUR)
         assertEquals(1, relay.tries)
@@ -157,7 +160,7 @@ class AgentHolderTest {
         assertFalse(holder.approve(approval, grants))
         assertTrue(state.approvals.isEmpty())
         runCurrent()
-        assertTrue(answer.await().isEmpty())
+        assertRefused(Refusal.Stopped, answer)
 
         // While the core signs it.
         serve()
@@ -235,7 +238,7 @@ class AgentHolderTest {
             val isShown = state.asks.isNotEmpty()
             state.asks.forEach(holder::deny)
             runCurrent()
-            assertTrue(answer.await().isEmpty())
+            assertRefused(if (isShown) Refusal.Denied else Refusal.TooOften, answer)
             isShown
         }
         assertEquals(3, shown)
@@ -251,7 +254,7 @@ class AgentHolderTest {
         holder.deny(state.asks.single())
         assertEquals(Act.Denied, state.entries.first().act)
         advanceTimeBy(HOUR)
-        assertTrue(asks(GITHUB).await().isEmpty())
+        assertRefused(Refusal.Denied, asks(GITHUB))
         assertTrue(state.asks.isEmpty())
         asks(GITHUB, run = "run-2")
         assertEquals(1, state.asks.size)
@@ -264,11 +267,11 @@ class AgentHolderTest {
         assertEquals(1, state.asks.size)
         allow()
         runCurrent()
-        answers.forEach { assertEquals(1, it.await().size) }
+        answers.forEach { assertEquals(1, it.grants().size) }
         // A question that nobody answers goes away.
         val left = asks(BANK)
         advanceTimeBy(10 * MINUTE + 1)
-        assertTrue(left.await().isEmpty())
+        assertRefused(Refusal.Unanswered, left)
         assertTrue(state.asks.isEmpty())
     }
 
@@ -279,12 +282,12 @@ class AgentHolderTest {
         assertFalse(engine.desk.welcome("machine-2"))
         assertNull(state.serving)
         assertEquals(Act.CutOff, state.entries.first().act)
-        assertTrue(asks(GITHUB).await().isEmpty())
+        assertRefused(Refusal.Stopped, asks(GITHUB))
         // Another paired machine has nothing of the first one.
         engine.desk.welcome(SERVER.id)
         asks(GITHUB)
         allow()
-        holder.add(Machine("machine-2", "other", 0))
+        holder.add(Machine("machine-2", "other", 0, "b3RoZXI="))
         assertTrue(engine.desk.welcome("machine-2"))
         assertNull(engine.desk.use(GITHUB.itemId, Access.Read))
     }
@@ -313,6 +316,56 @@ class AgentHolderTest {
         assertNull(engine.desk.use(GITHUB.itemId, Access.Read))
         assertNotNull(engine.desk.use(BANK.itemId, Access.Change))
         assertEquals(setOf(BANK.itemId), engine.values)
+    }
+
+    @Test
+    fun agentsOnlyHearOfWhatTheUserShares() = runTest {
+        serve()
+        assertEquals(listOf(GITHUB.itemId, BANK.itemId), engine.desk.logins()?.map { it.itemId })
+        assertEquals(1, engine.desk.keys.size)
+        asks(GITHUB)
+        allow(Lasts.Always)
+        assertEquals(listOf(GITHUB.itemId), engine.desk.granted()?.map { it.grant.itemId })
+        val pending = asks(BANK)
+        holder.unshare(BANK.itemId)
+        assertRefused(Refusal.Denied, pending)
+        holder.unshare(GITHUB.itemId)
+        assertNull(engine.desk.use(GITHUB.itemId, Access.Read))
+        assertEquals(emptyList<Any>(), engine.desk.logins())
+        assertTrue(engine.values.isEmpty() && state.approvals.isEmpty())
+        // Another start knows it too.
+        serve()
+        holder.unshare(BANK.itemId)
+        start()
+        holder.load()
+        assertEquals(listOf(GITHUB.itemId), state.logins.map { it.itemId })
+        // Nothing is known before the vault was open.
+        holder.onNetwork("wifi")
+        holder.turnOn()
+        runCurrent()
+        assertNull(engine.desk.logins())
+        assertTrue(engine.desk.welcome(SERVER.id))
+        assertNull(engine.desk.granted())
+    }
+
+    @Test
+    fun anApprovalEndsWhenItsLoginChangesItsWebsite() = runTest {
+        serve()
+        asks(GITHUB, BANK)
+        allow()
+        val (github, bank) = relay.logins
+        relay.logins = listOf(github.copy(name = "Work", hosts = github.hosts + "gist.github.com"), bank)
+        holder.refresh()
+        assertEquals("Work", state.logins.first().name)
+        assertNotNull(engine.desk.use(GITHUB.itemId, Access.Read))
+        relay.logins = listOf(github.copy(hosts = listOf("github.example")), bank)
+        holder.refresh()
+        assertNull(engine.desk.use(GITHUB.itemId, Access.Read))
+        assertEquals(setOf(BANK.itemId), engine.values)
+        relay.logins = emptyList()
+        holder.refresh()
+        assertNull(engine.desk.use(BANK.itemId, Access.Change))
+        assertTrue(state.logins.isEmpty() && engine.values.isEmpty())
     }
 
     @Test
@@ -361,7 +414,7 @@ class AgentHolderTest {
         asks(GITHUB)
         allow()
         engine.desk.note(
-            Named(GITHUB.itemId, GITHUB.name),
+            GITHUB.itemId,
             Act.Request.of("get", "API.github.com", "/repos?token=abc#x", 200, 1)
         )
         advanceTimeBy(MINUTE)
