@@ -221,7 +221,7 @@
     <string name="delete_folder_confirm">¿Eliminar la carpeta «%1$s»? Sus elementos siguen en tu bóveda.</string>
     <string name="delete_tag_confirm">¿Eliminar la etiqueta «%1$s»? Sus elementos siguen en tu bóveda.</string>
     <string name="merge">Combinar</string>
-    <string name="merge_into">«%1$s» ya existe. ¿Combinar?</string>
+    <string name="merge_into">¿Combinar «%1$s» con «%2$s»?</string>
     <string name="select_items">Seleccionar elementos</string>
     <string name="select_all">Seleccionar todo</string>
     <string name="selected_items">Seleccionados: %1$d</string>

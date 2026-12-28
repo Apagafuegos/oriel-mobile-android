@@ -69,6 +69,9 @@ class VaultViewModel @Inject constructor(
 
         data class Kind(val kind: ItemKind) : Filter
 
+        /** `folders` are the IDs of all. An item from the trash may name one that is gone. */
+        data class NoFolder(val folders: Set<String>) : Filter
+
         data class InFolder(val id: String, val name: String) : Filter
 
         data class Tagged(val tag: String) : Filter
@@ -78,6 +81,7 @@ class VaultViewModel @Inject constructor(
             Favorites -> item.isFavorite
             Trash -> item.deletedAt != null
             is Kind -> item.kind == kind
+            is NoFolder -> item.folderId !in folders
             is InFolder -> item.folderId == id
             is Tagged -> tag in item.tags
         }
@@ -395,7 +399,11 @@ class VaultViewModel @Inject constructor(
                 }
             ).map { Filter.InFolder(it.id, it.name) }
             val tags = items.flatMap { it.tags }.distinct().sortedWith(collator).map(Filter::Tagged)
-            return (listOf(Filter.All, Filter.Favorites) + kinds + named + tags)
+            // To find what still has to be sorted.
+            val unsorted = listOfNotNull(
+                Filter.NoFolder(folders.mapTo(mutableSetOf(), Folder::id)).takeIf { folders.isNotEmpty() }
+            )
+            return (listOf(Filter.All, Filter.Favorites) + kinds + unsorted + named + tags)
                 .map { it to items.count(it::has) }
                 .filter { (filter, count) -> filter == Filter.All || count > 0 }
         }

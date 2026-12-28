@@ -455,7 +455,7 @@ class AppTest {
         pressIcon("Rename: shared")
         waitFor(hasText("Name") and hasSetTextAction())
         type("Name", "dev")
-        waitFor("already exists")
+        waitFor("Merge “shared” into “dev”?")
         picture("merge-tags")
         press("Merge")
         screen.waitUntil(TIMEOUT_MS) { vault.items.value.none { "shared" in it.tags } }

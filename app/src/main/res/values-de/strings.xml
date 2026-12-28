@@ -217,7 +217,7 @@
     <string name="delete_folder_confirm">Ordner „%1$s“ löschen? Seine Einträge bleiben im Tresor.</string>
     <string name="delete_tag_confirm">Tag „%1$s“ löschen? Seine Einträge bleiben im Tresor.</string>
     <string name="merge">Zusammenführen</string>
-    <string name="merge_into">„%1$s“ gibt es schon. Zusammenführen?</string>
+    <string name="merge_into">„%1$s“ mit „%2$s“ zusammenführen?</string>
     <string name="select_items">Einträge auswählen</string>
     <string name="select_all">Alle auswählen</string>
     <string name="selected_items">Ausgewählt: %1$d</string>

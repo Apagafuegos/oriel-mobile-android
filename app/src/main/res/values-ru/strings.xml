@@ -225,7 +225,7 @@
     <string name="delete_folder_confirm">Удалить папку «%1$s»? Её элементы останутся в хранилище.</string>
     <string name="delete_tag_confirm">Удалить тег «%1$s»? Его элементы останутся в хранилище.</string>
     <string name="merge">Объединить</string>
-    <string name="merge_into">«%1$s» уже существует. Объединить?</string>
+    <string name="merge_into">Объединить «%1$s» с «%2$s»?</string>
     <string name="select_items">Выбрать элементы</string>
     <string name="select_all">Выбрать все</string>
     <string name="selected_items">Выбрано: %1$d</string>

@@ -217,7 +217,7 @@
     <string name="delete_folder_confirm">“%1$s” klasörü silinsin mi? Öğeleri kasanızda kalır.</string>
     <string name="delete_tag_confirm">“%1$s” etiketi silinsin mi? Öğeleri kasanızda kalır.</string>
     <string name="merge">Birleştir</string>
-    <string name="merge_into">“%1$s” zaten var. Birleştirilsin mi?</string>
+    <string name="merge_into">“%1$s”, “%2$s” ile birleştirilsin mi?</string>
     <string name="select_items">Öğe seç</string>
     <string name="select_all">Tümünü seç</string>
     <string name="selected_items">Seçilen: %1$d</string>

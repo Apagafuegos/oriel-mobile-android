@@ -225,7 +225,7 @@
     <string name="delete_folder_confirm">Usunąć folder „%1$s”? Jego elementy zostaną w sejfie.</string>
     <string name="delete_tag_confirm">Usunąć tag „%1$s”? Jego elementy zostaną w sejfie.</string>
     <string name="merge">Połącz</string>
-    <string name="merge_into">„%1$s” już istnieje. Połączyć?</string>
+    <string name="merge_into">Połączyć „%1$s” z „%2$s”?</string>
     <string name="select_items">Zaznacz elementy</string>
     <string name="select_all">Zaznacz wszystko</string>
     <string name="selected_items">Zaznaczone: %1$d</string>

@@ -221,7 +221,7 @@
     <string name="delete_folder_confirm">Eliminare la cartella «%1$s»? I suoi elementi restano nella cassaforte.</string>
     <string name="delete_tag_confirm">Eliminare l’etichetta «%1$s»? I suoi elementi restano nella cassaforte.</string>
     <string name="merge">Unisci</string>
-    <string name="merge_into">«%1$s» esiste già. Unire?</string>
+    <string name="merge_into">Unire «%1$s» a «%2$s»?</string>
     <string name="select_items">Seleziona elementi</string>
     <string name="select_all">Seleziona tutto</string>
     <string name="selected_items">Selezionati: %1$d</string>

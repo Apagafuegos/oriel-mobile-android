@@ -221,7 +221,7 @@
     <string name="delete_folder_confirm">Supprimer le dossier « %1$s » ? Ses éléments restent dans votre coffre.</string>
     <string name="delete_tag_confirm">Supprimer l’étiquette « %1$s » ? Ses éléments restent dans votre coffre.</string>
     <string name="merge">Fusionner</string>
-    <string name="merge_into">« %1$s » existe déjà. Fusionner ?</string>
+    <string name="merge_into">Fusionner « %1$s » avec « %2$s » ?</string>
     <string name="select_items">Sélectionner des éléments</string>
     <string name="select_all">Tout sélectionner</string>
     <string name="selected_items">Sélection : %1$d</string>

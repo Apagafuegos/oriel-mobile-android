@@ -106,9 +106,9 @@ fun ArrangeScreen(form: ArrangeForm, onLeave: () -> Unit, onSave: () -> Unit) {
 private fun ColumnScope.Choices(form: ArrangeForm) {
     ErrorText(form.error)
     Choice(stringResource(D.string.oriel_item_type_folder)) {
-        MarkChip(stringResource(R.string.no_folder), form.folderMark(null)) { form.chooseFolder(null) }
+        FolderChip(stringResource(R.string.no_folder), form.folderMark(null)) { form.chooseFolder(null) }
         for (folder in form.folders) {
-            MarkChip(folder.name, form.folderMark(folder.id)) { form.chooseFolder(folder.id) }
+            FolderChip(folder.name, form.folderMark(folder.id)) { form.chooseFolder(folder.id) }
         }
     }
     OnTyping(form.newFolder) { form.forgetFolder() }
@@ -119,8 +119,13 @@ private fun ColumnScope.Choices(form: ArrangeForm) {
         }
     }
     TagField(form.newTag, form::addTag)
-    MarkChip(stringResource(R.string.is_favorite), form.favoriteMark, form::tapFavorite)
+    MarkChip(stringResource(R.string.is_favorite), form.favoriteMark, onClick = form::tapFavorite)
 }
+
+/** A folder is chosen, not added. */
+@Composable
+private fun FolderChip(name: String, mark: Mark, onClick: () -> Unit) =
+    MarkChip(name, mark, added = D.drawable.oriel_ic_action_confirm, onClick = onClick)
 
 /** All folders and tags, to rename, merge, delete and add them. */
 @Composable
@@ -263,7 +268,7 @@ private fun RenameDialog(label: Label, all: List<Label>, onCancel: () -> Unit, o
                 )
                 if (twin != null) {
                     Text(
-                        text = stringResource(R.string.merge_into, twin.name),
+                        text = stringResource(R.string.merge_into, label.name, twin.name),
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                     )
                 }

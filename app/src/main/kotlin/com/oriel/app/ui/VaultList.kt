@@ -603,7 +603,7 @@ private val Filter.icon
         Filter.Trash -> D.drawable.oriel_ic_vault_trash
         Filter.Favorites -> D.drawable.oriel_ic_vault_favorites
         is Filter.Kind -> kind.icon
-        is Filter.InFolder -> D.drawable.oriel_ic_item_folder
+        is Filter.NoFolder, is Filter.InFolder -> D.drawable.oriel_ic_item_folder
         is Filter.Tagged -> D.drawable.oriel_ic_vault_tags
     }
 
@@ -613,6 +613,7 @@ private fun Filter.label() = when (this) {
     Filter.Trash -> stringResource(R.string.trash)
     Filter.Favorites -> stringResource(R.string.favorites)
     is Filter.Kind -> stringResource(kind.pluralName)
+    is Filter.NoFolder -> stringResource(R.string.no_folder)
     is Filter.InFolder -> name
     is Filter.Tagged -> tag
 }

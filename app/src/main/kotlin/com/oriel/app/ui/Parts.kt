@@ -385,11 +385,17 @@ fun ChoiceChip(text: String, isChosen: Boolean, onClick: () -> Unit) = FilterChi
 
 /** Something that all, some or none of several items have. */
 @Composable
-fun MarkChip(text: String, mark: Mark, onClick: () -> Unit) {
+fun MarkChip(
+    text: String,
+    mark: Mark,
+    @DrawableRes added: Int = D.drawable.oriel_ic_action_add,
+    onClick: () -> Unit
+) {
+    val isRemoved = mark == Mark.Removed
     val isOn = mark == Mark.All || mark == Mark.Added
     val icon = when (mark) {
         Mark.All -> D.drawable.oriel_ic_action_confirm
-        Mark.Added -> D.drawable.oriel_ic_action_add
+        Mark.Added -> added
         Mark.Removed -> D.drawable.oriel_ic_action_close
         Mark.Some -> R.drawable.some
         Mark.None -> R.drawable.none
@@ -404,7 +410,7 @@ fun MarkChip(text: String, mark: Mark, onClick: () -> Unit) {
         label = {
             Text(
                 text = text,
-                textDecoration = TextDecoration.LineThrough.takeIf { mark == Mark.Removed },
+                textDecoration = TextDecoration.LineThrough.takeIf { isRemoved },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -414,8 +420,8 @@ fun MarkChip(text: String, mark: Mark, onClick: () -> Unit) {
         shape = RoundedCornerShape(OrielTokens.Radius.full),
         colors = FilterChipDefaults.filterChipColors(
             containerColor = Oriel.colors.surfaceRaised,
-            labelColor = Oriel.colors.textDefault,
-            iconColor = Oriel.colors.textMuted,
+            labelColor = if (isRemoved) Oriel.colors.statusDangerFg else Oriel.colors.textDefault,
+            iconColor = if (isRemoved) Oriel.colors.statusDangerFg else Oriel.colors.textMuted,
             selectedContainerColor = Oriel.colors.actionPrimaryBg,
             selectedLabelColor = Oriel.colors.actionPrimaryFg,
             selectedLeadingIconColor = Oriel.colors.actionPrimaryFg
@@ -423,7 +429,7 @@ fun MarkChip(text: String, mark: Mark, onClick: () -> Unit) {
         border = FilterChipDefaults.filterChipBorder(
             enabled = true,
             selected = isOn,
-            borderColor = Oriel.colors.borderControl
+            borderColor = if (isRemoved) Oriel.colors.statusDangerFg else Oriel.colors.borderControl
         ),
         modifier = Modifier.semantics { toggleableState = state }
     )
