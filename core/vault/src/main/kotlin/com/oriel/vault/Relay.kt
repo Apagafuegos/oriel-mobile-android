@@ -1,6 +1,7 @@
 package com.oriel.vault
 
 import java.time.Duration
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CancellableContinuation
@@ -84,6 +85,7 @@ class Relay internal constructor(client: OkHttpClient) {
         private val listener: RelayListener
     ) : WebSocketListener() {
         private var isOpen = false
+        private val ended = AtomicBoolean(false)
 
         override fun onOpen(webSocket: WebSocket, response: Response) {
             isOpen = true
@@ -117,11 +119,13 @@ class Relay internal constructor(client: OkHttpClient) {
                 TOO_MANY -> Problem.TooManyAttempts
                 else -> Problem.Server
             }
-            if (waiting.isActive) waiting.resumeWithException(VaultException(problem))
+            if (ended.compareAndSet(false, true) && waiting.isActive) {
+                waiting.resumeWithException(VaultException(problem))
+            }
         }
 
         private fun end(how: RelayEnd) {
-            if (waiting.isActive) waiting.resume(how)
+            if (ended.compareAndSet(false, true) && waiting.isActive) waiting.resume(how)
         }
 
         private inner class Line(private val socket: WebSocket) : RelayLine {
@@ -131,8 +135,8 @@ class Relay internal constructor(client: OkHttpClient) {
             override val backlog get() = socket.queueSize()
 
             override fun close() {
-                socket.cancel()
                 end(RelayEnd.Closed)
+                socket.cancel()
             }
         }
     }
