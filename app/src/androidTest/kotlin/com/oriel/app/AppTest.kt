@@ -20,6 +20,7 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasTextExactly
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
@@ -398,8 +399,9 @@ class AppTest {
         screen.onNode(row).performClick()
     }
 
-    private fun mark(chip: String) = screen.onNode(isButton(chip)).fetchSemanticsNode()
-        .config[SemanticsProperties.ToggleableState]
+    private fun mark(chip: String) =
+        screen.onNode(hasTextExactly(chip) and hasClickAction()).fetchSemanticsNode()
+            .config[SemanticsProperties.ToggleableState]
 
     @Test
     fun changesManyItems() {
@@ -433,7 +435,7 @@ class AppTest {
         press("Select all")
         waitFor("Selected: ${ITEMS.size}")
         press("Change")
-        waitFor(isButton("shared"))
+        waitFor(hasTextExactly("shared") and hasClickAction())
         assertEquals(ToggleableState.Indeterminate, mark("shared"))
         press("shared")
         press("shared")

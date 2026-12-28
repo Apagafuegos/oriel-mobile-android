@@ -24,6 +24,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -65,6 +66,8 @@ fun VaultScreens(
     val form by model.form.collectAsStateWithLifecycle()
     val listing by model.listing.collectAsStateWithLifecycle()
     val confirmation by model.confirmation.collectAsStateWithLifecycle()
+    val picks by organizer.picks.collectAsStateWithLifecycle()
+    val isPicking = picks != null && place == Place.List
     val notes = remember { SnackbarHostState() }
     LaunchedEffect(model, organizer) {
         merge(model.notes, organizer.notes).collect {
@@ -169,6 +172,8 @@ fun VaultScreens(
             Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
+                // Not over what can be done with the selected items.
+                .padding(bottom = if (isPicking) PICK_BAR_HEIGHT else 0.dp)
         )
     }
     confirmation?.let {

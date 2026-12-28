@@ -438,6 +438,8 @@ private fun RowScope.PickAction(
 
 private val BOTTOM_AND_SIDES = WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
 
+val PICK_BAR_HEIGHT = 72.dp
+
 /** In the question before they go to the trash. */
 private const val MOST_NAMES = 8
 
@@ -738,7 +740,7 @@ private fun ItemRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = with(sharing) { modifier.place(key) }
             .fillMaxWidth()
-            .background(if (isPicked == true) Oriel.colors.surfaceSubtle else Color.Transparent)
+            .background(if (isPicked == true) Oriel.colors.surfaceSelected else Color.Transparent)
             .then(
                 when {
                     isPicked != null -> Modifier.toggleable(isPicked, role = Role.Checkbox) { onPick() }

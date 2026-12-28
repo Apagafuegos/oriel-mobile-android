@@ -388,17 +388,23 @@ fun ChoiceChip(text: String, isChosen: Boolean, onClick: () -> Unit) = FilterChi
 fun MarkChip(
     text: String,
     mark: Mark,
-    @DrawableRes added: Int = D.drawable.oriel_ic_action_add,
+    /** Only one of them can be on. */
+    isOneOf: Boolean = false,
     onClick: () -> Unit
 ) {
     val isRemoved = mark == Mark.Removed
     val isOn = mark == Mark.All || mark == Mark.Added
     val icon = when (mark) {
         Mark.All -> D.drawable.oriel_ic_action_confirm
-        Mark.Added -> added
+
+        // It is chosen, not added.
+        Mark.Added -> if (isOneOf) D.drawable.oriel_ic_action_confirm else D.drawable.oriel_ic_action_add
+
         Mark.Removed -> D.drawable.oriel_ic_action_close
+
         Mark.Some -> R.drawable.some
-        Mark.None -> R.drawable.none
+
+        Mark.None -> if (isOneOf) R.drawable.none else R.drawable.none_of_many
     }
     val state = when {
         mark == Mark.Some -> ToggleableState.Indeterminate

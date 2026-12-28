@@ -122,10 +122,9 @@ private fun ColumnScope.Choices(form: ArrangeForm) {
     MarkChip(stringResource(R.string.is_favorite), form.favoriteMark, onClick = form::tapFavorite)
 }
 
-/** A folder is chosen, not added. */
 @Composable
 private fun FolderChip(name: String, mark: Mark, onClick: () -> Unit) =
-    MarkChip(name, mark, added = D.drawable.oriel_ic_action_confirm, onClick = onClick)
+    MarkChip(name, mark, isOneOf = true, onClick = onClick)
 
 /** All folders and tags, to rename, merge, delete and add them. */
 @Composable
