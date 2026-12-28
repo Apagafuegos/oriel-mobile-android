@@ -404,7 +404,7 @@ class AppTest {
         allowPictures()
         openVault()
         waitFor("Northwind Bank")
-        screen.onNode(isButton("Example Mail")).performTouchInput { longClick() }
+        screen.onNode(isButton("Cloud Storage")).performTouchInput { longClick() }
         waitFor("Selected: 1")
         pick("Northwind Bank")
         waitFor("Selected: 2")
@@ -422,7 +422,7 @@ class AppTest {
         press("Save")
         waitFor("Items changed: 2")
         val changed = vault.items.value.filter { "shared" in it.tags }
-        assertEquals(setOf("Example Mail", "Northwind Bank"), changed.map { it.name }.toSet())
+        assertEquals(setOf("Cloud Storage", "Northwind Bank"), changed.map { it.name }.toSet())
         val paperwork = vault.folders.value.single { it.name == "Paperwork" }.id
         assertTrue(changed.all { it.folderId == paperwork && it.isFavorite })
 
