@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.json.JSONException
+import org.json.JSONObject
 
 /** `directory` must not be part of backups. */
 class OrielVault(
@@ -42,6 +44,7 @@ class OrielVault(
     )
 
     private val connection = Connection()
+    private val relay = Relay(connection.client)
     private val accounts = AccountFile(File(directory, "account"))
     private val attempts = Attempts(File(directory, "attempts"), now)
     private val tokens = TokenStore(File(directory, "tokens"), sealer, connection, now)
@@ -317,6 +320,29 @@ class OrielVault(
         return connection.send(server, request, tokens.access(server, refused = token))
     }
 
+    override suspend fun serveRelay(listener: RelayListener) = wiping {
+        val server = signedIn().server
+        val answer = try {
+            authorized(server, ApiRequest("POST", "/api/v1/relay/ticket", ""))
+        } catch (ended: TokenStore.Ended) {
+            if (ended.isRevoked) forget()
+            throw VaultException(Problem.SignInNeeded)
+        }
+        val ticket = when (answer.status) {
+            0 -> throw VaultException(Problem.Offline)
+            OK -> ticketIn(answer.body)
+            TokenStore.UNAUTHORIZED -> throw VaultException(Problem.SignInNeeded)
+            else -> null
+        }
+        relay.serve(server, ticket ?: throw VaultException(Problem.Server), listener)
+    }
+
+    private fun ticketIn(body: String): String? = try {
+        JSONObject(body).getString("ticket").takeIf { it.isNotEmpty() && it.all(TICKET::contains) }
+    } catch (_: JSONException) {
+        null
+    }
+
     private fun reload(it: Opened) {
         synchronized(guard) {
             if (opened === it) show(read(it.vault))
@@ -452,6 +478,11 @@ class OrielVault(
     }
 
     private companion object {
+        const val OK = 200
+
+        /** What can be in an address as it is. */
+        val TICKET = ('a'..'z') + ('A'..'Z') + ('0'..'9') + '-' + '_'
+
         /** Keys of the hardware protect it, and only the account can end it. */
         const val KEY_VALID_SECS = 10UL * 365UL * 86_400UL
     }

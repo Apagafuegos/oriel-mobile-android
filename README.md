@@ -45,6 +45,7 @@ ORIEL_SERVER=http://localhost:8080 ./gradlew testDebugUnitTest            # on t
 | Module | |
 |---|---|
 | `core/vault` | The account, the vault and sync. The only code that uses [oriel-core](https://github.com/Apagafuegos/oriel-core) objects and the network |
+| `core/agents` | Decides what agents on other computers may use while the computer of the user is off |
 | `core/autofill` | Understands forms and who shows them. Knows nothing of the vault or the screens |
 | `core/security` | Keys in the hardware, biometrics, the PIN and the clipboard |
 | `app` | The screens |
