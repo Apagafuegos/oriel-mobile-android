@@ -1,5 +1,6 @@
 package com.oriel.vault
 
+import com.oriel.core.FolderChoice
 import java.io.File
 import java.security.KeyFactory
 import java.security.Signature
@@ -199,6 +200,47 @@ class OrielVaultTest {
         assertEquals("second password", first.draft(id, isConfirmed = true)[Input.Password])
         first.lock()
         assertTrue(first.items.value.isEmpty() && first.trash.value.isEmpty())
+    }
+
+    @Test
+    fun arrangesManyItems() = runBlocking {
+        val first = phone("first")
+        first.register(server, email, password())
+        val ids = listOf("Bank", "Mail", "Shop").map { first.create(login(it)) }
+        val home = first.createFolder("Home")
+        assertEquals(home, first.createFolder("home"))
+        val change = Arrange(
+            addTags = listOf("daily"),
+            removeTags = emptyList(),
+            folder = FolderChoice.Folder(home),
+            isFavorite = true
+        )
+        assertEquals(2, first.arrange(ids.take(2), change))
+        first.renameTag("daily", "often")
+        first.renameFolder(home, "House")
+        first.sync()
+
+        val second = phone("second")
+        second.signIn(server, email, password())
+        second.sync()
+        assertEquals(listOf("House"), second.folders.value.map { it.name })
+        val sorted = second.items.value.filter { it.folderId == home }
+        assertEquals(setOf("Bank", "Mail"), sorted.map { it.name }.toSet())
+        assertTrue(sorted.all { it.isFavorite && it.tags == listOf("often") })
+
+        second.deleteFolder(home)
+        second.deleteTag("often")
+        second.sync()
+        assertEquals(2, second.moveToTrash(ids.take(2)))
+        second.sync()
+        first.sync()
+        assertTrue(first.folders.value.isEmpty())
+        assertEquals(listOf("Shop"), first.items.value.map { it.name })
+        first.restore(ids.take(2))
+        assertEquals(3, first.items.value.size)
+        assertTrue(first.items.value.all { it.folderId == null && it.tags.isEmpty() })
+        first.sync()
+        assertEquals(0, first.pendingCount())
     }
 
     @Test

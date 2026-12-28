@@ -24,6 +24,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -45,9 +46,11 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.oriel.app.ui.VaultViewModel.Filter
 import com.oriel.app.ui.VaultViewModel.Place
 import com.oriel.vault.VaultState
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalSharedTransitionApi::class, ExperimentalTransitionApi::class)
@@ -56,16 +59,19 @@ fun VaultScreens(
     vault: VaultState.Unlocked,
     import: ImportViewModel,
     onChooseFile: () -> Unit,
-    model: VaultViewModel = hiltViewModel()
+    model: VaultViewModel = hiltViewModel(),
+    organizer: OrganizeViewModel = hiltViewModel()
 ) {
     val place by model.place.collectAsStateWithLifecycle()
     val shown by model.shown.collectAsStateWithLifecycle()
     val form by model.form.collectAsStateWithLifecycle()
     val listing by model.listing.collectAsStateWithLifecycle()
     val confirmation by model.confirmation.collectAsStateWithLifecycle()
+    val picks by organizer.picks.collectAsStateWithLifecycle()
+    val isPicking = picks != null && place == Place.List
     val notes = remember { SnackbarHostState() }
-    LaunchedEffect(model) {
-        model.notes.collect {
+    LaunchedEffect(model, organizer) {
+        merge(model.notes, organizer.notes).collect {
             notes.currentSnackbarData?.dismiss()
             notes.showSnackbar(it)
         }
@@ -118,7 +124,7 @@ fun VaultScreens(
             ) { at ->
                 val sharing = Sharing(this@SharedTransitionLayout, this)
                 when (at) {
-                    Place.List -> VaultList(model, sharing) { item, from ->
+                    Place.List -> VaultList(model, organizer, sharing) { item, from ->
                         origin = from + item.id
                         model.open(item.id)
                     }
@@ -131,19 +137,39 @@ fun VaultScreens(
                         EditScreen(it, listing?.folders.orEmpty(), tags, model)
                     }
 
+                    // Still there while it leaves.
+                    Place.Arrange -> remember { organizer.form.value }?.let {
+                        ArrangeScreen(
+                            form = it,
+                            onLeave = {
+                                organizer.leaveForm()
+                                model.back()
+                            },
+                            onSave = { organizer.save(onDone = model::back) }
+                        )
+                    }
+
                     Place.Settings -> SettingsScreen(
                         vault = vault,
                         onBack = model::back,
                         onAgents = { model.go(Place.Agents) },
+                        onOrganize = { model.go(Place.Organize) },
                         onImport = { model.go(Place.Import) }
                     )
 
                     Place.Agents -> AgentsScreen(onBack = { model.go(Place.Settings) })
 
+                    Place.Organize -> OrganizeScreen(organizer, model::leave) {
+                        val isFolder = it.kind == OrganizeViewModel.LabelKind.Folder
+                        model.search("")
+                        model.narrow(if (isFolder) Filter.InFolder(it.id, it.name) else Filter.Tagged(it.id))
+                        model.back()
+                    }
+
                     Place.Import -> ImportScreen(
                         model = import,
                         onChooseFile = onChooseFile,
-                        onBack = model::leaveImport,
+                        onBack = model::leave,
                         onDone = model::back
                     )
 
@@ -156,6 +182,8 @@ fun VaultScreens(
             Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
+                // Not over what can be done with the selected items.
+                .padding(bottom = if (isPicking) PICK_BAR_HEIGHT else 0.dp)
         )
     }
     confirmation?.let {

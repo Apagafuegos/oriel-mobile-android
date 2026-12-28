@@ -9,7 +9,9 @@ import android.provider.MediaStore
 import android.view.View
 import android.view.WindowManager
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -18,7 +20,10 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasTextExactly
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -27,6 +32,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -383,6 +389,103 @@ class AppTest {
             picture("new-${kind.lowercase().replace(' ', '-')}")
             pressIcon("Cancel")
         }
+    }
+
+    private fun pick(name: String) {
+        val row = hasText(name) and isToggleable()
+        val list = hasScrollToNodeAction() and
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+        screen.onNode(list).performScrollToNode(row)
+        screen.onNode(row).performClick()
+    }
+
+    private fun mark(chip: String) = screen.onNode(
+        (hasTextExactly(chip) or hasText("$chip 2/8")) and hasClickAction()
+    ).fetchSemanticsNode()
+        .config[SemanticsProperties.ToggleableState]
+
+    @Test
+    fun changesManyItems() {
+        allowPictures()
+        openVault()
+        waitFor("Northwind Bank")
+        screen.onNode(isButton("Cloud Storage")).performTouchInput { longClick() }
+        waitFor("Selected: 1")
+        pick("Northwind Bank")
+        waitFor("Selected: 2")
+        picture("select")
+        press("Change")
+        waitFor(hasText("New folder") and hasSetTextAction())
+        screen.onNode(isButton("Save")).assertIsNotEnabled()
+        picture("change-items")
+        type("New folder", "Paperwork")
+        pressIcon("Add folder")
+        type("New tag", "shared")
+        pressIcon("Add tag")
+        press("Favorite")
+        picture("change-items-chosen")
+        assertEquals(ToggleableState.On, mark("shared"))
+        press("Save")
+        waitFor("Items changed: 2")
+        val changed = vault.items.value.filter { "shared" in it.tags }
+        assertEquals(setOf("Cloud Storage", "Northwind Bank"), changed.map { it.name }.toSet())
+        val paperwork = vault.folders.value.single { it.name == "Paperwork" }.id
+        assertTrue(changed.all { it.folderId == paperwork && it.isFavorite })
+
+        // Some have the tag, others do not.
+        pressIcon("Select items")
+        press("Select all")
+        waitFor("Selected: ${ITEMS.size}")
+        press("Change")
+        waitFor(hasTextExactly("shared 2/8") and hasClickAction())
+        assertEquals(ToggleableState.Indeterminate, mark("shared"))
+        press("shared 2/8")
+        press("shared")
+        assertEquals(ToggleableState.Off, mark("shared"))
+        picture("change-items-removed")
+        pressIcon("Cancel")
+        waitFor("Discard your changes?")
+        press("Discard")
+        waitFor("Selected: ${ITEMS.size}")
+        press("Move to trash")
+        waitFor("Move the selected items to the trash?")
+        picture("trash-items")
+        press("Cancel")
+        pressIcon("Cancel")
+
+        pressIcon("Settings")
+        screen.onNode(isButton("Folders and tags")).performScrollTo()
+        press("Folders and tags")
+        waitFor("Paperwork")
+        picture("folders-and-tags")
+        press("shared")
+        waitFor("Cloud Storage")
+        screen.waitUntil(TIMEOUT_MS) {
+            screen.onAllNodes(hasText("Garden Forum")).fetchSemanticsNodes().isEmpty()
+        }
+        picture("tag-opened")
+        pressIcon("Settings")
+        waitFor("Unlocking")
+        screen.onNode(isButton("Folders and tags")).performScrollTo()
+        press("Folders and tags")
+        pressIcon("Rename: shared")
+        waitFor(hasText("Name") and hasSetTextAction())
+        type("Name", "dev")
+        waitFor("Merge “shared” into “dev”?")
+        picture("merge-tags")
+        press("Merge")
+        screen.waitUntil(TIMEOUT_MS) { vault.items.value.none { "shared" in it.tags } }
+        assertTrue(vault.items.value.filter { it.folderId == paperwork }.all { "dev" in it.tags })
+        pressIcon("Delete: Paperwork")
+        waitFor("Its items stay in your vault.")
+        picture("delete-folder")
+        press("Delete")
+        screen.waitUntil(TIMEOUT_MS) { vault.folders.value.none { it.name == "Paperwork" } }
+        assertEquals(ITEMS.size, vault.items.value.size)
+        pressIcon("Back")
+        waitFor("Unlocking")
+        runBlocking { vault.sync() }
+        assertEquals(0, runBlocking { vault.pendingCount() })
     }
 
     @Test

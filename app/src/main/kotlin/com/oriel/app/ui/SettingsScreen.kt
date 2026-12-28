@@ -203,6 +203,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     model: SettingsViewModel = hiltViewModel(),
     onAgents: () -> Unit,
+    onOrganize: () -> Unit,
     onImport: () -> Unit
 ) {
     val state by model.state.collectAsStateWithLifecycle()
@@ -296,6 +297,7 @@ fun SettingsScreen(
                             onAgents
                         )
                     }
+                    ActionRow(D.drawable.oriel_ic_vault_tags, stringResource(R.string.organize), onOrganize)
                     ActionRow(
                         D.drawable.oriel_ic_action_import,
                         stringResource(R.string.import_title),

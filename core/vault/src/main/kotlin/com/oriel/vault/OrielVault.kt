@@ -452,6 +452,38 @@ class OrielVault(
         changing { it.restore(id, now()) }
     }
 
+    override suspend fun moveToTrash(ids: Collection<String>) = wiping {
+        changing { it.trashAll(ids.toList(), now()).toInt() }
+    }
+
+    override suspend fun restore(ids: Collection<String>) = wiping {
+        changing { for (id in ids) it.restore(id, now()) }
+    }
+
+    override suspend fun arrange(ids: Collection<String>, change: Arrange) = wiping {
+        changing { it.arrange(ids.toList(), change, now()).toInt() }
+    }
+
+    override suspend fun createFolder(name: String) = wiping {
+        changing { it.createFolder(name, now()) }
+    }
+
+    override suspend fun renameFolder(id: String, name: String) = wiping {
+        changing<Unit> { it.renameFolder(id, name, now()) }
+    }
+
+    override suspend fun deleteFolder(id: String) = wiping {
+        changing { it.deleteFolder(id, now()) }
+    }
+
+    override suspend fun renameTag(tag: String, name: String) = wiping {
+        changing<Unit> { it.renameTag(tag, name, now()) }
+    }
+
+    override suspend fun deleteTag(tag: String) = wiping {
+        changing<Unit> { it.deleteTag(tag, now()) }
+    }
+
     override suspend fun readImport(file: ByteArray, password: ByteArray?): Found {
         forgetImport()
         return wiping(file, password ?: ByteArray(0)) {

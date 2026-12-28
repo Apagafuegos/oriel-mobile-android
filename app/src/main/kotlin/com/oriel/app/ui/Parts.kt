@@ -75,10 +75,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.oriel.app.R
@@ -380,6 +384,69 @@ fun ChoiceChip(text: String, isChosen: Boolean, enabled: Boolean = true, onClick
         borderColor = Oriel.colors.borderControl
     )
 )
+
+/** Something that all, some or none of several items have. */
+@Composable
+fun MarkChip(
+    text: String,
+    mark: Mark,
+    /** Only one of them can be on. */
+    isOneOf: Boolean = false,
+    /** Such as `2/8`, if only some have it. */
+    share: String? = null,
+    onClick: () -> Unit
+) {
+    val isRemoved = mark == Mark.Removed
+    val isOn = mark == Mark.All || mark == Mark.Added
+    val icon = when (mark) {
+        Mark.All -> D.drawable.oriel_ic_action_confirm
+
+        // It is chosen, not added.
+        Mark.Added -> if (isOneOf) D.drawable.oriel_ic_action_confirm else D.drawable.oriel_ic_action_add
+
+        Mark.Removed -> D.drawable.oriel_ic_action_close
+
+        // A minus would look like something that is about to go.
+        Mark.Some, Mark.None -> if (isOneOf) R.drawable.none else R.drawable.none_of_many
+    }
+    val state = when {
+        mark == Mark.Some -> ToggleableState.Indeterminate
+        else -> ToggleableState(isOn)
+    }
+    val removal = stringResource(R.string.remove, text)
+    FilterChip(
+        selected = isOn,
+        onClick = onClick,
+        label = {
+            Text(
+                text = if (mark == Mark.Some && share != null) "$text $share" else text,
+                textDecoration = TextDecoration.LineThrough.takeIf { isRemoved },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        // Always there, so that nothing moves under the finger.
+        leadingIcon = { Icon(painterResource(icon), null, Modifier.size(16.dp)) },
+        shape = RoundedCornerShape(OrielTokens.Radius.full),
+        colors = FilterChipDefaults.filterChipColors(
+            containerColor = Oriel.colors.surfaceRaised,
+            labelColor = if (isRemoved) Oriel.colors.statusDangerFg else Oriel.colors.textDefault,
+            iconColor = if (isRemoved) Oriel.colors.statusDangerFg else Oriel.colors.textMuted,
+            selectedContainerColor = Oriel.colors.actionPrimaryBg,
+            selectedLabelColor = Oriel.colors.actionPrimaryFg,
+            selectedLeadingIconColor = Oriel.colors.actionPrimaryFg
+        ),
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = isOn,
+            borderColor = if (isRemoved) Oriel.colors.statusDangerFg else Oriel.colors.borderControl
+        ),
+        modifier = Modifier.semantics {
+            toggleableState = state
+            if (isRemoved) stateDescription = removal
+        }
+    )
+}
 
 @Composable
 fun SecretField(

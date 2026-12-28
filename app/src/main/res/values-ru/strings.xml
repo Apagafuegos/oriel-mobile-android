@@ -215,6 +215,26 @@
     <string name="import_rescue">Сохраните эти записи в другом месте, прежде чем удалить файл. Он содержит ваши пароли в открытом виде.</string>
     <string name="import_manual">Oriel не может удалить «%1$s». Удалите его в приложении «Файлы», потому что он содержит ваши пароли в открытом виде.</string>
 
+    <!-- Many items at once, folders and tags -->
+    <string name="organize">Папки и теги</string>
+    <string name="folders">Папки</string>
+    <string name="new_folder">Новая папка</string>
+    <string name="add_folder">Добавить папку</string>
+    <string name="rename">Переименовать</string>
+    <string name="delete">Удалить</string>
+    <string name="delete_folder_confirm">Удалить папку «%1$s»? Её элементы останутся в хранилище.</string>
+    <string name="delete_tag_confirm">Удалить тег «%1$s»? Его элементы останутся в хранилище.</string>
+    <string name="merge">Объединить</string>
+    <string name="merge_into">Объединить «%1$s» с «%2$s»?</string>
+    <string name="select_items">Выбрать элементы</string>
+    <string name="select_all">Выбрать все</string>
+    <string name="selected_items">Выбрано: %1$d</string>
+    <string name="change">Изменить</string>
+    <string name="items_changed">Изменено элементов: %1$d</string>
+    <string name="items_trashed">Перемещено в корзину: %1$d</string>
+    <string name="items_restored">Восстановлено элементов: %1$d</string>
+    <string name="trash_items_confirm">Переместить выбранные элементы в корзину?</string>
+
     <!-- Agents -->
     <string name="agents">Агенты</string>
     <string name="agents_serve">Отвечать агентам, когда компьютер выключен</string>

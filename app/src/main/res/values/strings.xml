@@ -217,6 +217,26 @@
     <string name="import_rescue">Save these items elsewhere before you delete the file. It contains your passwords in readable form.</string>
     <string name="import_manual">Oriel can’t delete “%1$s”. Delete it in your Files app, because it contains your passwords in readable form.</string>
 
+    <!-- Many items at once, folders and tags -->
+    <string name="organize">Folders and tags</string>
+    <string name="folders">Folders</string>
+    <string name="new_folder">New folder</string>
+    <string name="add_folder">Add folder</string>
+    <string name="rename">Rename</string>
+    <string name="delete">Delete</string>
+    <string name="delete_folder_confirm">Delete the folder “%1$s”? Its items stay in your vault.</string>
+    <string name="delete_tag_confirm">Delete the tag “%1$s”? Its items stay in your vault.</string>
+    <string name="merge">Merge</string>
+    <string name="merge_into">Merge “%1$s” into “%2$s”?</string>
+    <string name="select_items">Select items</string>
+    <string name="select_all">Select all</string>
+    <string name="selected_items">Selected: %1$d</string>
+    <string name="change">Change</string>
+    <string name="items_changed">Items changed: %1$d</string>
+    <string name="items_trashed">Items moved to the trash: %1$d</string>
+    <string name="items_restored">Items restored: %1$d</string>
+    <string name="trash_items_confirm">Move the selected items to the trash?</string>
+
     <!-- Agents -->
     <string name="agents_push" translatable="false">UnifiedPush</string>
     <!-- For the review of Google, never shown. -->

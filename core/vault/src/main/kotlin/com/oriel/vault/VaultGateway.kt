@@ -13,6 +13,7 @@ typealias TotpCode = com.oriel.core.TotpCode
 typealias Folder = com.oriel.core.Folder
 typealias SiteMatch = com.oriel.core.SiteMatch
 typealias ListedPasskey = com.oriel.core.ListedPasskey
+typealias Arrange = com.oriel.core.Arrange
 
 /** What is in the file of another password manager. */
 data class Found(
@@ -130,7 +131,30 @@ interface VaultGateway :
 
     suspend fun moveToTrash(id: String)
 
+    /** Returns how many there were. */
+    suspend fun moveToTrash(ids: Collection<String>): Int
+
     suspend fun restore(id: String)
+
+    suspend fun restore(ids: Collection<String>)
+
+    /** Sorts many items at once, or none if it fails. Returns how many it has changed. */
+    suspend fun arrange(ids: Collection<String>, change: Arrange): Int
+
+    /** Returns the ID of the folder. One that is called so already is used. */
+    suspend fun createFolder(name: String): String
+
+    /** If another folder is called so already, everything moves there. */
+    suspend fun renameFolder(id: String, name: String)
+
+    /** The items in it stay, without a folder. */
+    suspend fun deleteFolder(id: String)
+
+    /** If there is a tag with that name already, the two become one. */
+    suspend fun renameTag(tag: String, name: String)
+
+    /** The items stay. */
+    suspend fun deleteTag(tag: String)
 
     /** Reads an export of another password manager. Changes nothing until [importRead]. */
     suspend fun readImport(file: ByteArray, password: ByteArray?): Found

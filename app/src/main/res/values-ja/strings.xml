@@ -203,6 +203,26 @@
     <string name="import_rescue">ファイルを削除する前に、これらの項目を別の場所に保存してください。ファイルには、パスワードが読み取れる状態で含まれています。</string>
     <string name="import_manual">Oriel では「%1$s」を削除できません。パスワードが読み取れる状態で含まれているため、ファイルアプリで削除してください。</string>
 
+    <!-- Many items at once, folders and tags -->
+    <string name="organize">フォルダーとタグ</string>
+    <string name="folders">フォルダ</string>
+    <string name="new_folder">新しいフォルダー</string>
+    <string name="add_folder">フォルダーを追加</string>
+    <string name="rename">名前を変更</string>
+    <string name="delete">削除</string>
+    <string name="delete_folder_confirm">フォルダー「%1$s」を削除しますか？中のアイテムは保管庫に残ります。</string>
+    <string name="delete_tag_confirm">タグ「%1$s」を削除しますか？付いているアイテムは保管庫に残ります。</string>
+    <string name="merge">統合</string>
+    <string name="merge_into">「%1$s」を「%2$s」に統合しますか？</string>
+    <string name="select_items">アイテムを選択</string>
+    <string name="select_all">すべて選択</string>
+    <string name="selected_items">選択中: %1$d 件</string>
+    <string name="change">変更</string>
+    <string name="items_changed">変更したアイテム: %1$d 件</string>
+    <string name="items_trashed">ゴミ箱に移動したアイテム: %1$d 件</string>
+    <string name="items_restored">復元したアイテム: %1$d 件</string>
+    <string name="trash_items_confirm">選択したアイテムをゴミ箱に移動しますか？</string>
+
     <!-- Agents -->
     <string name="agents">エージェント</string>
     <string name="agents_serve">パソコンの電源がオフのときにエージェントに応答する</string>

@@ -203,6 +203,26 @@
     <string name="import_rescue">删除文件前，请将这些项目另存他处。该文件以可读形式包含您的密码。</string>
     <string name="import_manual">Oriel 无法删除“%1$s”。该文件以可读形式包含您的密码，请在文件应用中删除。</string>
 
+    <!-- Many items at once, folders and tags -->
+    <string name="organize">文件夹和标签</string>
+    <string name="folders">文件夹</string>
+    <string name="new_folder">新建文件夹</string>
+    <string name="add_folder">添加文件夹</string>
+    <string name="rename">重命名</string>
+    <string name="delete">删除</string>
+    <string name="delete_folder_confirm">删除文件夹 “%1$s”？其中的项目会保留在密码库中。</string>
+    <string name="delete_tag_confirm">删除标签 “%1$s”？带有它的项目会保留在密码库中。</string>
+    <string name="merge">合并</string>
+    <string name="merge_into">将“%1$s”合并到“%2$s”？</string>
+    <string name="select_items">选择项目</string>
+    <string name="select_all">全选</string>
+    <string name="selected_items">已选择：%1$d</string>
+    <string name="change">更改</string>
+    <string name="items_changed">已更改的项目：%1$d</string>
+    <string name="items_trashed">已移到回收站的项目：%1$d</string>
+    <string name="items_restored">已恢复的项目：%1$d</string>
+    <string name="trash_items_confirm">将所选项目移到回收站？</string>
+
     <!-- Agents -->
     <string name="agents">智能体</string>
     <string name="agents_serve">电脑关机时响应智能体请求</string>
